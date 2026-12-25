@@ -23,6 +23,11 @@ impl<'a> TypeLut<'a> {
     Ok(Self { byte })
   }
 
+  #[inline]
+  pub(crate) const fn from_meta_slice(byte: &'a [u8]) -> Self {
+    Self { byte }
+  }
+
   pub const fn byte_len(&self) -> usize {
     self.byte.len()
   }

@@ -838,7 +838,7 @@ fn build_hybrid_fst_compactness_and_ring_equivalence() -> Void {
     }
   }
   fst_word_li.push("🚀飛".to_owned());
-  let fst_byte = build_fst_iter(fst_word_li.iter().map(String::as_bytes));
+  let fst_byte = build_fst_iter(fst_word_li.iter().map(String::as_bytes))?;
   let fst = WordFst::from_slice(&fst_byte)?;
   for w in &fst_word_li {
     assert!(fst.contains(w), "missing in hybrid fst: {w}");

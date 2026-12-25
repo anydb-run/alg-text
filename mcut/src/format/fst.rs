@@ -4,7 +4,7 @@ use ihash::{HashMap, HashMapExt};
 
 use crate::{
   error::{Error, Result},
-  format::bmp::{BmpPageIndex, encode_bmp_page_header},
+  format::bmp::{BmpPageIndex, BmpPageMeta, encode_bmp_page_header},
 };
 
 const FST_HEADER_SIZE: usize = 12;
@@ -12,6 +12,16 @@ const FLAG_FINAL: u8 = 0x80;
 const FLAG_FAST: u8 = 0x40;
 const FAST_NODE_MIN_EDGE: usize = 8;
 const ROOT_JUMP_MIN_WORD: usize = 64;
+
+/// Validated section offsets for O(1) zero-recheck reconstruction of [`WordFst`].
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct WordFstMeta {
+  root_off: u32,
+  word_count: u32,
+  jump_len: usize,
+  jump_meta: BmpPageMeta,
+  jump_state_len: usize,
+}
 
 /// Unweighted minimal acyclic finite-state transducer (Daciuk 2000) stored in a
 /// zero-copy buffer with hybrid LEB128 / quadrant-bitmap popcount nodes and
@@ -118,6 +128,42 @@ impl<'a> WordFst<'a> {
       0
     } else {
       FST_HEADER_SIZE + self.jump_len + self.node_buf.len()
+    }
+  }
+
+  #[inline]
+  pub(crate) const fn meta(&self) -> WordFstMeta {
+    WordFstMeta {
+      root_off: self.root_off,
+      word_count: self.word_count,
+      jump_len: self.jump_len,
+      jump_meta: self.jump_index.meta(),
+      jump_state_len: self.jump_state.len(),
+    }
+  }
+
+  #[inline]
+  pub(crate) fn from_meta(slice: &'a [u8], meta: WordFstMeta) -> Self {
+    if meta.word_count == 0 {
+      return Self::empty();
+    }
+    let body = slice.get(FST_HEADER_SIZE..).unwrap_or(&[]);
+    let jump_split = meta.jump_len.min(body.len());
+    let (jump_slice, node_buf) = body.split_at(jump_split);
+    let (jump_index, jump_state) = if meta.jump_len == 0 {
+      (BmpPageIndex::empty(), &[][..])
+    } else {
+      let idx = BmpPageIndex::from_meta(jump_slice, meta.jump_meta);
+      let state_start = jump_slice.len().saturating_sub(meta.jump_state_len);
+      (idx, jump_slice.get(state_start..).unwrap_or(&[]))
+    };
+    Self {
+      root_off: meta.root_off,
+      word_count: meta.word_count,
+      jump_len: meta.jump_len,
+      jump_index,
+      jump_state,
+      node_buf,
     }
   }
 
@@ -347,16 +393,16 @@ struct StateKey {
 
 /// Builds a minimal acyclic unweighted FST from an arbitrary list of words.
 #[cfg(feature = "build")]
-pub fn build_fst(word_li: &[&str]) -> Vec<u8> {
+pub fn build_fst(word_li: &[&str]) -> Result<Vec<u8>> {
   build_fst_iter(word_li.iter().map(|w| w.as_bytes()))
 }
 
 /// Builds a minimal acyclic unweighted FST from an iterator of UTF-8 byte slices.
 #[cfg(feature = "build")]
-pub fn build_fst_iter<'a, I: IntoIterator<Item = &'a [u8]>>(iter: I) -> Vec<u8> {
+pub fn build_fst_iter<'a, I: IntoIterator<Item = &'a [u8]>>(iter: I) -> Result<Vec<u8>> {
   let mut sorted: Vec<&[u8]> = iter.into_iter().filter(|b| !b.is_empty()).collect();
   if sorted.is_empty() {
-    return Vec::new();
+    return Ok(Vec::new());
   }
   sorted.sort_unstable();
   sorted.dedup();
@@ -368,11 +414,13 @@ pub fn build_fst_iter<'a, I: IntoIterator<Item = &'a [u8]>>(iter: I) -> Vec<u8> 
 pub(crate) fn build_fst_presorted<'a, I: IntoIterator<Item = &'a [u8]>>(
   iter: I,
   word_count: usize,
-) -> Vec<u8> {
+) -> Result<Vec<u8>> {
   if word_count == 0 {
-    return Vec::new();
+    return Ok(Vec::new());
   }
-  let word_count_u32 = u32::try_from(word_count).expect("fst word count fits u32");
+  let word_count_u32 = u32::try_from(word_count).map_err(|_| Error::ModelBuild {
+    reason: "fst word count exceeds u32",
+  })?;
   let mut node_buf = Vec::with_capacity(word_count * 4);
   let mut registry: HashMap<StateKey, u32> = HashMap::with_capacity(word_count);
   let mut stack = vec![StateKey::default()];
@@ -404,7 +452,7 @@ pub(crate) fn build_fst_presorted<'a, I: IntoIterator<Item = &'a [u8]>>(
 
     let lcp = prev.iter().zip(word).take_while(|(a, b)| a == b).count();
 
-    freeze_to(&mut stack, lcp, prev, &mut node_buf, &mut registry);
+    freeze_to(&mut stack, lcp, prev, &mut node_buf, &mut registry)?;
     for _ in lcp..word.len() {
       stack.push(StateKey::default());
     }
@@ -414,26 +462,38 @@ pub(crate) fn build_fst_presorted<'a, I: IntoIterator<Item = &'a [u8]>>(
     prev = word;
   }
 
-  freeze_to(&mut stack, 0, prev, &mut node_buf, &mut registry);
-  let root = stack.pop().expect("root state exists");
-  let root_off = register_state(root, &mut node_buf, &mut registry);
+  freeze_to(&mut stack, 0, prev, &mut node_buf, &mut registry)?;
+  let Some(root) = stack.pop() else {
+    return Err(Error::ModelBuild {
+      reason: "fst missing root state",
+    });
+  };
+  let root_off = register_state(root, &mut node_buf, &mut registry)?;
 
   let mut jump_buf = Vec::new();
   if want_jump && !first_cp_li.is_empty() {
     encode_bmp_page_header(&first_cp_li, &mut jump_buf);
     jump_buf.reserve(first_cp_li.len() * 4);
     for &cp in &first_cp_li {
-      let ch = char::from_u32(u32::from(cp)).expect("valid bmp char");
+      let Some(ch) = char::from_u32(u32::from(cp)) else {
+        return Err(Error::ModelBuild {
+          reason: "invalid bmp codepoint in fst jump table",
+        });
+      };
       let mut utf8 = [0u8; 4];
       let slice = ch.encode_utf8(&mut utf8);
       let mut state = root_off as usize;
       for &byte in slice.as_bytes() {
-        state = step_state(&node_buf, state, byte).expect("fst root jump state exists");
+        state = step_state(&node_buf, state, byte).ok_or(Error::ModelBuild {
+          reason: "fst root jump state missing",
+        })?;
       }
       jump_buf.extend_from_slice(&(state as u32).to_le_bytes());
     }
   }
-  let jump_len = u32::try_from(jump_buf.len()).expect("fst jump fits u32");
+  let jump_len = u32::try_from(jump_buf.len()).map_err(|_| Error::ModelBuild {
+    reason: "fst jump exceeds u32",
+  })?;
 
   let mut out = Vec::with_capacity(FST_HEADER_SIZE + jump_buf.len() + node_buf.len());
   out.extend_from_slice(&root_off.to_le_bytes());
@@ -441,7 +501,7 @@ pub(crate) fn build_fst_presorted<'a, I: IntoIterator<Item = &'a [u8]>>(
   out.extend_from_slice(&jump_len.to_le_bytes());
   out.extend_from_slice(&jump_buf);
   out.extend_from_slice(&node_buf);
-  out
+  Ok(out)
 }
 
 fn freeze_to(
@@ -450,29 +510,37 @@ fn freeze_to(
   prev: &[u8],
   node_buf: &mut Vec<u8>,
   registry: &mut HashMap<StateKey, u32>,
-) {
+) -> Result<()> {
   while stack.len() > lcp + 1 {
-    let child = stack.pop().expect("stack depth exceeds lcp");
+    let Some(child) = stack.pop() else {
+      return Err(Error::ModelBuild {
+        reason: "fst stack underflow",
+      });
+    };
     let label = prev[stack.len() - 1];
-    let child_off = register_state(child, node_buf, registry);
-    stack
-      .last_mut()
-      .expect("parent state exists")
-      .edge_li
-      .push((label, child_off));
+    let child_off = register_state(child, node_buf, registry)?;
+    let Some(parent) = stack.last_mut() else {
+      return Err(Error::ModelBuild {
+        reason: "fst missing parent state",
+      });
+    };
+    parent.edge_li.push((label, child_off));
   }
+  Ok(())
 }
 
 fn register_state(
   key: StateKey,
   node_buf: &mut Vec<u8>,
   registry: &mut HashMap<StateKey, u32>,
-) -> u32 {
+) -> Result<u32> {
   if let Some(&existing) = registry.get(&key) {
-    return existing;
+    return Ok(existing);
   }
 
-  let state_off = u32::try_from(node_buf.len()).expect("fst buffer fits u32");
+  let state_off = u32::try_from(node_buf.len()).map_err(|_| Error::ModelBuild {
+    reason: "fst buffer exceeds u32",
+  })?;
   let edge_count = key.edge_li.len();
   let flag_bit = if key.final_flag { FLAG_FINAL } else { 0u8 };
 
@@ -515,7 +583,7 @@ fn register_state(
   }
 
   registry.insert(key, state_off);
-  state_off
+  Ok(state_off)
 }
 
 #[inline]

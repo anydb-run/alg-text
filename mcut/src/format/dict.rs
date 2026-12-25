@@ -3,7 +3,7 @@ use core::result;
 use crate::{
   error::{Error, Result},
   format::{
-    fst::{WordFst, build_fst_presorted},
+    fst::{WordFst, WordFstMeta, build_fst_presorted},
     header::compute_checksum,
   },
   plc::feature::MAX_WORD_CHAR,
@@ -34,6 +34,9 @@ pub struct UserDict<'a> {
 #[derive(Clone, Debug)]
 pub struct OwnedUserDict {
   byte_li: Vec<u8>,
+  fst_meta: WordFstMeta,
+  max_word_char: usize,
+  mixed_script: bool,
 }
 
 impl<'a> UserDict<'a> {
@@ -173,9 +176,7 @@ impl OwnedUserDict {
       word_li.push(word.as_bytes());
     }
 
-    Ok(Self {
-      byte_li: encode_dict(word_li, max_word_char, mixed_script),
-    })
+    Self::from_vec(encode_dict(word_li, max_word_char, mixed_script)?)
   }
 
   /// Builds an owned dictionary from an iterator of words.
@@ -200,20 +201,32 @@ impl OwnedUserDict {
       .iter()
       .map(|s| s.as_ref().trim().as_bytes())
       .collect();
-    Ok(Self {
-      byte_li: encode_dict(word_li, max_word_char, mixed_script),
-    })
+    Self::from_vec(encode_dict(word_li, max_word_char, mixed_script)?)
   }
 
   /// Validates and wraps a pre-built `.mdict` byte vector.
   pub fn from_vec(byte_li: Vec<u8>) -> Result<Self> {
-    let _ = UserDict::from_slice(&byte_li)?;
-    Ok(Self { byte_li })
+    let view = UserDict::from_slice(&byte_li)?;
+    let fst_meta = view.fst.meta();
+    let max_word_char = view.max_word_char;
+    let mixed_script = view.mixed_script;
+    Ok(Self {
+      byte_li,
+      fst_meta,
+      max_word_char,
+      mixed_script,
+    })
   }
 
   /// Borrows a zero-copy [`UserDict`] view.
   pub fn as_dict(&self) -> UserDict<'_> {
-    UserDict::from_slice(&self.byte_li).expect("owned user dict already validated")
+    let payload = self.byte_li.get(DICT_HEADER_SIZE..).unwrap_or(&[]);
+    UserDict {
+      raw: &self.byte_li,
+      fst: WordFst::from_meta(payload, self.fst_meta),
+      max_word_char: self.max_word_char,
+      mixed_script: self.mixed_script,
+    }
   }
 
   /// Underlying `.mdict` byte slice ready to write to disk or embed.
@@ -252,19 +265,27 @@ impl OwnedUserDict {
   }
 }
 
-fn encode_dict(mut word_li: Vec<&[u8]>, max_word_char: usize, mixed_script: bool) -> Vec<u8> {
+fn encode_dict(
+  mut word_li: Vec<&[u8]>,
+  max_word_char: usize,
+  mixed_script: bool,
+) -> Result<Vec<u8>> {
   word_li.sort_unstable();
   word_li.dedup();
   let count = word_li.len();
-  let fst_buf = build_fst_presorted(word_li, count);
+  let fst_buf = build_fst_presorted(word_li, count)?;
 
   let flag = if mixed_script {
     FLAG_HAS_MIXED_SCRIPT
   } else {
     0
   };
-  let word_count = u32::try_from(count).expect("dict word count fits u32");
-  let fst_len = u32::try_from(fst_buf.len()).expect("dict fst fits u32");
+  let word_count = u32::try_from(count).map_err(|_| Error::ModelBuild {
+    reason: "dict word count exceeds u32",
+  })?;
+  let fst_len = u32::try_from(fst_buf.len()).map_err(|_| Error::ModelBuild {
+    reason: "dict fst exceeds u32",
+  })?;
 
   let mut out = vec![0u8; DICT_HEADER_SIZE + fst_buf.len()];
   out[0..4].copy_from_slice(&DICT_MAGIC);
@@ -278,7 +299,7 @@ fn encode_dict(mut word_li: Vec<&[u8]>, max_word_char: usize, mixed_script: bool
   let checksum = compute_checksum(&out[0..16], &fst_buf);
   out[16..20].copy_from_slice(&checksum.to_le_bytes());
   out[DICT_HEADER_SIZE..].copy_from_slice(&fst_buf);
-  out
+  Ok(out)
 }
 
 fn register_word(

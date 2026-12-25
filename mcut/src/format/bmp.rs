@@ -13,6 +13,15 @@ pub struct BmpPageIndex<'a> {
   meta_byte: &'a [u8],
 }
 
+/// Validated offset metadata for reconstructing a [`BmpPageIndex`] in O(1).
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct BmpPageMeta {
+  pub min_page: u16,
+  pub page_count: u16,
+  pub entry_count: u32,
+  pub meta_len: usize,
+}
+
 impl<'a> BmpPageIndex<'a> {
   pub const fn empty() -> Self {
     Self {
@@ -20,6 +29,34 @@ impl<'a> BmpPageIndex<'a> {
       page_count: 0,
       entry_count: 0,
       meta_byte: &[],
+    }
+  }
+
+  /// Extracts validated metadata for zero-recheck reconstruction via [`Self::from_meta`].
+  #[inline]
+  pub(crate) const fn meta(&self) -> BmpPageMeta {
+    BmpPageMeta {
+      min_page: self.min_page,
+      page_count: self.page_count,
+      entry_count: self.entry_count,
+      meta_len: self.meta_byte.len(),
+    }
+  }
+
+  /// Reconstructs a [`BmpPageIndex`] from previously validated slice & metadata.
+  #[inline]
+  pub(crate) fn from_meta(slice: &'a [u8], meta: BmpPageMeta) -> Self {
+    if meta.page_count == 0 {
+      return Self::empty();
+    }
+    let start = BMP_HEADER_SIZE;
+    let end = start + meta.meta_len;
+    let meta_byte = slice.get(start..end).unwrap_or(&[]);
+    Self {
+      min_page: meta.min_page,
+      page_count: meta.page_count,
+      entry_count: meta.entry_count,
+      meta_byte,
     }
   }
 

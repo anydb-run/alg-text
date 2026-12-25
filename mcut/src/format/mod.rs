@@ -14,7 +14,7 @@ use header::{FLAG_HAS_TRIE, FLAG_USE_TCC, encode_header};
 use lut::TypeLut;
 #[cfg(feature = "build")]
 use lut::{TYPE_LUT_COUNT, encode_type_lut};
-use trie::FusedTrie;
+use trie::{FusedTrie, FusedTrieMeta};
 #[cfg(feature = "build")]
 use trie::{NgramKey, build_fused_trie};
 
@@ -35,6 +35,9 @@ pub struct Model<'a> {
 #[derive(Clone, Debug)]
 pub struct OwnedModel {
   byte_li: Vec<u8>,
+  header: Header,
+  trie_start: usize,
+  trie_meta: FusedTrieMeta,
 }
 
 /// Size and section statistics for a loaded [`Model`].
@@ -167,13 +170,32 @@ impl<'a> Model<'a> {
 impl OwnedModel {
   /// Validates and wraps an owned `.mcut` byte buffer.
   pub fn from_vec(byte_li: Vec<u8>) -> Result<Self> {
-    let _ = Model::from_slice(&byte_li)?;
-    Ok(Self { byte_li })
+    let model = Model::from_slice(&byte_li)?;
+    let trie_start = HEADER_SIZE + model.header.type_lut_len as usize;
+    let trie_slice = byte_li.get(trie_start..).unwrap_or(&[]);
+    let trie_meta = model.trie.meta(trie_slice);
+    let header = model.header;
+    Ok(Self {
+      byte_li,
+      header,
+      trie_start,
+      trie_meta,
+    })
   }
 
   /// Borrows a validated zero-copy [`Model`] view.
   pub fn as_model(&self) -> Model<'_> {
-    Model::from_slice(&self.byte_li).expect("owned model already validated")
+    let type_slice = self
+      .byte_li
+      .get(HEADER_SIZE..self.trie_start)
+      .unwrap_or(&[]);
+    let trie_slice = self.byte_li.get(self.trie_start..).unwrap_or(&[]);
+    Model {
+      raw: &self.byte_li,
+      header: self.header,
+      type_lut: TypeLut::from_meta_slice(type_slice),
+      trie: FusedTrie::from_meta(trie_slice, self.trie_meta),
+    }
   }
 
   /// Underlying byte slice.

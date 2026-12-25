@@ -10,26 +10,16 @@ macro_rules! define_lang_model {
       #[cfg(all(feature = $lg_feat, feature = $sm_feat))]
       use $sm_crate as _;
 
-      use crate::format::Model;
-      #[cfg(not(any(feature = $lg_feat, feature = $sm_feat)))]
-      use crate::i18n::Lang;
+      use crate::{format::Model, i18n::Lang};
 
       static DEFAULT_MODEL: LazyLock<Model<'static>> = LazyLock::new(|| {
         #[cfg(feature = $lg_feat)]
         {
-          Model::from_slice($lg_crate::MODEL).expect(concat!(
-            "embedded ",
-            $lg_feat,
-            " model is valid"
-          ))
+          Model::from_slice($lg_crate::MODEL).unwrap_or_else(|_| Model::empty(Lang::$lang))
         }
         #[cfg(all(not(feature = $lg_feat), feature = $sm_feat))]
         {
-          Model::from_slice($sm_crate::MODEL).expect(concat!(
-            "embedded ",
-            $sm_feat,
-            " model is valid"
-          ))
+          Model::from_slice($sm_crate::MODEL).unwrap_or_else(|_| Model::empty(Lang::$lang))
         }
         #[cfg(not(any(feature = $lg_feat, feature = $sm_feat)))]
         {
