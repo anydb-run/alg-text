@@ -4,6 +4,7 @@
 //! into a fixed `[u8; 255]` stack buffer.
 
 use alloc::string::String;
+use core::str::from_utf8;
 
 use crate::PhoneticErr;
 
@@ -251,9 +252,7 @@ fn metaphone_encode(input: &str, max_len: usize) -> ([u8; MAX_METAPHONE_STRLEN],
       }
       b'X' => {
         push(&mut out, &mut out_len, b'K', max_len);
-        if out_len < max_len {
-          push(&mut out, &mut out_len, b'S', max_len);
-        }
+        push(&mut out, &mut out_len, b'S', max_len);
       }
       b'Y' => {
         if is_vowel(next) {
@@ -288,5 +287,9 @@ pub fn metaphone(input: &str, max_output_len: usize) -> Result<String, PhoneticE
     return Ok(String::new());
   }
   let (out, len) = metaphone_encode(input, max_output_len);
-  Ok(out[..len].iter().map(|&byte| byte as char).collect())
+  let mut result = String::with_capacity(len);
+  if let Ok(text) = from_utf8(&out[..len]) {
+    result.push_str(text);
+  }
+  Ok(result)
 }

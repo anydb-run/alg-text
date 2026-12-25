@@ -97,9 +97,33 @@ fn double_metaphone_matches_postgres_primary_and_alt() {
 }
 
 #[test]
+fn double_metaphone_handles_utf8_cedilla_tilde_and_non_latin() {
+  let case_li: [(&str, &str, Option<&str>); 11] = [
+    ("Ç", "S", None),
+    ("ç", "S", None),
+    ("Curaçao", "KRS", None),
+    ("Ñ", "N", None),
+    ("ñ", "N", None),
+    ("Niño", "NN", None),
+    ("Peña", "PN", None),
+    ("привет", "", None),
+    ("ёжик", "", None),
+    ("Ǆ", "", None),
+    ("中文", "", None),
+  ];
+  for (input, primary, alt) in case_li {
+    assert_eq!(
+      double_metaphone(input),
+      (String::from(primary), alt.map(String::from)),
+      "{input}"
+    );
+  }
+}
+
+#[test]
 fn daitch_mokotoff_matches_postgres_order() {
   type DaitchCase<'a> = (&'a str, &'a [[u8; 6]]);
-  let case_li: [DaitchCase<'_>; 14] = [
+  let case_li: [DaitchCase<'_>; 15] = [
     ("Augsburg", &[*b"054795"]),
     ("augsburg", &[*b"054795"]),
     ("Breuer", &[*b"791900"]),
@@ -116,13 +140,17 @@ fn daitch_mokotoff_matches_postgres_order() {
     ),
     ("Bąk", &[*b"765000", *b"750000"]),
     ("Müller", &[*b"689000"]),
+    ("SCHTSCH", &[*b"200000"]),
     ("!!!", &[]),
     ("", &[]),
     ("\0Augsburg", &[]),
   ];
   for (input, expected) in case_li {
-    assert_eq!(daitch_mokotoff(input), Ok(expected.to_vec()), "{input}");
+    assert_eq!(daitch_mokotoff(input), expected.to_vec(), "{input}");
   }
+
+  let long_punct = "!".repeat(4096);
+  assert!(daitch_mokotoff(&long_punct).is_empty());
 }
 
 #[test]

@@ -15,8 +15,8 @@ pub(crate) enum Effect {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum PrincipalRule {
   Wildcard,
-  Match(Vec<WildPattern>),
-  NotMatch(Vec<WildPattern>),
+  Match(Vec<String>),
+  NotMatch(Vec<String>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -71,6 +71,27 @@ impl CompiledPolicy {
   #[must_use]
   pub const fn needs_principal_detail(&self) -> bool {
     self.needs_principal_detail
+  }
+
+  /// Iterates over all ASCII-lowercased `Condition` keys referenced by this policy.
+  pub fn condition_keys(&self) -> impl Iterator<Item = &str> {
+    self
+      .statements
+      .iter()
+      .flat_map(|stmt| stmt.conditions.iter().map(|entry| entry.key.as_str()))
+  }
+
+  /// Rejects any `Condition` key not accepted by `is_supported`.
+  pub fn validate_condition_keys(
+    &self,
+    mut is_supported: impl FnMut(&str) -> bool,
+  ) -> Result<(), PolicyErr> {
+    for key in self.condition_keys() {
+      if !is_supported(key) {
+        return Err(PolicyErr::UnsupportedConditionKey(key.to_owned()));
+      }
+    }
+    Ok(())
   }
 
   pub(crate) fn statements(&self) -> &[CompiledStatement] {
@@ -135,18 +156,31 @@ fn parse_principal_rule(
   let mut has_wildcard = false;
   let mut needs_detail = false;
 
-  let mut push_pattern = |raw: &str| {
+  let mut push_pattern = |raw: &str| -> Result<(), PolicyErr> {
     let trimmed = raw.trim();
+    if trimmed.is_empty() {
+      return Err(PolicyErr::InvalidSchema("Principal entry cannot be empty"));
+    }
     if trimmed == "*" {
+      if negated {
+        return Err(PolicyErr::InvalidSchema(
+          "NotPrincipal cannot contain wildcard '*'",
+        ));
+      }
       has_wildcard = true;
+    } else if trimmed.bytes().any(|b| matches!(b, b'*' | b'?')) {
+      return Err(PolicyErr::InvalidSchema(
+        "Principal cannot contain wildcard patterns other than '*'",
+      ));
     } else {
       needs_detail = true;
     }
-    patterns.push(WildPattern::compile(trimmed));
+    patterns.push(trimmed.to_owned());
+    Ok(())
   };
 
   match val {
-    JsonVal::Str(s) => push_pattern(s),
+    JsonVal::Str(s) => push_pattern(s)?,
     JsonVal::Arr(items) => {
       for item in items {
         let JsonVal::Str(s) = item else {
@@ -154,16 +188,19 @@ fn parse_principal_rule(
             "Principal array must contain only strings",
           ));
         };
-        push_pattern(s);
+        push_pattern(s)?;
       }
     }
     JsonVal::Obj(fields) => {
       for (k, v) in fields {
+        if k != "AWS" && k != "*" {
+          return Err(PolicyErr::InvalidSchema(
+            "Principal object key must be AWS or *",
+          ));
+        }
         let list = parse_str_list(v)?;
-        if k == "AWS" || k == "*" {
-          for pat in list {
-            push_pattern(&pat);
-          }
+        for pat in list {
+          push_pattern(&pat)?;
         }
       }
     }
@@ -172,6 +209,10 @@ fn parse_principal_rule(
         "Principal must be a string, array, or object",
       ));
     }
+  }
+
+  if patterns.is_empty() {
+    return Err(PolicyErr::InvalidSchema("Principal cannot be empty"));
   }
 
   if negated {
@@ -214,6 +255,9 @@ fn parse_conditions(val: &JsonVal) -> Result<Vec<CondEntry>, PolicyErr> {
       ));
     };
     for (cond_key, cond_val) in kvs {
+      if cond_key.trim().is_empty() {
+        return Err(PolicyErr::InvalidSchema("Condition key cannot be empty"));
+      }
       let values = parse_cond_scalars(cond_val)?;
       let rule = match kind {
         OpKind::Eq => CondRule::Equals(values),
@@ -226,7 +270,7 @@ fn parse_conditions(val: &JsonVal) -> Result<Vec<CondEntry>, PolicyErr> {
         }
       };
       out.push(CondEntry {
-        key: cond_key.clone(),
+        key: cond_key.to_ascii_lowercase(),
         rule,
       });
     }

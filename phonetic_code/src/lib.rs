@@ -14,6 +14,7 @@ mod daitch;
 mod daitch_table;
 mod dmetaphone;
 mod dmetaphone_meta;
+mod dmetaphone_rules;
 mod error;
 mod metaphone;
 mod soundex;

@@ -90,23 +90,25 @@ impl<'a> JsonParser<'a> {
   fn parse_unicode_escape(&mut self) -> Result<char, PolicyErr> {
     let code = self.read_u16_hex()?;
     if (0xD800..=0xDBFF).contains(&code) {
-      if self
+      if !self
         .bytes
         .get(self.pos..)
         .is_some_and(|rest| rest.starts_with(b"\\u"))
       {
-        let saved = self.pos;
-        self.pos += 2;
-        let low = self.read_u16_hex()?;
-        if (0xDC00..=0xDFFF).contains(&low) {
-          let combined = 0x10000 + ((u32::from(code) - 0xD800) << 10) + (u32::from(low) - 0xDC00);
-          return Ok(char::from_u32(combined).unwrap_or(char::REPLACEMENT_CHARACTER));
-        }
-        self.pos = saved;
+        return Err(PolicyErr::JsonSyntax("unpaired high UTF-16 surrogate"));
       }
-      return Ok(char::REPLACEMENT_CHARACTER);
+      self.pos += 2;
+      let low = self.read_u16_hex()?;
+      if !(0xDC00..=0xDFFF).contains(&low) {
+        return Err(PolicyErr::JsonSyntax("invalid low UTF-16 surrogate"));
+      }
+      let combined = 0x10000 + ((u32::from(code) - 0xD800) << 10) + (u32::from(low) - 0xDC00);
+      return char::from_u32(combined).ok_or(PolicyErr::JsonSyntax("invalid Unicode scalar value"));
     }
-    Ok(char::from_u32(u32::from(code)).unwrap_or(char::REPLACEMENT_CHARACTER))
+    if (0xDC00..=0xDFFF).contains(&code) {
+      return Err(PolicyErr::JsonSyntax("unpaired low UTF-16 surrogate"));
+    }
+    char::from_u32(u32::from(code)).ok_or(PolicyErr::JsonSyntax("invalid Unicode scalar value"))
   }
 
   fn parse_string(&mut self) -> Result<String, PolicyErr> {

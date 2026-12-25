@@ -12,8 +12,8 @@
 - `soundex` 返回四字节编码；无 ASCII 字母时返回四个零字节，行为与 PostgreSQL 一致
 - `soundex_difference` 统计两个 Soundex 编码按位相同的数量（`0..=4`）
 - `metaphone` 严格校验输入与输出长度的 255 字节上限，通过 `PhoneticErr` 返回错误
-- `double_metaphone` 返回四字节主码以及与主码不同的可选备选码
-- `daitch_mokotoff` 按 PostgreSQL 树遍历顺序输出全部六位语音码
+- `double_metaphone` 按 UTF-8 字符解码 `Ç`/`ç` 与 `Ñ`/`ñ` 并消除非拉丁首字节碰撞，返回四字节主码与可选的不同备选码
+- `daitch_mokotoff` 基于首字节分桶规则切片并按 PostgreSQL 树遍历顺序输出全部六位语音码
 
 ## 使用示例
 
@@ -35,19 +35,21 @@ fn main() {
   assert_eq!(metaphone("WHALE", 4), Ok(String::from("HL")));
   assert_eq!(metaphone("WHALE", 0), Err(PhoneticErr::ZeroOutputLen));
 
-  // 计算 Double Metaphone 主码与可选备选码。
+  // 计算 Double Metaphone 主码、可选备选码及 UTF-8 规范化效果。
   assert_eq!(double_metaphone("gumbo"), (String::from("KMP"), None));
   assert_eq!(
     double_metaphone("Smith"),
     (String::from("SM0"), Some(String::from("XMT")))
   );
+  assert_eq!(double_metaphone("Niño"), (String::from("NN"), None));
+  assert_eq!(double_metaphone("привет"), (String::new(), None));
 
   // 按 PostgreSQL 顺序输出六位 Daitch-Mokotoff 语音码。
   assert_eq!(
     daitch_mokotoff("Halberstadt"),
-    Ok(vec![*b"587943", *b"587433"])
+    vec![*b"587943", *b"587433"]
   );
-  assert_eq!(daitch_mokotoff("!!!"), Ok(Vec::new()));
+  assert!(daitch_mokotoff("!!!").is_empty());
 }
 ```
 
@@ -57,5 +59,5 @@ fn main() {
 - `soundex_difference(left: &str, right: &str) -> u8`：计算两个 Soundex 编码的相同位置数（`0..=4`）
 - `metaphone(input: &str, max_output_len: usize) -> Result<String, PhoneticErr>`：生成单码 Metaphone，限制输入与输出不超过 255 字节
 - `double_metaphone(input: &str) -> (String, Option<String>)`：生成四字节主码与可选的不同备选码
-- `daitch_mokotoff(input: &str) -> Result<Vec<[u8; 6]>, PhoneticErr>`：按 PostgreSQL 顺序生成全部六位 Daitch-Mokotoff 语音码
+- `daitch_mokotoff(input: &str) -> Vec<[u8; 6]>`：按 PostgreSQL 顺序生成全部六位 Daitch-Mokotoff 语音码
 - `PhoneticErr`：错误枚举，包含 `InputTooLong`、`OutputTooLong` 与 `ZeroOutputLen`，实现 `Display` 与 `core::error::Error`

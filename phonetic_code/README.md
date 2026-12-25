@@ -14,8 +14,8 @@ A `no_std`, zero-dependency library implementing classical phonetic encoding alg
 - `soundex` returns four ASCII bytes, or four NUL bytes when the input contains no ASCII letters, matching PostgreSQL semantics
 - `soundex_difference` counts matching positions (`0..=4`) between two Soundex codes
 - `metaphone` enforces PostgreSQL's 255-byte limit on both input and output length via `PhoneticErr`
-- `double_metaphone` returns the primary four-byte code and an optional distinct alternate code
-- `daitch_mokotoff` emits all six-digit codes in the exact PostgreSQL tree traversal order
+- `double_metaphone` normalizes UTF-8 `Ç`/`ç` and `Ñ`/`ñ` without colliding with non-Latin UTF-8 leading bytes, returning the primary four-byte code and an optional distinct alternate code
+- `daitch_mokotoff` emits all six-digit codes in the exact PostgreSQL tree traversal order using first-byte indexed rule slices
 
 ## Usage Demo
 
@@ -40,12 +40,14 @@ fn main() {
     double_metaphone("Smith"),
     (String::from("SM0"), Some(String::from("XMT")))
   );
+  assert_eq!(double_metaphone("Niño"), (String::from("NN"), None));
+  assert_eq!(double_metaphone("привет"), (String::new(), None));
 
   assert_eq!(
     daitch_mokotoff("Halberstadt"),
-    Ok(vec![*b"587943", *b"587433"])
+    vec![*b"587943", *b"587433"]
   );
-  assert_eq!(daitch_mokotoff("!!!"), Ok(Vec::new()));
+  assert!(daitch_mokotoff("!!!").is_empty());
 }
 ```
 
@@ -55,5 +57,5 @@ fn main() {
 - `soundex_difference(left: &str, right: &str) -> u8`: counts matching positions (`0..=4`) between two Soundex codes
 - `metaphone(input: &str, max_output_len: usize) -> Result<String, PhoneticErr>`: computes single Metaphone with 255-byte input and output limits
 - `double_metaphone(input: &str) -> (String, Option<String>)`: computes the primary four-byte Double Metaphone code and optional distinct alternate code
-- `daitch_mokotoff(input: &str) -> Result<Vec<[u8; 6]>, PhoneticErr>`: computes every six-digit Daitch-Mokotoff code in PostgreSQL order
+- `daitch_mokotoff(input: &str) -> Vec<[u8; 6]>`: computes every six-digit Daitch-Mokotoff code in PostgreSQL order
 - `PhoneticErr`: error enum covering `InputTooLong`, `OutputTooLong`, and `ZeroOutputLen`, implementing `Display` and `core::error::Error`

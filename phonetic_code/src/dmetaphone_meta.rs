@@ -1,20 +1,41 @@
 //! Scratch types shared by the Double Metaphone encoder.
 
 use alloc::{string::String, vec::Vec};
+use core::str::from_utf8;
 
 /// Output buffer length (the algorithm truncates both codes to four bytes).
 pub(crate) const CODE_LEN: usize = 4;
 
-/// Uppercased input padded with five trailing spaces for look-ahead.
+/// Sentinel byte representing `Ç`/`ç` after UTF-8 normalization.
+pub(crate) const CHAR_C_CEDILLA: u8 = 0xc7;
+/// Sentinel byte representing `Ñ`/`ñ` after UTF-8 normalization.
+pub(crate) const CHAR_N_TILDE: u8 = 0xd1;
+/// Neutral byte for non-ASCII characters outside Latin-1 cedilla/tilde rules.
+const NON_ASCII_NEUTRAL: u8 = 0x01;
+
+/// Normalized uppercase input padded with five trailing spaces for look-ahead.
 pub(crate) struct MetaString {
   byte_li: Vec<u8>,
   len: usize,
 }
 
 impl MetaString {
-  pub(crate) fn new(input: &[u8]) -> Self {
-    let mut byte_li = Vec::with_capacity(input.len() + 6);
-    byte_li.extend(input.iter().map(u8::to_ascii_uppercase));
+  /// Normalizes UTF-8 input into single-byte Latin-1/ASCII tokens so UTF-8
+  /// leading bytes (`0xC7`, `0xD1`) cannot collide with `Ç` or `Ñ` rules.
+  pub(crate) fn new(input: &str) -> Self {
+    let mut byte_li = Vec::with_capacity(input.len() + 5);
+    for ch in input.chars() {
+      let mapped = if ch.is_ascii() {
+        (ch as u8).to_ascii_uppercase()
+      } else {
+        match ch {
+          'Ç' | 'ç' => CHAR_C_CEDILLA,
+          'Ñ' | 'ñ' => CHAR_N_TILDE,
+          _ => NON_ASCII_NEUTRAL,
+        }
+      };
+      byte_li.push(mapped);
+    }
     let len = byte_li.len();
     byte_li.extend_from_slice(b"     ");
     Self { byte_li, len }
@@ -78,6 +99,10 @@ impl CodeBuf {
     self.len
   }
 
+  pub(crate) fn as_bytes(&self) -> &[u8] {
+    &self.byte_li[..self.len]
+  }
+
   pub(crate) fn push(&mut self, byte: u8) {
     if let Some(slot) = self.byte_li.get_mut(self.len) {
       *slot = byte;
@@ -87,9 +112,10 @@ impl CodeBuf {
 
   /// Converts the emitted ASCII code bytes into a `String`.
   pub(crate) fn into_string(self) -> String {
-    self.byte_li[..self.len]
-      .iter()
-      .map(|&byte| byte as char)
-      .collect()
+    let mut out = String::with_capacity(self.len);
+    if let Ok(text) = from_utf8(self.as_bytes()) {
+      out.push_str(text);
+    }
+    out
   }
 }

@@ -22,7 +22,7 @@ pub trait EvalContext {
   /// Returns all string identifiers representing the requesting principal.
   fn principal_candidates(&self) -> &[&str];
 
-  /// Resolves a `Condition` context key for the current request.
+  /// Resolves an ASCII-lowercased `Condition` context key for the current request.
   fn condition_value(&self, key: &str) -> Option<&str>;
 }
 
@@ -31,11 +31,9 @@ fn eval_principal(rule: &PrincipalRule, candidates: &[&str]) -> bool {
     PrincipalRule::Wildcard => return true,
     PrincipalRule::Match(pats) | PrincipalRule::NotMatch(pats) => pats,
   };
-  let any_match = patterns.iter().any(|pat| {
-    candidates
-      .iter()
-      .any(|candidate| pat.matches(candidate, Fold::None))
-  });
+  let any_match = patterns
+    .iter()
+    .any(|pat| candidates.iter().any(|candidate| *candidate == pat));
   match rule {
     PrincipalRule::Wildcard => true,
     PrincipalRule::Match(_) => any_match,

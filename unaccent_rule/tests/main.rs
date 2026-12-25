@@ -105,6 +105,50 @@ fn four_block_boundaries_match_exact() {
 }
 
 #[test]
+fn cjk_hangul_emoji_fast_skip_boundaries() {
+  // Edges right outside the three large empty Unicode intervals still hit.
+  let edge_hit_li = [
+    ('\u{33df}', "A/m"),
+    ('\u{a730}', "F"),
+    ('\u{a7f4}', "Q"),
+    ('\u{fb00}', "ff"),
+    ('\u{107a5}', "q"),
+    ('\u{1d400}', "A"),
+  ];
+  for (ch, expected) in edge_hit_li {
+    assert_eq!(lookup(ch), Some(expected), "{ch:?}");
+  }
+
+  // Samples across every fast-skipped blank region (CJK, Hangul, Emoji, tail).
+  let skip_li = [
+    '\u{33e0}',
+    '\u{3400}',
+    '一',
+    '中',
+    '文',
+    '\u{9fa5}',
+    '\u{a72f}',
+    '\u{a7f5}',
+    '가',
+    '한',
+    '글',
+    '힣',
+    '\u{faff}',
+    '\u{107a6}',
+    '\u{13000}',
+    '\u{1d3ff}',
+    '\u{1f12a}',
+    '😀',
+    '🚀',
+    '🦀',
+    char::MAX,
+  ];
+  for ch in skip_li {
+    assert_eq!(lookup(ch), None, "{ch:?} should fast-skip to None");
+  }
+}
+
+#[test]
 fn all_unicode_scalar_lookups_match_table_count() {
   let mut mapped_count = 0_usize;
   for ch in '\0'..=char::MAX {

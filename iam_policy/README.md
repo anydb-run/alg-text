@@ -114,9 +114,9 @@ fn main() -> Result<(), PolicyErr> {
 ## API
 
 - `PolicyLimits`: bounded byte size and nesting depth settings (`Default`: `20 * 1024` bytes, depth `32`)
-- `PolicyErr`: structured compile error (`TooLarge`, `DepthExceeded`, `JsonSyntax`, `DuplicateKey`, `InvalidSchema`, `UnsupportedCondition`)
-- `CompiledPolicy`: compiled immutable policy exposing `is_public()` and `needs_principal_detail()`
-- `EvalContext`: zero-`dyn` trait providing principal candidate slices and condition key lookups
+- `PolicyErr`: structured compile error (`TooLarge`, `DepthExceeded`, `JsonSyntax`, `DuplicateKey`, `InvalidSchema`, `UnsupportedCondition`, `UnsupportedConditionKey`)
+- `CompiledPolicy`: compiled immutable policy exposing `is_public()`, `needs_principal_detail()`, `condition_keys()`, and `validate_condition_keys(...)`
+- `EvalContext`: zero-`dyn` trait providing principal candidate slices and ASCII-lowercased condition key lookups
 - `Decision`: `ExplicitDeny`, `ExplicitAllow`, `Default`
 - `compile(json: &str, limits: PolicyLimits) -> Result<CompiledPolicy, PolicyErr>`
 - `evaluate(policy: &CompiledPolicy, action: &str, resource: &str, restrict_public: bool, ctx: &impl EvalContext) -> Decision`

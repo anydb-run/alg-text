@@ -25,19 +25,21 @@ pub fn soundex(input: &str) -> [u8; 4] {
   }
   let mut out = [0_u8; 4];
   out[0] = raw[idx].to_ascii_uppercase();
-  let mut prev = raw[idx];
+  let mut prev_code = soundex_code(raw[idx]);
   let mut count = 1;
   idx += 1;
   while idx < raw.len() && count < out.len() {
     let current = raw[idx];
-    if current.is_ascii_alphabetic() {
+    prev_code = if current.is_ascii_alphabetic() {
       let code = soundex_code(current);
-      if code != soundex_code(prev) && code != b'0' {
+      if code != prev_code && code != b'0' {
         out[count] = code;
         count += 1;
       }
-    }
-    prev = current;
+      code
+    } else {
+      current.to_ascii_uppercase()
+    };
     idx += 1;
   }
   while count < out.len() {

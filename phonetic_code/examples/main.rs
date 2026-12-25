@@ -21,11 +21,10 @@ fn main() {
     double_metaphone("Smith"),
     (String::from("SM0"), Some(String::from("XMT")))
   );
+  assert_eq!(double_metaphone("Niño"), (String::from("NN"), None));
+  assert_eq!(double_metaphone("привет"), (String::new(), None));
 
   // Daitch-Mokotoff six-digit codes in PostgreSQL emission order.
-  assert_eq!(
-    daitch_mokotoff("Halberstadt"),
-    Ok(vec![*b"587943", *b"587433"])
-  );
-  assert_eq!(daitch_mokotoff("!!!"), Ok(Vec::new()));
+  assert_eq!(daitch_mokotoff("Halberstadt"), vec![*b"587943", *b"587433"]);
+  assert!(daitch_mokotoff("!!!").is_empty());
 }

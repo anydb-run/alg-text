@@ -2,32 +2,31 @@
 //!
 //! Every source entry in the upstream rules file is a single Unicode code
 //! point, so the full 2556-entry table is stored sorted across four
-//! submodules. `lookup` partitions to one submodule and binary searches
-//! inside it, keeping the search allocation-free and logarithmic. Regenerate
-//! with the upstream rules when PG bumps.
+//! submodules. `lookup` skips ASCII, trailing code points, and large empty
+//! Unicode ranges in constant time, dispatches directly to one submodule, and
+//! binary searches inside it. Regenerate with the upstream rules when PG bumps.
 
 mod block0;
 mod block1;
 mod block2;
 mod block3;
 
-/// Contiguous slices of the globally sorted `(source, replacement)` table.
-const BLOCK_LI: &[&[(char, &str)]] = &[
-  block0::ENTRY_LI,
-  block1::ENTRY_LI,
-  block2::ENTRY_LI,
-  block3::ENTRY_LI,
-];
-
 /// Returns the replacement for `ch`, or `None` when it is left untouched.
 #[inline]
 pub fn lookup(ch: char) -> Option<&'static str> {
-  if ch.is_ascii() {
+  if ch.is_ascii() || ch > '\u{1f129}' {
     return None;
   }
-  let block_idx =
-    BLOCK_LI.partition_point(|entry_li| entry_li.last().is_some_and(|(source, _)| *source < ch));
-  let entry_li = BLOCK_LI.get(block_idx)?;
+  let entry_li = match ch {
+    '\u{33e0}'..='\u{a72f}' | '\u{a7f5}'..='\u{faff}' | '\u{107a6}'..='\u{1d3ff}' => {
+      return None;
+    }
+    '\u{a1}'..='\u{1e49}' => block0::ENTRY_LI,
+    '\u{1e4a}'..='\u{2c6c}' => block1::ENTRY_LI,
+    '\u{2c6e}'..='\u{1d537}' => block2::ENTRY_LI,
+    '\u{1d538}'..='\u{1f129}' => block3::ENTRY_LI,
+    _ => return None,
+  };
   let idx = entry_li
     .binary_search_by(|(source, _)| source.cmp(&ch))
     .ok()?;

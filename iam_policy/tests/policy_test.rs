@@ -106,6 +106,11 @@ fn rejects_duplicate_keys_and_malformed_json() -> Result<(), PolicyErr> {
     r#"{"Statement":[]} trailing"#,
     r#"{"Statement":"unterminated"#,
     r#"{"Statement":{"Effect":"Allow","Principal":"\u12"}}"#,
+    r#"{"Statement":{"Effect":"Allow","Principal":"*","Action":"s3:*","Resource":"\uD800"}}"#,
+    r#"{"Statement":{"Effect":"Allow","Principal":"*","Action":"s3:*","Resource":"\uD800abc"}}"#,
+    r#"{"Statement":{"Effect":"Allow","Principal":"*","Action":"s3:*","Resource":"\uD800\u0041"}}"#,
+    r#"{"Statement":{"Effect":"Allow","Principal":"*","Action":"s3:*","Resource":"\uDC00"}}"#,
+    r#"{"Statement":{"Effect":"Allow","Principal":"*","Action":"s3:*","Resource":"\uDFFF"}}"#,
     r#"{"Statement":01}"#,
     r#"{"Statement":1.}"#,
     r#"{"Statement":1e+}"#,
@@ -119,18 +124,28 @@ fn rejects_duplicate_keys_and_malformed_json() -> Result<(), PolicyErr> {
     );
   }
 
-  // Valid UTF-16 surrogate pair escape compiles cleanly.
-  let surrogate = r#"{"Statement":[{"Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":"arn:aws:s3:::b/\uD83D\uDE00"}]}"#;
+  // Valid UTF-16 surrogate pair escape decodes to exact scalar and matches UTF-8 resource.
+  let surrogate = r#"{"Statement":[{"Effect":"Deny","Principal":"*","Action":"s3:GetObject","Resource":"arn:aws:s3:::b/secret/\uD83D\uDD12.txt"}]}"#;
   let pol = compile(surrogate, PolicyLimits::default())?;
   assert_eq!(
     evaluate(
       &pol,
       "s3:GetObject",
-      "arn:aws:s3:::b/😀",
+      "arn:aws:s3:::b/secret/🔒.txt",
       false,
       &empty_ctx(),
     ),
-    Decision::ExplicitAllow
+    Decision::ExplicitDeny
+  );
+  assert_eq!(
+    evaluate(
+      &pol,
+      "s3:GetObject",
+      "arn:aws:s3:::b/secret/\u{FFFD}\u{FFFD}.txt",
+      false,
+      &empty_ctx(),
+    ),
+    Decision::Default
   );
   Ok(())
 }
@@ -421,7 +436,7 @@ fn wildcards_and_condition_operators_preserve_exact_semantics() -> Result<(), Po
   let good = TestCtx {
     principals: &[],
     conds: &[
-      ("aws:PrincipalAccount", "20"),
+      ("aws:principalaccount", "20"),
       ("flag", "true"),
       ("num", "42"),
       ("role", "member"),
@@ -438,7 +453,7 @@ fn wildcards_and_condition_operators_preserve_exact_semantics() -> Result<(), Po
   let denied_by_not_like = TestCtx {
     principals: &[],
     conds: &[
-      ("aws:PrincipalAccount", "20"),
+      ("aws:principalaccount", "20"),
       ("flag", "true"),
       ("num", "42"),
       ("role", "member"),
@@ -460,7 +475,7 @@ fn wildcards_and_condition_operators_preserve_exact_semantics() -> Result<(), Po
 
   let missing_key = TestCtx {
     principals: &[],
-    conds: &[("aws:PrincipalAccount", "20")],
+    conds: &[("aws:principalaccount", "20")],
   };
   assert_eq!(
     evaluate(
@@ -503,6 +518,136 @@ fn wildcards_and_condition_operators_preserve_exact_semantics() -> Result<(), Po
       }
     ),
     Decision::ExplicitAllow
+  );
+  Ok(())
+}
+
+#[test]
+fn rejects_principal_wildcard_variants_empty_and_unknown_keys() -> Result<(), PolicyErr> {
+  // Any wildcard pattern in Principal/NotPrincipal other than standalone "*" must be rejected.
+  for bad_principal in [
+    r#"{"Statement":[{"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::*:root"},"Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","Principal":{"AWS":"tenant-*"},"Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","Principal":"*?","Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","Principal":"**","Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","Principal":["*","tenant-*"],"Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::1:user/*"},"Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","NotPrincipal":"*","Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","NotPrincipal":{"AWS":"user-*"},"Action":"s3:*","Resource":"*"}]}"#,
+    // Empty values or unsupported Principal object keys must be rejected (fail-closed).
+    r#"{"Statement":[{"Effect":"Allow","Principal":"","Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","Principal":"   ","Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","Principal":[],"Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","Principal":{},"Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","Principal":{"AWS":[]},"Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Deny","Principal":{"Service":"ec2.amazonaws.com"},"Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","NotPrincipal":{},"Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","NotPrincipal":{"Service":"s3.amazonaws.com"},"Action":"s3:*","Resource":"*"}]}"#,
+    r#"{"Statement":[{"Effect":"Allow","NotPrincipal":{"Federated":"arn:aws:iam::1:saml-provider/x"},"Action":"s3:*","Resource":"*"}]}"#,
+  ] {
+    assert!(
+      matches!(
+        compile(bad_principal, PolicyLimits::default()),
+        Err(PolicyErr::InvalidSchema(_))
+      ),
+      "expected InvalidSchema for {bad_principal:?}"
+    );
+  }
+
+  // Exact Principal matching must not perform glob matching or prefix collision.
+  let exact_principal = compile(
+    r#"{"Statement":[{"Effect":"Allow","Principal":{"AWS":"10"},"Action":"s3:GetObject","Resource":"arn:aws:s3:::b/*"}]}"#,
+    PolicyLimits::default(),
+  )?;
+  assert!(!exact_principal.is_public());
+  assert!(exact_principal.needs_principal_detail());
+  assert_eq!(
+    evaluate(
+      &exact_principal,
+      "s3:GetObject",
+      "arn:aws:s3:::b/x",
+      false,
+      &TestCtx {
+        principals: &["100"],
+        conds: &[],
+      }
+    ),
+    Decision::Default
+  );
+  assert_eq!(
+    evaluate(
+      &exact_principal,
+      "s3:GetObject",
+      "arn:aws:s3:::b/x",
+      false,
+      &TestCtx {
+        principals: &["10"],
+        conds: &[],
+      }
+    ),
+    Decision::ExplicitAllow
+  );
+  Ok(())
+}
+
+#[test]
+fn normalizes_condition_keys_and_validates_key_allowlist() -> Result<(), PolicyErr> {
+  // Empty Condition key must be rejected.
+  assert!(matches!(
+    compile(
+      r#"{"Statement":[{"Effect":"Deny","Principal":"*","Action":"s3:*","Condition":{"StringEquals":{"":"1"}}}]}"#,
+      PolicyLimits::default()
+    ),
+    Err(PolicyErr::InvalidSchema(_))
+  ));
+
+  // Mixed-case Condition keys are normalized to ASCII lowercase at compile time.
+  let doc = r#"{
+    "Statement": [
+      {
+        "Effect": "Deny",
+        "Principal": "*",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::b/?/*",
+        "Condition": {
+          "StringEquals": { "AWS:PrincipalAccount": "1" },
+          "StringLike": { "S3:Prefix": "secret/*" }
+        }
+      }
+    ]
+  }"#;
+  let pol = compile(doc, PolicyLimits::default())?;
+  let keys: Vec<&str> = pol.condition_keys().collect();
+  assert_eq!(keys, vec!["aws:principalaccount", "s3:prefix"]);
+
+  assert_eq!(
+    pol.validate_condition_keys(|k| matches!(k, "aws:principalaccount" | "s3:prefix")),
+    Ok(())
+  );
+  assert_eq!(
+    pol.validate_condition_keys(|k| k == "aws:principalaccount"),
+    Err(PolicyErr::UnsupportedConditionKey(String::from(
+      "s3:prefix"
+    )))
+  );
+
+  // `?` matches one multi-byte UTF-8 character and lowercased Condition keys match at runtime.
+  let ctx = TestCtx {
+    principals: &[],
+    conds: &[
+      ("aws:principalaccount", "1"),
+      ("s3:prefix", "secret/doc.txt"),
+    ],
+  };
+  assert_eq!(
+    evaluate(
+      &pol,
+      "s3:GetObject",
+      "arn:aws:s3:::b/🔒/doc.txt",
+      false,
+      &ctx,
+    ),
+    Decision::ExplicitDeny
   );
   Ok(())
 }

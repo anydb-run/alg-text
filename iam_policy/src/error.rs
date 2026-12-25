@@ -31,4 +31,7 @@ pub enum PolicyErr {
   /// Policy statement specifies an unsupported `Condition` operator.
   #[error("unsupported policy Condition operator: {0}")]
   UnsupportedCondition(String),
+  /// Policy statement references an unsupported `Condition` key.
+  #[error("unsupported policy Condition key: {0}")]
+  UnsupportedConditionKey(String),
 }
