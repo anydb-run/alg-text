@@ -1,0 +1,3 @@
+[![crates.io](https://img.shields.io/crates/v/phonetic_code.svg)](https://crates.io/crates/phonetic_code) [![docs.rs](https://img.shields.io/docsrs/phonetic_code)](https://docs.rs/phonetic_code) [![license](https://img.shields.io/badge/license-MulanPSL--2.0-blue.svg)](https://license.coscl.org.cn/MulanPSL2)
+
+${ ./i18n/en/README.md }

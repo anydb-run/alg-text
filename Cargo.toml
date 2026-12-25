@@ -13,7 +13,9 @@ members = [
   "mcut_dict/th_sm",
   "mcut_dict/zh",
   "mcut_dict/zh_sm",
-  "myers_dist"
+  "myers_dist",
+  "phonetic_code",
+  "unaccent_rule"
 ]
 
 [workspace.package]
