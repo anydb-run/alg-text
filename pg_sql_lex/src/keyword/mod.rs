@@ -56,6 +56,10 @@ impl KeywordInfo {
   }
 }
 
+/// Grammar metadata for `N'...'` (`nchar`), shared between the keyword table
+/// and the lexer's national-character prefix token.
+pub(crate) const NCHAR_INFO: KeywordInfo = KeywordInfo::new(KeywordCategory::ColName, true);
+
 /// Looks up a lower-case keyword without allocating.
 ///
 /// Returns the interned spelling together with its grammar class.

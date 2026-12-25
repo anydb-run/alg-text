@@ -9,10 +9,26 @@ pub(crate) const MAX_QUERY_DEPTH: usize = 256;
 /// This bounds parse, evaluation, display and drop work so a hostile phrase
 /// chain cannot exhaust memory or the stack.
 pub(crate) const MAX_QUERY_NODE: usize = 2_048;
+/// Maximum input byte length accepted by untrusted query parsers.
+///
+/// Rejects multi-megabyte whitespace or stop-word-only inputs in O(1) before
+/// language detection or tokenization runs.
+pub(crate) const MAX_QUERY_BYTES: usize = 65_536;
 /// Error raised when [`MAX_QUERY_NODE`] is exceeded.
 pub(crate) const MAX_NODE_ERR: &str = "tsquery exceeds maximum node count";
 /// Error raised when [`MAX_QUERY_DEPTH`] is exceeded.
 pub(crate) const MAX_DEPTH_ERR: &str = "tsquery nesting too deep";
+/// Error raised when [`MAX_QUERY_BYTES`] is exceeded.
+pub(crate) const MAX_BYTES_ERR: &str = "tsquery exceeds maximum byte length";
+
+/// Rejects oversized query strings before language detection or parsing.
+#[inline]
+pub(crate) const fn check_query_bytes(input: &str) -> Result<(), TsError> {
+  if input.len() > MAX_QUERY_BYTES {
+    return Err(TsError::Syntax(MAX_BYTES_ERR));
+  }
+  Ok(())
+}
 
 /// Iterative node count and nesting depth of one query tree.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

@@ -170,9 +170,9 @@ fn lexeme_merge_derives_weight_from_position() -> Result<(), TsError> {
     .setweight(b'A')?;
   let positioned = TsVector::parse("'cat':1D")?;
   let vector = stripped.concat(positioned);
-  let Some(lexeme) = vector.find("cat") else {
-    panic!("missing cat lexeme");
-  };
+  let lexeme = vector
+    .find("cat")
+    .ok_or(TsError::Internal("missing cat lexeme"))?;
   assert_eq!(lexeme.weight(), b'D');
   assert_eq!(vector.position_li("cat").collect::<Vec<_>>(), [1]);
   Ok(())
@@ -483,9 +483,9 @@ fn duplicate_lexeme_run_merges_in_one_linear_pass() -> Result<(), TsError> {
   }
   let vector = TsVector::parse(&input)?;
   assert_eq!(vector.lexeme_li().len(), 1);
-  let Some(lexeme) = vector.find("dup") else {
-    panic!("missing dup lexeme");
-  };
+  let lexeme = vector
+    .find("dup")
+    .ok_or(TsError::Internal("missing dup lexeme"))?;
   assert_eq!(lexeme.weight(), b'D');
   assert_eq!(lexeme.position_cnt(), usize::from(REPEAT_CNT));
   let position_li: Vec<u16> = vector.position_li("dup").collect();
@@ -497,9 +497,9 @@ fn duplicate_lexeme_run_merges_in_one_linear_pass() -> Result<(), TsError> {
 fn duplicate_lexeme_keeps_highest_weight_per_position() -> Result<(), TsError> {
   let vector = TsVector::parse("'cat':1C,2B 'cat':1A,2D,3B")?;
   assert_eq!(vector.lexeme_li().len(), 1);
-  let Some(lexeme) = vector.find("cat") else {
-    panic!("missing cat lexeme");
-  };
+  let lexeme = vector
+    .find("cat")
+    .ok_or(TsError::Internal("missing cat lexeme"))?;
   assert_eq!(lexeme.weight(), b'A');
   assert_eq!(vector.to_string(), "'cat':1A,2B,3B");
   Ok(())
@@ -587,9 +587,9 @@ fn stripped_duplicate_lexeme_keeps_best_weight() -> Result<(), TsError> {
   let right = TsVector::parse("'cat':2A")?.strip().setweight(b'A')?;
   let merged = left.concat(right);
   assert_eq!(merged.lexeme_li().len(), 1);
-  let Some(lexeme) = merged.find("cat") else {
-    panic!("missing cat lexeme");
-  };
+  let lexeme = merged
+    .find("cat")
+    .ok_or(TsError::Internal("missing cat lexeme"))?;
   assert_eq!(lexeme.weight(), b'A');
   assert_eq!(lexeme.position_cnt(), 0);
   Ok(())
@@ -673,14 +673,77 @@ fn setweight_rejects_invalid_weight() -> Result<(), TsError> {
     );
   }
   let weighted_a = vector.clone().setweight(b'a')?;
-  let Some(cat_a) = weighted_a.find("cat") else {
-    panic!("missing cat lexeme");
-  };
+  let cat_a = weighted_a
+    .find("cat")
+    .ok_or(TsError::Internal("missing cat lexeme"))?;
   assert_eq!(cat_a.weight(), b'A');
   let weighted_d = vector.setweight(b'D')?;
-  let Some(cat_d) = weighted_d.find("cat") else {
-    panic!("missing cat lexeme");
-  };
+  let cat_d = weighted_d
+    .find("cat")
+    .ok_or(TsError::Internal("missing cat lexeme"))?;
   assert_eq!(cat_d.weight(), b'D');
   Ok(())
+}
+
+#[test]
+fn parse_or_tokenize_vector_rejects_mixed_quoted_prose() {
+  let prose = parse_or_tokenize_vector("'the' cats", TsConfig::English);
+  assert!(!prose.contains("the"));
+  assert!(prose.contains("cat"));
+  assert!(prose.contains("cats"));
+
+  let hello = parse_or_tokenize_vector("'hello' world", TsConfig::Simple);
+  assert!(hello.contains("hello"));
+  assert!(hello.contains("world"));
+
+  let serialized = parse_or_tokenize_vector("'cat':1 'dog':2", TsConfig::English);
+  assert_eq!(serialized.position_li("cat").collect::<Vec<_>>(), [1]);
+  assert_eq!(serialized.position_li("dog").collect::<Vec<_>>(), [2]);
+}
+
+#[test]
+fn query_parser_rejects_oversized_byte_input_and_malformed_range_ops() {
+  let spaces = " ".repeat(70_000);
+  assert_eq!(
+    to_tsquery(&spaces, TsConfig::Simple),
+    Err(TsError::Syntax("tsquery exceeds maximum byte length"))
+  );
+  let stopword_spam = "'the' | ".repeat(10_000);
+  assert_eq!(
+    to_tsquery(&stopword_spam, TsConfig::English),
+    Err(TsError::Syntax("tsquery exceeds maximum byte length"))
+  );
+  assert_eq!(
+    plainto_tsquery(&spaces, TsConfig::Simple),
+    Err(TsError::Syntax("tsquery exceeds maximum byte length"))
+  );
+  assert_eq!(
+    phraseto_tsquery(&spaces, TsConfig::Simple),
+    Err(TsError::Syntax("tsquery exceeds maximum byte length"))
+  );
+  assert_eq!(
+    websearch_to_tsquery(&spaces, TsConfig::Simple),
+    Err(TsError::Syntax("tsquery exceeds maximum byte length"))
+  );
+
+  for bad in [
+    "'a' <..> 'b'",
+    "'a' <~> 'b'",
+    "'a' <.1> 'b'",
+    "'a' <..abc> 'b'",
+    "'a' <~-1> 'b'",
+  ] {
+    assert_eq!(
+      to_tsquery(bad, TsConfig::Simple),
+      Err(TsError::Syntax("malformed phrase distance")),
+      "accepted {bad}"
+    );
+  }
+  for overflow in ["'a' <..16384> 'b'", "'a' <~16384> 'b'"] {
+    assert_eq!(
+      to_tsquery(overflow, TsConfig::Simple),
+      Err(TsError::Syntax("phrase distance out of range")),
+      "accepted {overflow}"
+    );
+  }
 }

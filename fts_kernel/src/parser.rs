@@ -7,7 +7,7 @@ use mcut::{Cut, CutMode, MCUT, TokenKind};
 
 use crate::{
   TsConfig,
-  budget::{MAX_DEPTH_ERR, MAX_QUERY_DEPTH, QueryBudget},
+  budget::{MAX_DEPTH_ERR, MAX_QUERY_DEPTH, QueryBudget, check_query_bytes},
   error::TsError,
   query::{TsQuery, WeightMask},
   term::{TermExpand, expand_query_term},
@@ -17,6 +17,7 @@ use crate::{
 /// Parses a boolean/phrase `tsquery` string under `cfg`, expanding non-prefix
 /// terms cleanly.
 pub fn to_tsquery(input: &str, cfg: crate::TsConfig) -> Result<TsQuery, TsError> {
+  check_query_bytes(input)?;
   if input.trim().is_empty() {
     return Ok(TsQuery::And(Vec::new()));
   }
@@ -35,9 +36,10 @@ pub fn to_tsquery(input: &str, cfg: crate::TsConfig) -> Result<TsQuery, TsError>
     },
     scratch: Scratch::new(),
   };
-  let query = parser
-    .parse_or()?
-    .unwrap_or_else(|| TsQuery::And(Vec::new()));
+  let query = match parser.parse_or()? {
+    Some(query) => query,
+    None => TsQuery::And(Vec::new()),
+  };
   parser.skip_space();
   if parser.index != parser.byte_li.len() {
     return Err(TsError::Syntax("trailing tsquery input"));
@@ -48,6 +50,7 @@ pub fn to_tsquery(input: &str, cfg: crate::TsConfig) -> Result<TsQuery, TsError>
 
 /// Converts plain unformatted search text into an `AND` query across segmented tokens.
 pub fn plainto_tsquery(text: &str, cfg: crate::TsConfig) -> Result<TsQuery, TsError> {
+  check_query_bytes(text)?;
   let lang = cfg.resolve_lang(text);
   let mut budget = QueryBudget::new();
   plain_to_query_lang(text, cfg, lang, &mut Scratch::new(), &mut budget)
@@ -95,6 +98,7 @@ fn plain_to_query_lang(
 
 /// Converts plain text into a `<->` / `<N>` phrase query preserving stop-word gaps.
 pub fn phraseto_tsquery(text: &str, cfg: crate::TsConfig) -> Result<TsQuery, TsError> {
+  check_query_bytes(text)?;
   let lang = cfg.resolve_lang(text);
   let mut budget = QueryBudget::new();
   phrase_to_query_lang(text, cfg, lang, &mut Scratch::new(), &mut budget)
@@ -148,13 +152,17 @@ fn phrase_to_query_lang(
   if let Some(err) = failed {
     return Err(err);
   }
-  let query = chain.unwrap_or_else(|| TsQuery::And(Vec::new()));
+  let query = match chain {
+    Some(query) => query,
+    None => TsQuery::And(Vec::new()),
+  };
   query.check_budget()?;
   Ok(query)
 }
 
 /// Parses Google-style websearch query syntax (`"quoted phrases"`, `OR`, `-negation`).
 pub fn websearch_to_tsquery(text: &str, cfg: crate::TsConfig) -> Result<TsQuery, TsError> {
+  check_query_bytes(text)?;
   let mut or_branch_li = Vec::new();
   let mut and_item_li = Vec::new();
   let mut budget = QueryBudget::new();
@@ -314,27 +322,49 @@ impl QueryParser<'_> {
     let mut pending = 0_u16;
     loop {
       self.skip_space();
-      let Some(distance) = self.parse_phrase_op()? else {
+      let Some(op) = self.parse_phrase_op()? else {
         break;
       };
       let right = self.parse_unary()?;
-      match right {
-        Some(right) => {
+      match (op, right) {
+        (PhraseOp::Exact(distance), Some(right)) => {
           let gap = pending.saturating_add(distance);
           left = match left {
-            Some(left) => Some(left.followed_by(right, gap)),
+            Some(left) => {
+              if !matches!(left, TsQuery::Phrase(_)) {
+                self.budget.charge(1)?;
+              }
+              Some(left.followed_by(right, gap))
+            }
             None => Some(right),
           };
           pending = 0;
         }
-        // A skipped stopword keeps the distance for the next real operand.
-        None => pending = pending.saturating_add(distance),
+        (PhraseOp::Exact(distance), None) => {
+          // A skipped stopword keeps the distance for the next real operand.
+          pending = pending.saturating_add(distance);
+        }
+        (PhraseOp::Range { max_dist, ordered }, Some(right)) => {
+          let gap = pending.saturating_add(max_dist);
+          left = match left {
+            Some(left) => {
+              self.budget.charge(1)?;
+              Some(TsQuery::phrase_range(left, right, gap, ordered))
+            }
+            None => Some(right),
+          };
+          pending = 0;
+        }
+        (PhraseOp::Range { max_dist, .. }, None) => {
+          // A skipped stopword expands the range budget for the next real operand.
+          pending = pending.saturating_add(max_dist);
+        }
       }
     }
     Ok(left)
   }
 
-  fn parse_phrase_op(&mut self) -> Result<Option<u16>, TsError> {
+  fn parse_phrase_op(&mut self) -> Result<Option<PhraseOp>, TsError> {
     if self.byte_li.get(self.index) != Some(&b'<') {
       return Ok(None);
     }
@@ -345,8 +375,18 @@ impl QueryParser<'_> {
         return Err(TsError::Syntax("malformed <-> operator"));
       }
       self.index = cursor + 1;
-      return Ok(Some(1));
+      return Ok(Some(PhraseOp::Exact(1)));
     }
+    let range_kind = if self.byte_li.get(cursor) == Some(&b'~') {
+      cursor += 1;
+      Some(false)
+    } else if self.byte_li.get(cursor) == Some(&b'.') && self.byte_li.get(cursor + 1) == Some(&b'.')
+    {
+      cursor += 2;
+      Some(true)
+    } else {
+      None
+    };
     let start = cursor;
     while self.byte_li.get(cursor).is_some_and(u8::is_ascii_digit) {
       cursor += 1;
@@ -361,7 +401,13 @@ impl QueryParser<'_> {
       return Err(TsError::Syntax("phrase distance out of range"));
     }
     self.index = cursor + 1;
-    Ok(Some(distance))
+    Ok(Some(match range_kind {
+      Some(ordered) => PhraseOp::Range {
+        max_dist: distance,
+        ordered,
+      },
+      None => PhraseOp::Exact(distance),
+    }))
   }
 
   fn parse_unary(&mut self) -> Result<Option<TsQuery>, TsError> {
@@ -532,6 +578,14 @@ impl QueryParser<'_> {
   }
 }
 
+/// Parsed phrase-level proximity operator.
+enum PhraseOp {
+  /// Exact positional offset (`<->` or `<N>`).
+  Exact(u16),
+  /// Bounded range (`<..N>` ordered or `<~N>` unordered).
+  Range { max_dist: u16, ordered: bool },
+}
+
 #[inline]
 const fn is_bare_query_byte(byte: u8) -> bool {
   byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.' | b',' | b'\'' | 0x80..=0xFF)
@@ -589,13 +643,14 @@ pub fn eval_tsvector_match(left: &str, right: &str) -> Result<bool, TsError> {
 /// Parses a serialized `tsvector` string when it clearly is one, or tokenizes
 /// plain text otherwise.
 ///
-/// A lone quoted fragment such as `'hello world'` is ordinary prose, not a
-/// serialized vector, so it is re-tokenized instead of being treated as one
-/// space-containing lexeme.
+/// A lone quoted fragment such as `'hello world'` or mixed quoted-and-bare
+/// prose such as `"'the' cats"` is ordinary text rather than a serialized
+/// vector, so it is re-tokenized instead of treated as raw lexemes.
 pub fn parse_or_tokenize_vector(raw: &str, cfg: crate::TsConfig) -> TsVector {
   let trimmed = raw.trim();
   if trimmed.starts_with('\'')
-    && let Ok(parsed) = TsVector::parse(trimmed)
+    && let Ok((parsed, all_quoted_or_pos)) = TsVector::parse_inner(trimmed)
+    && all_quoted_or_pos
     && (parsed.lexeme_li().len() > 1
       || parsed
         .lexeme_li()

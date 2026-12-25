@@ -19,7 +19,9 @@ pub enum Decision {
 
 /// Request attributes queried statically during policy evaluation.
 pub trait EvalContext {
-  /// Returns all string identifiers representing the requesting principal.
+  /// Returns all namespace-qualified canonical principal identifiers for the
+  /// requesting caller (for example, `arn:aws:iam::<account>:user/<id>` or
+  /// `tenant-<account>`), avoiding bare ambiguous numeric IDs across layers.
   fn principal_candidates(&self) -> &[&str];
 
   /// Resolves an ASCII-lowercased `Condition` context key for the current request.

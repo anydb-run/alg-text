@@ -61,24 +61,21 @@ impl<'a> Lexer<'a> {
       8 => (b'0'..=b'7').contains(&b),
       _ => matches!(b, b'0' | b'1'),
     };
-    let mut digit_count = 0usize;
-    loop {
-      match self.byte(0) {
-        Some(b) if valid(b) => {
-          digit_count += 1;
-          self.pos += 1;
-        }
-        Some(b'_') if self.byte(1).is_some_and(valid) => self.pos += 1,
-        _ => break,
-      }
-    }
-    if digit_count == 0 {
+    if !self.byte(0).is_some_and(valid) {
       return Err(Error::new(
         self.src,
         start,
         ErrorKind::BadNumber,
         message.to_owned(),
       ));
+    }
+    self.pos += 1;
+    loop {
+      match self.byte(0) {
+        Some(b) if valid(b) => self.pos += 1,
+        Some(b'_') if self.byte(1).is_some_and(valid) => self.pos += 1,
+        _ => break,
+      }
     }
     self.check_number_junk(start)?;
     Ok(TokenKind::Number {
@@ -87,8 +84,12 @@ impl<'a> Lexer<'a> {
     })
   }
 
-  /// Consumes `(_?digit)*` starting with an optional dot.
+  /// Consumes `digit(_?digit)*`, requiring the first byte to be an ASCII digit.
   fn scan_dec_digit(&mut self) {
+    if !self.byte(0).is_some_and(|b| b.is_ascii_digit()) {
+      return;
+    }
+    self.pos += 1;
     loop {
       match self.byte(0) {
         Some(b) if b.is_ascii_digit() => self.pos += 1,

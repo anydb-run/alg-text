@@ -1,6 +1,6 @@
 //! Generated from PostgreSQL 19 `src/include/parser/kwlist.h`. Do not edit.
 
-use crate::keyword::{KeywordCategory, KeywordInfo};
+use crate::keyword::{KeywordCategory, KeywordInfo, NCHAR_INFO};
 
 pub static KEYWORD_MAP: phf::Map<&'static str, KeywordInfo> = phf::phf_map! {
   "abort" => KeywordInfo::new(KeywordCategory::Unreserved, true),
@@ -266,7 +266,7 @@ pub static KEYWORD_MAP: phf::Map<&'static str, KeywordInfo> = phf::phf_map! {
   "names" => KeywordInfo::new(KeywordCategory::Unreserved, true),
   "national" => KeywordInfo::new(KeywordCategory::ColName, true),
   "natural" => KeywordInfo::new(KeywordCategory::TypeFuncName, true),
-  "nchar" => KeywordInfo::new(KeywordCategory::ColName, true),
+  "nchar" => NCHAR_INFO,
   "nested" => KeywordInfo::new(KeywordCategory::Unreserved, true),
   "new" => KeywordInfo::new(KeywordCategory::Unreserved, true),
   "next" => KeywordInfo::new(KeywordCategory::Unreserved, true),

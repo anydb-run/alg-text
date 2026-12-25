@@ -271,13 +271,13 @@ impl<'a> Evaluator<'a, '_> {
           right,
           max_dist: *max_dist,
           ordered: *ordered,
-          fold: self.new_fold(mask, true, false, false),
+          fold: self.new_fold(mask, true, collect_cover, false),
         });
         self.step_li.push(EvalStep::Enter {
           node: left,
           mask,
           need_span: true,
-          collect_cover: false,
+          collect_cover,
         });
       }
     }
@@ -489,12 +489,21 @@ impl<'a> Evaluator<'a, '_> {
     let Fold {
       next,
       mask,
+      collect_cover,
       span,
       score,
+      cover_base,
       ..
     } = fold;
     let child = self.take_result()?;
     if next == 1 {
+      if !child.span.is_match() {
+        if let Some(cover) = self.cover.as_deref_mut() {
+          cover.truncate(cover_base);
+        }
+        self.result_li.push(EvalNode::default());
+        return Ok(());
+      }
       let child_span = child.span;
       self.step_li.push(EvalStep::RangeFold {
         right,
@@ -504,18 +513,18 @@ impl<'a> Evaluator<'a, '_> {
           next: 2,
           mask,
           need_span: true,
-          collect_cover: false,
+          collect_cover,
           span: child_span,
-          matched: false,
+          matched: true,
           score: child.score,
-          cover_base: 0,
+          cover_base,
         },
       });
       self.step_li.push(EvalStep::Enter {
         node: right,
         mask,
         need_span: true,
-        collect_cover: false,
+        collect_cover,
       });
       return Ok(());
     }
@@ -524,6 +533,9 @@ impl<'a> Evaluator<'a, '_> {
     if span.is_match() {
       self.result_li.push(EvalNode::new(true, span, score));
     } else {
+      if let Some(cover) = self.cover.as_deref_mut() {
+        cover.truncate(cover_base);
+      }
       self.result_li.push(EvalNode::default());
     }
     Ok(())

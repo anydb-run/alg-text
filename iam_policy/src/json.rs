@@ -36,6 +36,7 @@ pub(crate) enum JsonVal {
 }
 
 struct JsonParser<'a> {
+  raw: &'a str,
   bytes: &'a [u8],
   pos: usize,
   max_depth: usize,
@@ -44,6 +45,7 @@ struct JsonParser<'a> {
 impl<'a> JsonParser<'a> {
   fn new(raw: &'a str, max_depth: usize) -> Self {
     Self {
+      raw,
       bytes: raw.as_bytes(),
       pos: 0,
       max_depth,
@@ -114,7 +116,20 @@ impl<'a> JsonParser<'a> {
   fn parse_string(&mut self) -> Result<String, PolicyErr> {
     self.expect_byte(b'"')?;
     let mut out = String::new();
-    while let Some(&b) = self.bytes.get(self.pos) {
+    loop {
+      let seg_start = self.pos;
+      while let Some(&b) = self.bytes.get(self.pos) {
+        if b == b'"' || b == b'\\' || b < 0x20 {
+          break;
+        }
+        self.pos += 1;
+      }
+      if self.pos > seg_start {
+        out.push_str(&self.raw[seg_start..self.pos]);
+      }
+      let Some(&b) = self.bytes.get(self.pos) else {
+        return Err(PolicyErr::JsonSyntax("unterminated JSON string"));
+      };
       if b == b'"' {
         self.pos += 1;
         return Ok(out);
@@ -124,38 +139,26 @@ impl<'a> JsonParser<'a> {
           "unescaped control character in string",
         ));
       }
-      if b == b'\\' {
-        self.pos += 1;
-        let esc = self
-          .bytes
-          .get(self.pos)
-          .copied()
-          .ok_or(PolicyErr::JsonSyntax("unterminated string escape"))?;
-        self.pos += 1;
-        match esc {
-          b'"' => out.push('"'),
-          b'\\' => out.push('\\'),
-          b'/' => out.push('/'),
-          b'b' => out.push('\u{0008}'),
-          b'f' => out.push('\u{000c}'),
-          b'n' => out.push('\n'),
-          b'r' => out.push('\r'),
-          b't' => out.push('\t'),
-          b'u' => out.push(self.parse_unicode_escape()?),
-          _ => return Err(PolicyErr::JsonSyntax("invalid escape sequence")),
-        }
-        continue;
+      self.pos += 1;
+      let esc = self
+        .bytes
+        .get(self.pos)
+        .copied()
+        .ok_or(PolicyErr::JsonSyntax("unterminated string escape"))?;
+      self.pos += 1;
+      match esc {
+        b'"' => out.push('"'),
+        b'\\' => out.push('\\'),
+        b'/' => out.push('/'),
+        b'b' => out.push('\u{0008}'),
+        b'f' => out.push('\u{000c}'),
+        b'n' => out.push('\n'),
+        b'r' => out.push('\r'),
+        b't' => out.push('\t'),
+        b'u' => out.push(self.parse_unicode_escape()?),
+        _ => return Err(PolicyErr::JsonSyntax("invalid escape sequence")),
       }
-      let rest = from_utf8(&self.bytes[self.pos..])
-        .map_err(|_| PolicyErr::JsonSyntax("invalid UTF-8 in string"))?;
-      let ch = rest
-        .chars()
-        .next()
-        .ok_or(PolicyErr::JsonSyntax("unexpected end of string"))?;
-      out.push(ch);
-      self.pos += ch.len_utf8();
     }
-    Err(PolicyErr::JsonSyntax("unterminated JSON string"))
   }
 
   fn parse_value(&mut self, depth: usize) -> Result<JsonVal, PolicyErr> {
@@ -222,9 +225,7 @@ impl<'a> JsonParser<'a> {
         self.pos += 1;
       }
     }
-    let raw = from_utf8(&self.bytes[start..self.pos])
-      .map_err(|_| PolicyErr::JsonSyntax("invalid UTF-8 in number"))?;
-    Ok(JsonVal::Num(raw.to_owned()))
+    Ok(JsonVal::Num(self.raw[start..self.pos].to_owned()))
   }
 
   fn parse_array(&mut self, depth: usize) -> Result<JsonVal, PolicyErr> {
@@ -270,10 +271,9 @@ impl<'a> JsonParser<'a> {
     }
     loop {
       let key = self.parse_string()?;
-      if seen.contains(&key) {
+      if !seen.insert(key.clone()) {
         return Err(PolicyErr::DuplicateKey(key));
       }
-      seen.insert(key.clone());
       self.expect_byte(b':')?;
       let val = self.parse_value(depth)?;
       fields.push((key, val));

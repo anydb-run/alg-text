@@ -44,11 +44,10 @@ pub fn ts_rank_cd(query: &TsQuery, vector: &TsVector) -> f32 {
   if cover.len() < 2 {
     return base;
   }
-  let span = cover
-    .last()
-    .zip(cover.first())
-    .map(|(end, start)| end.saturating_sub(*start).max(1))
-    .unwrap_or(1) as f32;
+  let (Some(&start), Some(&end)) = (cover.first(), cover.last()) else {
+    return base;
+  };
+  let span = end.saturating_sub(start).max(1) as f32;
   base + (cover.len() as f32) / span
 }
 

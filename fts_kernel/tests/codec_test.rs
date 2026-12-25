@@ -125,9 +125,9 @@ fn stripped_and_max_position_weights_round_trip() -> Result<(), TsError> {
   let encoded = vec.encode()?;
   let decoded = TsVector::decode(&encoded)?;
   assert_eq!(decoded, vec);
-  let Some(stripped) = decoded.find("stripped") else {
-    panic!("missing stripped lexeme");
-  };
+  let stripped = decoded
+    .find("stripped")
+    .ok_or(TsError::Internal("missing stripped lexeme"))?;
   assert_eq!(stripped.position_cnt(), 0);
   assert_eq!(stripped.weight(), b'A');
   Ok(())

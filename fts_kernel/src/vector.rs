@@ -6,12 +6,12 @@ use std::borrow::Cow;
 use hipstr::LocalHipStr;
 use ihash::{HashMap, HashMapExt};
 use itoa::Buffer as ItoaBuffer;
-use lexf::{LangHint, LexConfig, Mode, Scratch, expand_each};
+use lexf::Scratch;
 use smallvec::{SmallVec, smallvec};
 
 use crate::{
   codec::{decode_vector, encode_vector},
-  config::lexf_each,
+  config::{lexf_each, normalize_lexeme_with},
   error::TsError,
   query::WeightMask,
 };
@@ -346,10 +346,17 @@ impl TsVector {
 
   /// Parses the PostgreSQL text form `'lex':1,2A 'other':3`.
   pub fn parse(input: &str) -> Result<Self, TsError> {
+    Self::parse_inner(input).map(|(vector, _)| vector)
+  }
+
+  /// Parses serialized `tsvector` text and reports whether every entry was
+  /// explicitly single-quoted or carried a `:position` suffix.
+  pub(crate) fn parse_inner(input: &str) -> Result<(Self, bool), TsError> {
     let mut out = Vec::new();
     let mut scratch = Scratch::new();
     let raw = input.as_bytes();
     let mut index = 0;
+    let mut all_quoted_or_pos = true;
     while index < raw.len() {
       while index < raw.len() && raw[index].is_ascii_whitespace() {
         index += 1;
@@ -357,10 +364,12 @@ impl TsVector {
       if index == raw.len() {
         break;
       }
+      let is_quoted = raw.get(index) == Some(&b'\'');
       let (text, next) = parse_vector_lexeme(input, index)?;
       index = next;
       let mut pair_li: SmallVec<[(u16, u8); 8]> = SmallVec::new();
-      if raw.get(index) == Some(&b':') {
+      let has_pos = raw.get(index) == Some(&b':');
+      if has_pos {
         index += 1;
         loop {
           while index < raw.len() && raw[index].is_ascii_whitespace() {
@@ -395,28 +404,13 @@ impl TsVector {
           }
         }
       }
-      // `expand_each` always yields the normalized surface first; keep only
-      // that form, written straight into its final storage.
-      let mut norm = LocalHipStr::from("");
-      expand_each(
-        text.trim(),
-        LexConfig {
-          lang: LangHint::Auto,
-          max_form: 1,
-          mode: Mode::Norm,
-        },
-        &mut scratch,
-        |form| {
-          if norm.is_empty() {
-            norm = LocalHipStr::from(form);
-          }
-        },
-      );
+      all_quoted_or_pos &= is_quoted || has_pos;
+      let norm = normalize_lexeme_with(&text, &mut scratch);
       if !norm.is_empty() {
         out.push(TsLexeme::with_pos_weight_li(norm, pair_li));
       }
     }
-    Ok(Self::from_lexeme_li(out))
+    Ok((Self::from_lexeme_li(out), all_quoted_or_pos))
   }
 
   /// Sorted lexemes, exposed read-only so ordering invariant holds.
@@ -493,8 +487,7 @@ impl TsVector {
       .lexeme_li
       .iter()
       .filter_map(|lexeme| lexeme.pos_word_li.last().copied().map(unpack_pos))
-      .max()
-      .unwrap_or(0);
+      .fold(0_u16, u16::max);
     if shift > 0 {
       let mut pair_li: SmallVec<[(u16, u8); 8]> = SmallVec::new();
       for lexeme in &mut other.lexeme_li {

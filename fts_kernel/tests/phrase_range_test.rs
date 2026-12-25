@@ -1,6 +1,6 @@
 //! Bounded-distance phrase range construction and matching.
 
-use fts_kernel::{TsError, TsQuery, TsVector};
+use fts_kernel::{TsError, TsQuery, TsVector, ts_rank, ts_rank_cd};
 
 fn vector() -> Result<TsVector, TsError> {
   TsVector::parse("'alpha':1 'beta':3 'gamma':10")
@@ -33,14 +33,115 @@ fn unordered_range_accepts_either_direction() -> Result<(), TsError> {
 }
 
 #[test]
-fn range_requires_recheck_and_displays_its_bound() {
+fn range_requires_recheck_and_displays_its_bound() -> Result<(), TsError> {
   let query = TsQuery::phrase_range(TsQuery::lexeme("alpha"), TsQuery::lexeme("beta"), 3, true);
   assert!(query.needs_recheck());
-  assert_eq!(query.to_string(), "('alpha' <3> 'beta')");
+  assert_eq!(query.to_string(), "('alpha' <..3> 'beta')");
+  assert_eq!(TsQuery::parse(&query.to_string())?, query);
+
   let unordered =
     TsQuery::phrase_range(TsQuery::lexeme("alpha"), TsQuery::lexeme("beta"), 4, false);
   assert_eq!(unordered.to_string(), "('alpha' <~4> 'beta')");
+  assert_eq!(TsQuery::parse(&unordered.to_string())?, unordered);
   assert_eq!(query.check_budget(), Ok(()));
+
+  // Exact `<N>` remains distinct from ordered range `<..N>`.
+  let exact = TsQuery::lexeme("alpha").followed_by(TsQuery::lexeme("beta"), 3);
+  assert_eq!(exact.to_string(), "'alpha' <3> 'beta'");
+  assert_eq!(TsQuery::parse(&exact.to_string())?, exact);
+  assert_ne!(exact, query);
+  Ok(())
+}
+
+#[test]
+fn range_display_round_trips_with_nested_operators() -> Result<(), TsError> {
+  let complex = TsQuery::phrase_range(
+    TsQuery::lexeme("alpha") & TsQuery::lexeme("beta"),
+    TsQuery::lexeme("gamma") | TsQuery::lexeme("delta"),
+    3,
+    true,
+  );
+  assert_eq!(
+    complex.to_string(),
+    "(('alpha' & 'beta') <..3> ('gamma' | 'delta'))"
+  );
+  assert_eq!(TsQuery::parse(&complex.to_string())?, complex);
+
+  let with_right_phrase = TsQuery::phrase_range(
+    TsQuery::lexeme("alpha"),
+    TsQuery::lexeme("beta").followed_by(TsQuery::lexeme("gamma"), 1),
+    2,
+    false,
+  );
+  assert_eq!(
+    with_right_phrase.to_string(),
+    "('alpha' <~2> ('beta' <-> 'gamma'))"
+  );
+  assert_eq!(
+    TsQuery::parse(&with_right_phrase.to_string())?,
+    with_right_phrase
+  );
+
+  let negated = !TsQuery::phrase_range(TsQuery::lexeme("alpha"), TsQuery::lexeme("beta"), 2, true);
+  assert_eq!(negated.to_string(), "!('alpha' <..2> 'beta')");
+  assert_eq!(TsQuery::parse(&negated.to_string())?, negated);
+  Ok(())
+}
+
+#[test]
+fn range_collects_cover_density_and_rolls_back_on_failure() -> Result<(), TsError> {
+  let vec = TsVector::parse("'alpha':1 'beta':2 'gamma':10")?;
+  let hit = TsQuery::phrase_range(TsQuery::lexeme("alpha"), TsQuery::lexeme("beta"), 2, true);
+  let rank = ts_rank(&hit, &vec);
+  let rank_cd = ts_rank_cd(&hit, &vec);
+  assert!(rank > 0.0);
+  // Two covered positions `[1, 2]` with span `1` add `2.0` cover density.
+  assert!((rank_cd - (rank + 2.0)).abs() < 1e-5, "{rank_cd} vs {rank}");
+
+  // Misses must score zero.
+  let miss = TsQuery::phrase_range(TsQuery::lexeme("alpha"), TsQuery::lexeme("gamma"), 2, true);
+  assert_eq!(ts_rank_cd(&miss, &vec), 0.0);
+
+  // Failed PhraseRange in a disjunction must truncate `cover` back to `cover_base`.
+  let baseline = TsQuery::phrase_range(
+    TsQuery::lexeme("missing"),
+    TsQuery::lexeme("gamma"),
+    2,
+    true,
+  ) | TsQuery::lexeme("gamma");
+  let failed_left_disjunct = miss | TsQuery::lexeme("gamma");
+  assert!(failed_left_disjunct.matches(&vec));
+  assert_eq!(
+    ts_rank_cd(&failed_left_disjunct, &vec),
+    ts_rank_cd(&baseline, &vec)
+  );
+  assert_eq!(
+    ts_rank_cd(&failed_left_disjunct, &vec),
+    ts_rank(&failed_left_disjunct, &vec)
+  );
+
+  // Failed outer `And` must roll back cover contributed by a matching PhraseRange.
+  let failed_and = (hit & TsQuery::lexeme("missing")) | TsQuery::lexeme("gamma");
+  assert!(failed_and.matches(&vec));
+  assert_eq!(ts_rank_cd(&failed_and, &vec), ts_rank_cd(&baseline, &vec));
+  assert_eq!(ts_rank_cd(&failed_and, &vec), ts_rank(&failed_and, &vec));
+
+  // Parsed `<..N>` and `<~N>` also preserve cover density.
+  let parsed_range = TsQuery::parse("'alpha' <~2> 'beta'")?;
+  assert!(
+    !TsQuery::lexeme("alpha")
+      .followed_by(TsQuery::lexeme("beta"), 2)
+      .matches(&vec)
+  );
+  assert!(parsed_range.matches(&vec));
+  assert_eq!(
+    ts_rank_cd(&parsed_range, &vec),
+    ts_rank_cd(
+      &TsQuery::phrase_range(TsQuery::lexeme("alpha"), TsQuery::lexeme("beta"), 2, false),
+      &vec
+    )
+  );
+  Ok(())
 }
 
 #[test]

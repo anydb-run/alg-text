@@ -37,84 +37,73 @@ pub(crate) fn expand_query_term(
   scratch: &mut Scratch,
 ) -> TermExpand {
   if prefix_only {
-    if cfg == TsConfig::Simple {
-      let norm = normalize_lexeme_with(term, scratch);
-      return if norm.is_empty() {
-        TermExpand::Empty
-      } else {
-        TermExpand::Query(TsQuery::Prefix(norm))
-      };
-    }
-    let mut single: Option<TsQuery> = None;
-    let mut alt_li: Option<Vec<TsQuery>> = None;
-    expand_each(
+    expand_forms(
       term,
+      cfg,
       LexConfig {
         mode: Mode::Norm,
         ..lex_cfg
       },
+      false,
+      TsQuery::Prefix,
       scratch,
-      |form| {
-        if form.is_empty() {
-          return;
-        }
-        let query = TsQuery::Prefix(form.into());
-        if let Some(alt_li) = &mut alt_li {
-          alt_li.push(query);
-        } else if let Some(prev) = single.take() {
-          // Allocate the alternative list only once a second form appears.
-          alt_li = Some(vec![prev, query]);
-        } else {
-          single = Some(query);
-        }
+    )
+  } else {
+    expand_forms(
+      term,
+      cfg,
+      LexConfig {
+        mode: Mode::NormAndStem,
+        ..lex_cfg
       },
-    );
-    return if let Some(alt_li) = alt_li {
-      TermExpand::Query(TsQuery::or_li(alt_li))
-    } else if let Some(single) = single {
-      TermExpand::Query(single)
-    } else {
-      TermExpand::Empty
-    };
+      true,
+      TsQuery::Lexeme,
+      scratch,
+    )
   }
+}
+
+/// Normalizes and expands `term` under `lex_cfg`, building leaves with `build`.
+fn expand_forms(
+  term: &str,
+  cfg: TsConfig,
+  lex_cfg: LexConfig,
+  check_stopword: bool,
+  build: fn(hipstr::LocalHipStr<'static>) -> TsQuery,
+  scratch: &mut Scratch,
+) -> TermExpand {
   if cfg == TsConfig::Simple {
     let norm = normalize_lexeme_with(term, scratch);
     return if norm.is_empty() {
       TermExpand::Empty
     } else {
-      TermExpand::Query(TsQuery::Lexeme(norm))
+      TermExpand::Query(build(norm))
     };
   }
   let mut single: Option<TsQuery> = None;
   let mut alt_li: Option<Vec<TsQuery>> = None;
   let mut first = true;
   let mut stopword = false;
-  expand_each(
-    term,
-    LexConfig {
-      mode: Mode::NormAndStem,
-      ..lex_cfg
-    },
-    scratch,
-    |form| {
-      if first {
-        first = false;
+  expand_each(term, lex_cfg, scratch, |form| {
+    if first {
+      first = false;
+      if check_stopword {
         stopword = is_cfg_stopword(cfg, lex_cfg.lang, form);
       }
-      if stopword {
-        return;
-      }
-      let query = TsQuery::Lexeme(form.into());
-      if let Some(alt_li) = &mut alt_li {
-        alt_li.push(query);
-      } else if let Some(prev) = single.take() {
-        // Allocate the alternative list only once a second form appears.
-        alt_li = Some(vec![prev, query]);
-      } else {
-        single = Some(query);
-      }
-    },
-  );
+    }
+    if stopword || form.is_empty() {
+      return;
+    }
+    let query = build(form.into());
+    if let Some(alt_li) = &mut alt_li {
+      alt_li.push(query);
+    } else if let Some(prev) = single.take() {
+      // Allocate the alternative list only once a second form appears.
+      alt_li = Some(vec![prev, query]);
+    } else {
+      single = Some(query);
+    }
+  });
   if stopword {
     TermExpand::Stopword
   } else if let Some(alt_li) = alt_li {

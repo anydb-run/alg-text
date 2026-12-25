@@ -136,17 +136,34 @@ impl TsQuery {
     Self::Prefix(normalize_lexeme(text))
   }
 
+  /// Collapses a flattened operand list into `False`/`Empty`, single operand, or composite node.
+  fn collapse_list(item_li: Vec<Self>, build: fn(Vec<Self>) -> Self) -> Self {
+    let mut iter = item_li.into_iter();
+    match (iter.next(), iter.next()) {
+      (None, _) => build(Vec::new()),
+      (Some(first), None) => first,
+      (Some(first), Some(second)) => {
+        let mut out = Vec::with_capacity(2 + iter.len());
+        out.push(first);
+        out.push(second);
+        out.extend(iter);
+        build(out)
+      }
+    }
+  }
+
   /// Combines operands with `AND`, flattening and collapsing trivial shapes.
   ///
   /// An empty [`Self::And`] is the boolean `FALSE` sentinel, so any operand list
   /// containing one collapses to `FALSE` instead of dropping the sentinel.
   pub fn and_li(mut item_li: Vec<Self>) -> Self {
-    match item_li.as_slice() {
-      [] => return Self::And(Vec::new()),
-      [item] if !matches!(item, Self::And(_) | Self::Or(_)) => {
-        return item_li.pop().unwrap_or_else(|| Self::And(Vec::new()));
-      }
-      _ => {}
+    if let [item] = item_li.as_mut_slice()
+      && !matches!(item, Self::And(_) | Self::Or(_))
+    {
+      return replace(item, placeholder());
+    }
+    if item_li.is_empty() {
+      return Self::And(Vec::new());
     }
     let mut out = Vec::with_capacity(item_li.len());
     for mut item in item_li {
@@ -159,20 +176,18 @@ impl TsQuery {
         out.push(item);
       }
     }
-    match out.len() {
-      1 => out.pop().unwrap_or_else(|| Self::And(Vec::new())),
-      _ => Self::And(out),
-    }
+    Self::collapse_list(out, Self::And)
   }
 
   /// Combines operands with `OR`, flattening and collapsing trivial shapes.
   pub(crate) fn or_li(mut item_li: Vec<Self>) -> Self {
-    match item_li.as_slice() {
-      [] => return Self::Or(Vec::new()),
-      [item] if !matches!(item, Self::And(_) | Self::Or(_)) => {
-        return item_li.pop().unwrap_or_else(|| Self::Or(Vec::new()));
-      }
-      _ => {}
+    if let [item] = item_li.as_mut_slice()
+      && !matches!(item, Self::And(_) | Self::Or(_))
+    {
+      return replace(item, placeholder());
+    }
+    if item_li.is_empty() {
+      return Self::Or(Vec::new());
     }
     let mut out = Vec::with_capacity(item_li.len());
     for mut item in item_li {
@@ -182,10 +197,7 @@ impl TsQuery {
         out.push(item);
       }
     }
-    match out.len() {
-      1 => out.pop().unwrap_or_else(|| Self::Or(Vec::new())),
-      _ => Self::Or(out),
-    }
+    Self::collapse_list(out, Self::Or)
   }
 
   /// Requires `right` to start exactly `distance` positions after `left` ends.
@@ -575,7 +587,7 @@ impl fmt::Display for TsQuery {
         DispTask::Distance(distance) => write!(out, " <{distance}> ")?,
         DispTask::RangeDistance { max_dist, ordered } => {
           if ordered {
-            write!(out, " <{max_dist}> ")?;
+            write!(out, " <..{max_dist}> ")?;
           } else {
             write!(out, " <~{max_dist}> ")?;
           }
@@ -605,11 +617,7 @@ fn push_display_task<'a>(stack: &mut Vec<DispTask<'a>>, node: &'a TsQuery) {
       } else {
         let group = matches!(
           query.as_ref(),
-          TsQuery::And(_)
-            | TsQuery::Or(_)
-            | TsQuery::Phrase(_)
-            | TsQuery::PhraseRange { .. }
-            | TsQuery::Not(_)
+          TsQuery::And(_) | TsQuery::Or(_) | TsQuery::Phrase(_) | TsQuery::Not(_)
         );
         let needs_prefix_star = matches!(query.as_ref(), TsQuery::Prefix(_));
         if group {
@@ -631,7 +639,7 @@ fn push_display_task<'a>(stack: &mut Vec<DispTask<'a>>, node: &'a TsQuery) {
       stack.push(DispTask::Char('!'));
       let group = matches!(
         inner.as_ref(),
-        TsQuery::And(_) | TsQuery::Or(_) | TsQuery::Phrase(_) | TsQuery::PhraseRange { .. }
+        TsQuery::And(_) | TsQuery::Or(_) | TsQuery::Phrase(_)
       );
       if group {
         stack.push(DispTask::Text("("));
@@ -673,12 +681,29 @@ fn push_display_task<'a>(stack: &mut Vec<DispTask<'a>>, node: &'a TsQuery) {
       ordered,
     } => {
       stack.push(DispTask::Text("("));
+      let wrap_left = matches!(left.as_ref(), TsQuery::And(_) | TsQuery::Or(_));
+      if wrap_left {
+        stack.push(DispTask::Text("("));
+      }
       stack.push(DispTask::Node(left));
+      if wrap_left {
+        stack.push(DispTask::Text(")"));
+      }
       stack.push(DispTask::RangeDistance {
         max_dist: *max_dist,
         ordered: *ordered,
       });
+      let wrap_right = matches!(
+        right.as_ref(),
+        TsQuery::And(_) | TsQuery::Or(_) | TsQuery::Phrase(_)
+      );
+      if wrap_right {
+        stack.push(DispTask::Text("("));
+      }
       stack.push(DispTask::Node(right));
+      if wrap_right {
+        stack.push(DispTask::Text(")"));
+      }
       stack.push(DispTask::Text(")"));
     }
   }

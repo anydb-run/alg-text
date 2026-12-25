@@ -14,7 +14,8 @@ PostgreSQL 19 single-pass lexical scanner, compile-time keyword table, and comme
 - Allocation-free `strip_sql_comments` (`Cow::Borrowed` fast path) sharing PostgreSQL `--`, nested `/* ... */`, `'...'`, `E'...'`, `"..."`, and `$tag$` dollar-quoting rules
 - PostgreSQL 19 `phf` keyword map classifying `Unreserved`, `ColName`, `TypeFuncName`, and `Reserved` spellings plus bare-label eligibility
 - Standard PostgreSQL literals: `E'...'` backslash escapes (octal/hex UTF-8 byte coalescing and UTF-16 surrogates), `U&'...'` / `U&"..."` Unicode escapes, `B'...'` / `X'...'` bit strings, `$n` positional and `:name` named parameters
-- Rewindable scanner context (`Lexer::state`, `Lexer::restore_state`, `Lexer::at`) and PostgreSQL-style diagnostics with 1-based line/column positions and SQLSTATE codes (`54001`, `22025`, `42601`)
+- Rewindable scanner context (`Lexer::state`, `Lexer::restore_state`, `Lexer::at`, `Lexer::checked_new`, `Lexer::checked_at`) and PostgreSQL-style diagnostics with 1-based line/column positions and SQLSTATE codes (`54001`, `22025`, `42601`)
+- Pure safe Rust (`#![forbid(unsafe_code)]`) with stack-only ASCII keyword folding (`<= 63` bytes) and `O(N)` scanning across `E'...'`, `U&'...'`, and `$tag$` literals
 
 ## Usage
 
@@ -83,7 +84,7 @@ fn main() -> Result<(), Error> {
 ## API
 
 - `strip_sql_comments(sql: &str) -> Cow<'_, str>`: strips `--` line comments and nested `/* ... */` block comments while preserving quoted literals and dollar-quoted bodies
-- `Lexer<'a>`: single-pass scanner exposing `new`, `at`, `position`, `next_token`, `state`, and `restore_state`
+- `Lexer<'a>`: single-pass scanner exposing `new`, `checked_new`, `at`, `checked_at`, `position`, `next_token`, `state`, and `restore_state`
 - `Token<'a>`, `TokenKind<'a>`, `Tag`, `Span`, `NumKind`, `StrKind`: token stream, byte-offset spans, and payload-free lookahead tags
 - `KeywordCategory`, `KeywordInfo`, `lookup` (`keyword_lookup`), `word`: PostgreSQL 19 keyword classification and canonical constants
 - `Error`, `ErrorKind`, `Result`: line/column diagnostics and `sqlstate(&self) -> &'static str`

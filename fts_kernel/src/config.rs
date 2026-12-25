@@ -404,6 +404,8 @@ pub(crate) fn lexf_each(text: &str, cfg: TsConfig, mut emit: impl FnMut(&str, u1
     // Search mode needs the full token list: CJK/Thai dictionary segmentation
     // emits subwords before their parent compound, so sort by
     // `(start, Reverse(end))` to make parent spans advance position first.
+    // Note: this buffers O(tokens) in memory; indexing multi-megabyte documents
+    // should stream bounded parent-span windows from `mcut` in a dedicated change.
     let mut tok_li = MCUT.cut(text, cut_mode);
     tok_li.sort_unstable_by(|left, right| {
       left

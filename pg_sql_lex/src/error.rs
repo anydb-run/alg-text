@@ -52,13 +52,14 @@ pub struct Error {
 impl Error {
   /// Builds an error from a byte offset, computing line and column.
   pub fn new(src: &str, pos: usize, kind: ErrorKind, message: String) -> Self {
-    let (line, column, char_pos) = line_col(src, pos);
+    let clamped = pos.min(src.len());
+    let (line, column, char_pos) = line_col(src, clamped);
     Self {
       kind,
       message,
       line,
       column,
-      pos: pos as u32,
+      pos: clamped.min(u32::MAX as usize) as u32,
       char_pos,
     }
   }
@@ -129,12 +130,30 @@ impl Error {
 }
 
 /// One-based line, character column and absolute character offset of a byte
-/// offset.
+/// offset in a single pass, recognizing `\n`, `\r`, and `\r\n` line endings.
 fn line_col(src: &str, pos: usize) -> (u32, u32, u32) {
   let prefix = &src[..pos];
-  let line = prefix.bytes().filter(|&b| b == b'\n').count() as u32 + 1;
-  let line_start = prefix.rfind('\n').map_or(0, |at| at + 1);
-  let char_cnt = prefix.chars().count() as u32;
-  let column = prefix[line_start..].chars().count() as u32 + 1;
-  (line, column, char_cnt + 1)
+  let mut line = 1_u32;
+  let mut column = 1_u32;
+  let mut char_pos = 1_u32;
+  let mut iter = prefix.chars().peekable();
+  while let Some(ch) = iter.next() {
+    char_pos += 1;
+    match ch {
+      '\n' => {
+        line += 1;
+        column = 1;
+      }
+      '\r' => {
+        line += 1;
+        column = 1;
+        if iter.peek() == Some(&'\n') {
+          iter.next();
+          char_pos += 1;
+        }
+      }
+      _ => column += 1,
+    }
+  }
+  (line, column, char_pos)
 }

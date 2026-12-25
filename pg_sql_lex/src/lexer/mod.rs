@@ -8,12 +8,11 @@
 use core::str;
 
 use hipstr::LocalHipStr;
-use memchr::{memchr, memchr2};
-use smallvec::SmallVec;
+use memchr::memchr2;
 
 use crate::{
   error::{Error, ErrorKind, Result},
-  keyword::{self, word},
+  keyword::{self, NCHAR_INFO, word},
   span::Span,
   token::{StrKind, Token, TokenKind},
 };
@@ -51,16 +50,35 @@ const fn is_op_char(b: u8) -> bool {
   )
 }
 
-/// Whether `b` opens an unquoted identifier.
+/// Whether `b` opens an unquoted identifier or dollar-quote tag.
 #[inline]
-const fn is_ident_start(b: u8) -> bool {
+pub(crate) const fn is_ident_start(b: u8) -> bool {
   b.is_ascii_alphabetic() || b == b'_' || b >= 0x80
 }
 
 /// Whether `b` continues an unquoted identifier.
 #[inline]
-const fn is_ident_cont(b: u8) -> bool {
+pub(crate) const fn is_ident_cont(b: u8) -> bool {
   is_ident_start(b) || b.is_ascii_digit() || b == b'$'
+}
+
+/// Byte length of a `$tag$` delimiter at the start of `raw`, or `None` if
+/// `raw` does not begin with a valid PostgreSQL dollar-quote opening tag.
+pub(crate) fn dollar_tag_len(raw: &[u8]) -> Option<usize> {
+  if raw.first() != Some(&b'$') {
+    return None;
+  }
+  let mut end = 1;
+  if raw.get(end).is_some_and(|&b| is_ident_start(b)) {
+    end += 1;
+    while raw
+      .get(end)
+      .is_some_and(|&b| is_ident_start(b) || b.is_ascii_digit())
+    {
+      end += 1;
+    }
+  }
+  (raw.get(end) == Some(&b'$')).then_some(end + 1)
 }
 
 /// PostgreSQL scanner over one SQL string.
@@ -89,6 +107,10 @@ impl<'a> Lexer<'a> {
   }
 
   /// Creates a scanner over `src`.
+  ///
+  /// Inputs longer than `u32::MAX` bytes are rejected on the first call to
+  /// [`Lexer::next_token`] via [`Error::too_large`]; use [`Lexer::checked_new`]
+  /// to validate upfront.
   #[inline]
   pub const fn new(src: &'a str) -> Self {
     Self {
@@ -100,16 +122,47 @@ impl<'a> Lexer<'a> {
     }
   }
 
+  /// Creates a scanner over `src`, rejecting inputs exceeding `u32::MAX` bytes.
+  #[inline]
+  pub fn checked_new(src: &'a str) -> Result<Self> {
+    if src.len() > u32::MAX as usize {
+      return Err(Error::too_large(src));
+    }
+    Ok(Self::new(src))
+  }
+
   /// Creates a scanner positioned at byte offset `pos`.
+  ///
+  /// `pos` is clamped to `src.len()` and must fall on a UTF-8 character
+  /// boundary; use [`Lexer::checked_at`] when `pos` comes from untrusted input.
   #[inline]
   pub const fn at(src: &'a str, pos: usize) -> Self {
+    let clamped = if pos <= src.len() { pos } else { src.len() };
     Self {
       src,
       raw: src.as_bytes(),
-      pos,
+      pos: clamped,
       named_param_ok: true,
       bracket_depth: 0,
     }
+  }
+
+  /// Creates a scanner at `pos`, rejecting oversized inputs and invalid byte
+  /// offsets.
+  #[inline]
+  pub fn checked_at(src: &'a str, pos: usize) -> Result<Self> {
+    if src.len() > u32::MAX as usize {
+      return Err(Error::too_large(src));
+    }
+    if pos > src.len() || !src.is_char_boundary(pos) {
+      return Err(Error::new(
+        src,
+        0,
+        ErrorKind::Syntax,
+        "invalid scanner offset".to_owned(),
+      ));
+    }
+    Ok(Self::at(src, pos))
   }
 
   /// Byte offset of the next unscanned token.
@@ -120,6 +173,9 @@ impl<'a> Lexer<'a> {
 
   /// Scans the next token, including the final [`TokenKind::Eof`].
   pub fn next_token(&mut self) -> Result<Token<'a>> {
+    if self.raw.len() > u32::MAX as usize {
+      return Err(Error::too_large(self.src));
+    }
     self.skip_trivia()?;
     let start = self.pos;
     let Some(b) = self.byte(0) else {
@@ -165,27 +221,20 @@ impl<'a> Lexer<'a> {
       )?,
       b'N' | b'n' if self.byte(1) == Some(b'\'') => {
         self.pos += 1;
-        let info = keyword::lookup(word::NCHAR)
-          .map(|(_, info)| info)
-          .unwrap_or_else(|| keyword::KeywordInfo::new(keyword::KeywordCategory::ColName, true));
         TokenKind::Keyword {
           text: word::NCHAR,
-          info,
+          info: NCHAR_INFO,
         }
       }
       b'0'..=b'9' => self.scan_number(start)?,
       _ if is_ident_start(b) => self.scan_ident(start),
       _ if is_op_char(b) => self.scan_operator(start)?,
       _ => {
-        return Err(Error::new(
-          self.src,
-          start,
-          ErrorKind::Syntax,
-          format!(
-            "unexpected character \"{}\"",
-            self.src[start..].chars().next().unwrap_or('\0')
-          ),
-        ));
+        let message = match self.src[start..].chars().next() {
+          Some(ch) => format!("unexpected character \"{ch}\""),
+          None => "unexpected end of input".to_owned(),
+        };
+        return Err(Error::new(self.src, start, ErrorKind::Syntax, message));
       }
     };
     Ok(self.emit(kind, start, self.pos))
@@ -272,7 +321,10 @@ impl<'a> Lexer<'a> {
           self.pos = at + 2;
         }
         (b'/', Some(b'*')) => {
-          depth += 1;
+          let Some(next) = depth.checked_add(1) else {
+            return Err(Error::depth(self.src, start));
+          };
+          depth = next;
           self.pos = at + 2;
         }
         _ => self.pos = at + 1,
@@ -287,13 +339,20 @@ impl<'a> Lexer<'a> {
     while self.byte(0).is_some_and(is_ident_cont) {
       self.pos += 1;
     }
-    let raw = &self.src[start..self.pos];
-    let upper = raw.as_bytes().iter().any(|b| b.is_ascii_uppercase());
-    if upper {
-      let mut buf: SmallVec<[u8; NAMEDATALEN]> =
-        SmallVec::with_capacity(raw.len().min(NAMEDATALEN));
-      buf.extend(raw.as_bytes().iter().map(|b| b.to_ascii_lowercase()));
-      let folded = truncate_byte(&buf);
+    let prefix = truncate_str(&self.src[start..self.pos]);
+    if prefix.as_bytes().iter().any(|b| b.is_ascii_uppercase()) {
+      let mut buf = [0_u8; MAX_IDENT_LEN];
+      for (dst, &src_byte) in buf.iter_mut().zip(prefix.as_bytes()) {
+        *dst = src_byte.to_ascii_lowercase();
+      }
+      let folded_owned;
+      let folded = match str::from_utf8(&buf[..prefix.len()]) {
+        Ok(s) => s,
+        Err(_) => {
+          folded_owned = prefix.to_ascii_lowercase();
+          folded_owned.as_str()
+        }
+      };
       if let Some((text, info)) = keyword::lookup(folded) {
         return TokenKind::Keyword { text, info };
       }
@@ -302,12 +361,11 @@ impl<'a> Lexer<'a> {
         quoted: false,
       }
     } else {
-      let name = truncate_byte(raw.as_bytes());
-      if let Some((text, info)) = keyword::lookup(name) {
+      if let Some((text, info)) = keyword::lookup(prefix) {
         return TokenKind::Keyword { text, info };
       }
       TokenKind::Ident {
-        name: LocalHipStr::borrowed(name),
+        name: LocalHipStr::borrowed(prefix),
         quoted: false,
       }
     }
@@ -337,15 +395,10 @@ impl<'a> Lexer<'a> {
         )))
       }
       Some(quote @ (b'\'' | b'"')) if self.bracket_depth == 0 => {
+        let colon_pos = self.pos;
         self.pos += 1;
-        let name_start = self.pos + 1;
-        let Some(at) = memchr(quote, &self.raw[name_start..]).map(|at| name_start + at) else {
-          return Err(unterminated_string(self.src, self.pos - 1, quote));
-        };
-        self.pos = at + 1;
-        Ok(TokenKind::NamedParam(LocalHipStr::borrowed(
-          &self.src[name_start..at],
-        )))
+        let name = self.scan_delimited_name(colon_pos, quote)?;
+        Ok(TokenKind::NamedParam(name))
       }
       _ => {
         self.pos += 1;
@@ -464,15 +517,17 @@ fn trailing_junk(src: &str, pos: usize) -> Error {
   )
 }
 
-/// Truncates at a UTF-8 boundary no longer than [`MAX_IDENT_LEN`].
-fn truncate_byte(raw: &[u8]) -> &str {
-  let mut end = raw.len().min(MAX_IDENT_LEN);
-  while end > 0 && !is_char_boundary(raw, end) {
+/// Truncates a valid UTF-8 slice at a character boundary no longer than
+/// [`MAX_IDENT_LEN`].
+fn truncate_str(value: &str) -> &str {
+  if value.len() <= MAX_IDENT_LEN {
+    return value;
+  }
+  let mut end = MAX_IDENT_LEN;
+  while end > 0 && !value.is_char_boundary(end) {
     end -= 1;
   }
-  // SAFETY: the input is a valid UTF-8 slice and `end` was moved back onto a
-  // character boundary, so the prefix is valid UTF-8.
-  unsafe { str::from_utf8_unchecked(&raw[..end]) }
+  &value[..end]
 }
 
 /// Truncates an owned string on a UTF-8 boundary.
@@ -485,12 +540,6 @@ fn truncate_owned(mut value: String) -> String {
     value.truncate(end);
   }
   value
-}
-
-/// Whether `at` is a UTF-8 boundary in `raw`.
-#[inline]
-fn is_char_boundary(raw: &[u8], at: usize) -> bool {
-  at == raw.len() || (raw[at] & 0b1100_0000) != 0b1000_0000
 }
 
 /// Maps a one-byte self character to its token kind.

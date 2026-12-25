@@ -3,11 +3,11 @@
 use core::str;
 
 use hipstr::LocalHipStr;
-use memchr::{memchr, memchr2};
+use memchr::{memchr, memchr2, memmem};
 
 use super::{
-  Lexer, invalid_surrogate, invalid_unicode, is_ident_start, truncate_byte, truncate_owned,
-  unterminated_string, zero_ident,
+  Lexer, dollar_tag_len, invalid_surrogate, invalid_unicode, is_ident_start, truncate_owned,
+  truncate_str, unterminated_string, zero_ident,
 };
 use crate::{
   error::{Error, ErrorKind, Result},
@@ -17,47 +17,46 @@ use crate::{
 impl<'a> Lexer<'a> {
   /// Scans a `"..."` quoted identifier, including `""` escapes.
   pub(super) fn scan_quoted_ident(&mut self, start: usize) -> Result<TokenKind<'a>> {
+    let name = self.scan_delimited_name(start, b'"')?;
+    Ok(TokenKind::Ident { name, quoted: true })
+  }
+
+  /// Scans a `quote`-delimited identifier or named-parameter body with
+  /// doubled-quote escapes, rejecting empty bodies.
+  pub(super) fn scan_delimited_name(
+    &mut self,
+    err_pos: usize,
+    quote: u8,
+  ) -> Result<LocalHipStr<'a>> {
     let content_start = self.pos + 1;
     self.pos = content_start;
     let mut decoded: Option<String> = None;
     let mut chunk = content_start;
     loop {
-      let Some(at) = memchr(b'"', &self.raw[self.pos..]).map(|at| self.pos + at) else {
-        return Err(Error::new(
-          self.src,
-          start,
-          ErrorKind::Unterminated,
-          "unterminated quoted identifier".to_owned(),
-        ));
+      let Some(at) = memchr(quote, &self.raw[self.pos..]).map(|at| self.pos + at) else {
+        return Err(unterminated_string(self.src, err_pos, quote));
       };
-      if self.raw.get(at + 1) == Some(&b'"') {
+      if self.raw.get(at + 1) == Some(&quote) {
         let out = decoded.get_or_insert_with(String::new);
         out.push_str(&self.src[chunk..at]);
-        out.push('"');
+        out.push(quote as char);
         self.pos = at + 2;
         chunk = self.pos;
-      } else {
-        if let Some(mut out) = decoded {
-          out.push_str(&self.src[chunk..at]);
-          let name = truncate_owned(out);
-          self.pos = at + 1;
-          if name.is_empty() {
-            return Err(zero_ident(self.src, start));
-          }
-          return Ok(TokenKind::Ident {
-            name: LocalHipStr::from(name),
-            quoted: true,
-          });
-        }
-        let name = truncate_byte(&self.raw[content_start..at]);
+      } else if let Some(mut out) = decoded {
+        out.push_str(&self.src[chunk..at]);
+        let name = truncate_owned(out);
         self.pos = at + 1;
         if name.is_empty() {
-          return Err(zero_ident(self.src, start));
+          return Err(zero_ident(self.src, err_pos));
         }
-        return Ok(TokenKind::Ident {
-          name: LocalHipStr::borrowed(name),
-          quoted: true,
-        });
+        return Ok(LocalHipStr::from(name));
+      } else {
+        let name = truncate_str(&self.src[content_start..at]);
+        self.pos = at + 1;
+        if name.is_empty() {
+          return Err(zero_ident(self.src, err_pos));
+        }
+        return Ok(LocalHipStr::borrowed(name));
       }
     }
   }
@@ -65,101 +64,102 @@ impl<'a> Lexer<'a> {
   /// Scans `U&"..."` with `\XXXX` and `\+XXXXXX` escapes.
   pub(super) fn scan_unicode_ident(&mut self, start: usize) -> Result<TokenKind<'a>> {
     self.pos = start + 3;
-    let content_start = self.pos;
     let mut name = String::new();
-    loop {
-      match self.next_unicode_char(content_start, b'"')? {
-        Some(ch) => name.push(ch),
-        None => {
-          if name.is_empty() {
-            return Err(zero_ident(self.src, start));
-          }
-          return Ok(TokenKind::Ident {
-            name: LocalHipStr::from(truncate_owned(name)),
-            quoted: true,
-          });
-        }
-      }
+    self.scan_unicode_body(start, b'"', &mut name)?;
+    if name.is_empty() {
+      return Err(zero_ident(self.src, start));
     }
+    Ok(TokenKind::Ident {
+      name: LocalHipStr::from(truncate_owned(name)),
+      quoted: true,
+    })
   }
 
   /// Scans `U&'...'` with Unicode escapes.
   pub(super) fn scan_unicode_string(&mut self, start: usize) -> Result<TokenKind<'a>> {
     self.pos = start + 3;
-    let content_start = self.pos;
     let mut value = String::new();
     loop {
-      match self.next_unicode_char(content_start, b'\'')? {
-        Some(ch) => value.push(ch),
-        None => {
-          if let Some((at, true)) = self.try_string_continue(self.pos)
-            && self.raw.get(at) == Some(&b'\'')
-          {
-            self.pos = at + 1;
-            continue;
-          }
-          return Ok(TokenKind::String {
-            value: LocalHipStr::from(value),
-            kind: StrKind::Unicode,
-          });
+      self.scan_unicode_body(start, b'\'', &mut value)?;
+      if let Some((at, true)) = self.try_string_continue(self.pos)
+        && self.raw.get(at) == Some(&b'\'')
+      {
+        self.pos = at + 1;
+        continue;
+      }
+      return Ok(TokenKind::String {
+        value: LocalHipStr::from(value),
+        kind: StrKind::Unicode,
+      });
+    }
+  }
+
+  /// Scans one segment of a `U&` string or identifier up to its closing `quote`.
+  fn scan_unicode_body(&mut self, token_start: usize, quote: u8, out: &mut String) -> Result<()> {
+    loop {
+      let Some(at) = memchr2(quote, b'\\', &self.raw[self.pos..]).map(|at| self.pos + at) else {
+        return Err(unterminated_string(self.src, token_start, quote));
+      };
+      if at > self.pos {
+        out.push_str(&self.src[self.pos..at]);
+        self.pos = at;
+      }
+      if self.raw[at] == quote {
+        if self.raw.get(at + 1) == Some(&quote) {
+          out.push(quote as char);
+          self.pos = at + 2;
+        } else {
+          self.pos = at + 1;
+          return Ok(());
         }
+      } else {
+        let ch = self.decode_unicode_escape(token_start)?;
+        out.push(ch);
       }
     }
   }
 
-  /// Reads one character of a Unicode string/identifier.
-  ///
-  /// Returns `None` at the closing `quote`, with `self.pos` just past it.
-  fn next_unicode_char(&mut self, token_start: usize, quote: u8) -> Result<Option<char>> {
-    let Some(b) = self.byte(0) else {
-      return Err(unterminated_string(self.src, token_start, quote));
+  /// Decodes one `U&` backslash escape starting at `self.pos` (`b'\\'`).
+  fn decode_unicode_escape(&mut self, token_start: usize) -> Result<char> {
+    self.pos += 1;
+    let value = match self.byte(0) {
+      Some(b'\\') => {
+        self.pos += 1;
+        return Ok('\\');
+      }
+      Some(b'+') => {
+        self.pos += 1;
+        self.read_escape_hex(6, token_start)?
+      }
+      Some(b) if pg_bytea::hex_digit(b).is_some() => self.read_escape_hex(4, token_start)?,
+      _ => return Err(invalid_unicode(self.src, token_start)),
     };
-    if b == quote {
-      if self.byte(1) == Some(quote) {
-        self.pos += 2;
-        return Ok(Some(quote as char));
+    let codepoint = if (0xd800..=0xdbff).contains(&value) {
+      if self.byte(0) != Some(b'\\') {
+        return Err(invalid_surrogate(self.src, token_start));
       }
       self.pos += 1;
-      return Ok(None);
-    }
-    if b != b'\\' {
-      let ch = self.src[self.pos..].chars().next().unwrap_or('\0');
-      self.pos += ch.len_utf8();
-      return Ok(Some(ch));
-    }
-    if self.byte(1) == Some(b'\\') {
-      self.pos += 2;
-      return Ok(Some('\\'));
-    }
-    self.pos += 1;
-    if self.byte(0) != Some(b'+') && self.byte(0).and_then(pg_bytea::hex_digit).is_none() {
-      return Ok(Some('\\'));
-    }
-    let mut digit = 4;
-    if self.byte(0) == Some(b'+') {
-      digit = 6;
-      self.pos += 1;
-    }
-    let mut value = 0u32;
-    for _ in 0..digit {
-      let Some(b) = self.byte(0) else {
-        return Err(invalid_unicode(self.src, token_start));
-      };
-      let Some(digit) = pg_bytea::hex_digit(b) else {
-        return Err(invalid_unicode(self.src, token_start));
-      };
-      value = value * 16 + u32::from(digit);
-      self.pos += 1;
-    }
-    match char::from_u32(value) {
-      Some(ch) => Ok(Some(ch)),
-      None => Err(Error::new(
-        self.src,
-        token_start,
-        ErrorKind::BadEscape,
-        "invalid Unicode escape".to_owned(),
-      )),
-    }
+      let low = match self.byte(0) {
+        Some(b'+') => {
+          self.pos += 1;
+          self.read_escape_hex(6, token_start)
+        }
+        Some(b) if pg_bytea::hex_digit(b).is_some() => self.read_escape_hex(4, token_start),
+        _ => return Err(invalid_surrogate(self.src, token_start)),
+      }
+      .map_err(|_| invalid_surrogate(self.src, token_start))?;
+      if !(0xdc00..=0xdfff).contains(&low) {
+        return Err(invalid_surrogate(self.src, token_start));
+      }
+      0x1_0000 + ((value - 0xd800) << 10) + (low - 0xdc00)
+    } else if (0xdc00..=0xdfff).contains(&value) {
+      return Err(invalid_surrogate(self.src, token_start));
+    } else if value == 0 {
+      return Err(invalid_unicode(self.src, token_start));
+    } else {
+      value
+    };
+    char::from_u32(codepoint).ok_or_else(|| invalid_unicode(self.src, token_start))
   }
 
   /// Scans a standard `'...'` string, honouring `''` and newline continuation.
@@ -202,66 +202,61 @@ impl<'a> Lexer<'a> {
     }
   }
 
-  /// Scans `E'...'`, decoding backslash escapes.
+  /// Scans `E'...'`, decoding backslash escapes in one local pass.
   pub(super) fn scan_escape_string(&mut self, start: usize) -> Result<TokenKind<'a>> {
     let content_start = start + 2;
-    if memchr(b'\\', &self.raw[content_start..]).is_none() {
-      self.pos = start + 1;
-      let kind = self.scan_standard_string(start)?;
-      let TokenKind::String { value, .. } = kind else {
-        return Err(Error::new(
-          self.src,
-          start,
-          ErrorKind::Syntax,
-          "expected a string literal".to_owned(),
-        ));
-      };
-      return Ok(TokenKind::String {
-        value,
-        kind: StrKind::Escape,
-      });
-    }
     self.pos = content_start;
-    let mut value = String::new();
+    let mut value: Option<String> = None;
     let mut pending = Vec::new();
-    let mut chunk = self.pos;
+    let mut chunk = content_start;
     loop {
       let Some(at) = memchr2(b'\'', b'\\', &self.raw[self.pos..]).map(|at| self.pos + at) else {
         return Err(unterminated_string(self.src, start, b'\''));
       };
-      match self.raw[at] {
-        b'\'' => {
-          if self.raw.get(at + 1) == Some(&b'\'') {
-            self.flush_escape_bytes(&mut pending, &mut value, start)?;
-            value.push_str(&self.src[chunk..at]);
-            value.push('\'');
-            self.pos = at + 2;
+      if self.raw[at] == b'\'' {
+        if self.raw.get(at + 1) == Some(&b'\'') {
+          let out = value.get_or_insert_with(String::new);
+          self.flush_escape_bytes(&mut pending, out, start)?;
+          out.push_str(&self.src[chunk..at]);
+          out.push('\'');
+          self.pos = at + 2;
+          chunk = self.pos;
+        } else if let Some(mut out) = value {
+          self.flush_escape_bytes(&mut pending, &mut out, start)?;
+          out.push_str(&self.src[chunk..at]);
+          if self.continues_after(at)? {
+            value = Some(out);
             chunk = self.pos;
           } else {
-            self.flush_escape_bytes(&mut pending, &mut value, start)?;
-            value.push_str(&self.src[chunk..at]);
-            if self.continues_after(at)? {
-              chunk = self.pos;
-            } else {
-              self.pos = at + 1;
-              return Ok(TokenKind::String {
-                value: LocalHipStr::from(value),
-                kind: StrKind::Escape,
-              });
-            }
+            self.pos = at + 1;
+            return Ok(TokenKind::String {
+              value: LocalHipStr::from(out),
+              kind: StrKind::Escape,
+            });
           }
-        }
-        _ => {
-          // Only flush buffered bytes before literal text; adjacent byte
-          // escapes must stay in one UTF-8 sequence.
-          if chunk < at {
-            self.flush_escape_bytes(&mut pending, &mut value, start)?;
-            value.push_str(&self.src[chunk..at]);
-          }
-          self.pos = at;
-          self.decode_escape(&mut value, &mut pending, start)?;
+        } else if self.continues_after(at)? {
+          let mut out = String::new();
+          out.push_str(&self.src[chunk..at]);
+          value = Some(out);
           chunk = self.pos;
+        } else {
+          self.pos = at + 1;
+          return Ok(TokenKind::String {
+            value: LocalHipStr::borrowed(&self.src[content_start..at]),
+            kind: StrKind::Escape,
+          });
         }
+      } else {
+        // Only flush buffered bytes before literal text; adjacent byte
+        // escapes must stay in one UTF-8 sequence.
+        let out = value.get_or_insert_with(String::new);
+        if chunk < at {
+          self.flush_escape_bytes(&mut pending, out, start)?;
+          out.push_str(&self.src[chunk..at]);
+        }
+        self.pos = at;
+        self.decode_escape(out, &mut pending, start)?;
+        chunk = self.pos;
       }
     }
   }
@@ -367,14 +362,14 @@ impl<'a> Lexer<'a> {
         if codepoint == 0 {
           return Err(invalid_unicode(self.src, token_start));
         }
-        match char::from_u32(codepoint) {
-          Some(ch) => out.push(ch),
-          None => return Err(invalid_unicode(self.src, token_start)),
-        }
+        let ch = char::from_u32(codepoint).ok_or_else(|| invalid_unicode(self.src, token_start))?;
+        out.push(ch);
       }
       _ => {
         self.flush_escape_bytes(pending, out, token_start)?;
-        let ch = self.src[self.pos..].chars().next().unwrap_or('\0');
+        let Some(ch) = self.src[self.pos..].chars().next() else {
+          return Err(unterminated_string(self.src, token_start, b'\''));
+        };
         if ch == '\0' {
           return Err(invalid_unicode(self.src, token_start));
         }
@@ -480,47 +475,31 @@ impl<'a> Lexer<'a> {
       return Ok(TokenKind::Param(value as u32));
     }
 
-    let mut tag = start + 1;
-    if self.raw.get(tag).is_some_and(|&b| is_ident_start(b)) {
-      tag += 1;
-      while self
-        .raw
-        .get(tag)
-        .is_some_and(|&b| is_ident_start(b) || b.is_ascii_digit())
-      {
-        tag += 1;
-      }
-    }
-    if self.raw.get(tag) != Some(&b'$') {
+    let Some(tag_len) = dollar_tag_len(&self.raw[start..]) else {
       return Err(Error::new(
         self.src,
         start,
         ErrorKind::Syntax,
         "syntax error at or near \"$\"".to_owned(),
       ));
-    }
-    let delim_end = tag + 1;
-    let delim = &self.src[start..delim_end];
+    };
+    let delim_end = start + tag_len;
+    let delim = &self.raw[start..delim_end];
     let content_start = delim_end;
-    let mut scan = content_start;
-    loop {
-      let Some(at) = memchr(b'$', &self.raw[scan..]).map(|at| scan + at) else {
-        return Err(Error::new(
-          self.src,
-          start,
-          ErrorKind::Unterminated,
-          "unterminated dollar-quoted string".to_owned(),
-        ));
-      };
-      if self.src[at..].starts_with(delim) {
-        self.pos = at + delim.len();
-        return Ok(TokenKind::String {
-          value: LocalHipStr::borrowed(&self.src[content_start..at]),
-          kind: StrKind::Standard,
-        });
-      }
-      scan = at + 1;
-    }
+    let Some(rel_end) = memmem::find(&self.raw[content_start..], delim) else {
+      return Err(Error::new(
+        self.src,
+        start,
+        ErrorKind::Unterminated,
+        "unterminated dollar-quoted string".to_owned(),
+      ));
+    };
+    let at = content_start + rel_end;
+    self.pos = at + tag_len;
+    Ok(TokenKind::String {
+      value: LocalHipStr::borrowed(&self.src[content_start..at]),
+      kind: StrKind::Standard,
+    })
   }
 
   /// Skips whitespace after a closing quote and reports newline continuation.

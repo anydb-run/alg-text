@@ -1,5 +1,9 @@
 //! Policy AST compilation and static validation.
 
+use core::slice;
+
+use ihash::{HashSet, HashSetExt};
+
 use crate::{
   error::PolicyErr,
   json::{JsonVal, PolicyLimits, parse_policy_json},
@@ -99,10 +103,10 @@ impl CompiledPolicy {
   }
 }
 
-fn parse_str_list(val: &JsonVal) -> Result<Vec<String>, PolicyErr> {
+fn compile_patterns(val: &JsonVal) -> Result<Vec<WildPattern>, PolicyErr> {
   match val {
-    JsonVal::Str(s) => Ok(vec![s.clone()]),
-    JsonVal::Arr(items) => {
+    JsonVal::Str(s) => Ok(vec![WildPattern::compile(s)?]),
+    JsonVal::Arr(items) if !items.is_empty() => {
       let mut out = Vec::with_capacity(items.len());
       for item in items {
         let JsonVal::Str(s) = item else {
@@ -110,23 +114,15 @@ fn parse_str_list(val: &JsonVal) -> Result<Vec<String>, PolicyErr> {
             "pattern array must contain only strings",
           ));
         };
-        out.push(s.clone());
+        out.push(WildPattern::compile(s)?);
       }
       Ok(out)
     }
+    JsonVal::Arr(_) => Err(PolicyErr::InvalidSchema("pattern array cannot be empty")),
     _ => Err(PolicyErr::InvalidSchema(
       "pattern field must be a string or string array",
     )),
   }
-}
-
-fn compile_patterns(val: &JsonVal) -> Result<Vec<WildPattern>, PolicyErr> {
-  Ok(
-    parse_str_list(val)?
-      .iter()
-      .map(|s| WildPattern::compile(s))
-      .collect(),
-  )
 }
 
 fn parse_cond_scalars(val: &JsonVal) -> Result<Vec<String>, PolicyErr> {
@@ -157,25 +153,26 @@ fn parse_principal_rule(
   let mut needs_detail = false;
 
   let mut push_pattern = |raw: &str| -> Result<(), PolicyErr> {
-    let trimmed = raw.trim();
-    if trimmed.is_empty() {
-      return Err(PolicyErr::InvalidSchema("Principal entry cannot be empty"));
+    if raw.is_empty() || raw.trim() != raw {
+      return Err(PolicyErr::InvalidSchema(
+        "Principal entry cannot be empty or have leading/trailing whitespace",
+      ));
     }
-    if trimmed == "*" {
+    if raw == "*" {
       if negated {
         return Err(PolicyErr::InvalidSchema(
           "NotPrincipal cannot contain wildcard '*'",
         ));
       }
       has_wildcard = true;
-    } else if trimmed.bytes().any(|b| matches!(b, b'*' | b'?')) {
+    } else if raw.bytes().any(|b| matches!(b, b'*' | b'?')) {
       return Err(PolicyErr::InvalidSchema(
         "Principal cannot contain wildcard patterns other than '*'",
       ));
     } else {
       needs_detail = true;
     }
-    patterns.push(trimmed.to_owned());
+    patterns.push(raw.to_owned());
     Ok(())
   };
 
@@ -193,14 +190,26 @@ fn parse_principal_rule(
     }
     JsonVal::Obj(fields) => {
       for (k, v) in fields {
-        if k != "AWS" && k != "*" {
-          return Err(PolicyErr::InvalidSchema(
-            "Principal object key must be AWS or *",
-          ));
+        if k != "AWS" {
+          return Err(PolicyErr::InvalidSchema("Principal object key must be AWS"));
         }
-        let list = parse_str_list(v)?;
-        for pat in list {
-          push_pattern(&pat)?;
+        match v {
+          JsonVal::Str(s) => push_pattern(s)?,
+          JsonVal::Arr(items) => {
+            for item in items {
+              let JsonVal::Str(s) = item else {
+                return Err(PolicyErr::InvalidSchema(
+                  "Principal array must contain only strings",
+                ));
+              };
+              push_pattern(s)?;
+            }
+          }
+          _ => {
+            return Err(PolicyErr::InvalidSchema(
+              "Principal AWS field must be a string or string array",
+            ));
+          }
         }
       }
     }
@@ -238,6 +247,9 @@ fn parse_conditions(val: &JsonVal) -> Result<Vec<CondEntry>, PolicyErr> {
   let JsonVal::Obj(ops) = val else {
     return Err(PolicyErr::InvalidSchema("Condition must be a JSON object"));
   };
+  if ops.is_empty() {
+    return Err(PolicyErr::InvalidSchema("Condition cannot be empty"));
+  }
   let mut out = Vec::new();
   for (op_name, op_val) in ops {
     let kind = match op_name.as_str() {
@@ -254,9 +266,19 @@ fn parse_conditions(val: &JsonVal) -> Result<Vec<CondEntry>, PolicyErr> {
         "Condition operator body must be a JSON object",
       ));
     };
+    if kvs.is_empty() {
+      return Err(PolicyErr::InvalidSchema(
+        "Condition operator body cannot be empty",
+      ));
+    }
+    let mut seen_keys = HashSet::new();
     for (cond_key, cond_val) in kvs {
       if cond_key.trim().is_empty() {
         return Err(PolicyErr::InvalidSchema("Condition key cannot be empty"));
+      }
+      let lowered = cond_key.to_ascii_lowercase();
+      if !seen_keys.insert(lowered.clone()) {
+        return Err(PolicyErr::DuplicateKey(lowered));
       }
       let values = parse_cond_scalars(cond_val)?;
       let rule = match kind {
@@ -264,15 +286,20 @@ fn parse_conditions(val: &JsonVal) -> Result<Vec<CondEntry>, PolicyErr> {
         OpKind::NotEq => CondRule::NotEquals(values),
         OpKind::EqCi => CondRule::EqualsIgnoreCase(values),
         OpKind::NotEqCi => CondRule::NotEqualsIgnoreCase(values),
-        OpKind::Like => CondRule::Like(values.iter().map(|s| WildPattern::compile(s)).collect()),
-        OpKind::NotLike => {
-          CondRule::NotLike(values.iter().map(|s| WildPattern::compile(s)).collect())
-        }
+        OpKind::Like => CondRule::Like(
+          values
+            .iter()
+            .map(|s| WildPattern::compile(s))
+            .collect::<Result<Vec<_>, _>>()?,
+        ),
+        OpKind::NotLike => CondRule::NotLike(
+          values
+            .iter()
+            .map(|s| WildPattern::compile(s))
+            .collect::<Result<Vec<_>, _>>()?,
+        ),
       };
-      out.push(CondEntry {
-        key: cond_key.to_ascii_lowercase(),
-        rule,
-      });
+      out.push(CondEntry { key: lowered, rule });
     }
   }
   Ok(out)
@@ -351,7 +378,12 @@ fn compile_statement(stmt: &JsonVal) -> Result<(CompiledStatement, bool), Policy
         resource = Some(PatternRule::Exclude(compile_patterns(v)?));
       }
       "Condition" => conditions = parse_conditions(v)?,
-      _ => {}
+      "Sid" => {}
+      _ => {
+        return Err(PolicyErr::InvalidSchema(
+          "unknown field in policy Statement",
+        ));
+      }
     }
   }
 
@@ -379,6 +411,10 @@ fn compile_statement(stmt: &JsonVal) -> Result<(CompiledStatement, bool), Policy
 }
 
 /// Strictly parses, validates, and compiles a policy JSON document within `limits`.
+///
+/// Callers enforcing domain-specific `Condition` keys should invoke
+/// [`CompiledPolicy::validate_condition_keys`] before activating the policy so
+/// unsupported condition keys fail closed.
 pub fn compile(json: &str, limits: PolicyLimits) -> Result<CompiledPolicy, PolicyErr> {
   let root = parse_policy_json(json, limits)?;
   let JsonVal::Obj(fields) = root else {
@@ -390,30 +426,24 @@ pub fn compile(json: &str, limits: PolicyLimits) -> Result<CompiledPolicy, Polic
     return Err(PolicyErr::InvalidSchema("policy missing Statement field"));
   };
 
-  let mut statements = Vec::new();
-  let mut is_public = false;
-  let mut needs_principal_detail = false;
-  match stmt_val {
-    JsonVal::Obj(_) => {
-      let (compiled, needs_detail) = compile_statement(stmt_val)?;
-      is_public |= compiled.effect == Effect::Allow && compiled.is_public_principal;
-      needs_principal_detail |= needs_detail;
-      statements.push(compiled);
-    }
-    JsonVal::Arr(stmts) => {
-      statements.reserve(stmts.len());
-      for stmt in stmts {
-        let (compiled, needs_detail) = compile_statement(stmt)?;
-        is_public |= compiled.effect == Effect::Allow && compiled.is_public_principal;
-        needs_principal_detail |= needs_detail;
-        statements.push(compiled);
-      }
-    }
+  let stmt_li: &[JsonVal] = match stmt_val {
+    JsonVal::Obj(_) => slice::from_ref(stmt_val),
+    JsonVal::Arr(stmts) => stmts.as_slice(),
     _ => {
       return Err(PolicyErr::InvalidSchema(
         "policy Statement must be an object or array",
       ));
     }
+  };
+
+  let mut statements = Vec::with_capacity(stmt_li.len());
+  let mut is_public = false;
+  let mut needs_principal_detail = false;
+  for stmt in stmt_li {
+    let (compiled, needs_detail) = compile_statement(stmt)?;
+    is_public |= compiled.effect == Effect::Allow && compiled.is_public_principal;
+    needs_principal_detail |= needs_detail;
+    statements.push(compiled);
   }
 
   Ok(CompiledPolicy {

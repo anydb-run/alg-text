@@ -11,8 +11,8 @@ Zero-I/O AWS IAM and S3 bucket policy JSON compiler and evaluator.
 ## Features
 
 - Strict JSON parser enforcing configurable `PolicyLimits` (`max_bytes`, `max_depth`), rejecting duplicate object keys via `ihash::HashSet`, unescaped control characters, invalid escapes, and trailing data
-- Fail-closed statement compiler supporting `Effect` (`Allow` / `Deny`), `Principal` / `NotPrincipal`, `Action` / `NotAction`, `Resource` / `NotResource`, and `Condition` operators (`StringEquals`, `StringNotEquals`, `StringEqualsIgnoreCase`, `StringNotEqualsIgnoreCase`, `StringLike`, `StringNotLike`)
-- Wildcard matching (`*` and `?`) backed by `byte_wild::like_match_with` with ASCII case-folding on actions and literal escaping of non-IAM pattern characters (`%`, `_`, `\`, `[`)
+- Fail-closed statement compiler supporting `Sid`, `Effect` (`Allow` / `Deny`), `Principal` / `NotPrincipal`, `Action` / `NotAction`, `Resource` / `NotResource`, and `Condition` operators (`StringEquals`, `StringNotEquals`, `StringEqualsIgnoreCase`, `StringNotEqualsIgnoreCase`, `StringLike`, `StringNotLike`), rejecting unknown statement fields, empty arrays/conditions, and case-folded duplicate condition keys
+- Wildcard matching (`*` and `?`) backed by `byte_wild::like_match_with` with ASCII case-folding on actions, literal escaping of non-IAM pattern characters (`%`, `_`, `\`, `[`), consecutive `*` collapsing, and a 32-segment `*` cap bounding worst-case matching at `O(|pattern| * |text|)`
 - Static `EvalContext` evaluation trait with explicit-`Deny` precedence and optional `restrict_public` suppression of public `Allow` statements
 
 ## Usage

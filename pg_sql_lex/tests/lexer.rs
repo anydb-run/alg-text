@@ -59,7 +59,7 @@ fn keywords_and_identifiers_fold_ascii() {
 
 #[test]
 fn numeric_forms_and_separators() {
-  let token_li = lex("0xFF_FF 1_000_000 0o7_7 0b1010 1.5e-3 .5 1..2");
+  let token_li = lex("0xFF_FF 1_000_000 0o7_7 0b1010 1.5e-3 .5 1..2 1. 1.5_6");
   assert!(matches!(
     &token_li[0].kind,
     TokenKind::Number {
@@ -111,11 +111,26 @@ fn numeric_forms_and_separators() {
     token_li[8].kind,
     TokenKind::Number { text: "2", .. }
   ));
+  assert!(matches!(
+    token_li[9].kind,
+    TokenKind::Number {
+      text: "1.",
+      kind: NumKind::Float
+    }
+  ));
+  assert!(matches!(
+    token_li[10].kind,
+    TokenKind::Number {
+      text: "1.5_6",
+      kind: NumKind::Float
+    }
+  ));
 }
 
 #[test]
 fn strings_and_escapes() {
-  let token_li = lex(r#"'it''s' E'a\nb' $$raw $x$ text$$ $tag$body$tag$ U&'\0041'"#);
+  let token_li =
+    lex(r#"'it''s' E'a\nb' E'plain' E'a''b' $$raw $x$ text$$ $tag$body$tag$ U&'\0041'"#);
   assert!(matches!(
     &token_li[0].kind,
     TokenKind::String {
@@ -132,14 +147,28 @@ fn strings_and_escapes() {
   ));
   assert!(matches!(
     &token_li[2].kind,
-    TokenKind::String { value, .. } if value.as_str() == "raw $x$ text"
+    TokenKind::String {
+      value,
+      kind: StrKind::Escape
+    } if value.as_str() == "plain"
   ));
   assert!(matches!(
     &token_li[3].kind,
-    TokenKind::String { value, .. } if value.as_str() == "body"
+    TokenKind::String {
+      value,
+      kind: StrKind::Escape
+    } if value.as_str() == "a'b"
   ));
   assert!(matches!(
     &token_li[4].kind,
+    TokenKind::String { value, .. } if value.as_str() == "raw $x$ text"
+  ));
+  assert!(matches!(
+    &token_li[5].kind,
+    TokenKind::String { value, .. } if value.as_str() == "body"
+  ));
+  assert!(matches!(
+    &token_li[6].kind,
     TokenKind::String {
       value,
       kind: StrKind::Unicode
@@ -172,10 +201,18 @@ fn named_parameters_avoid_casts_and_slices() {
 }
 
 #[test]
-fn quoted_named_parameters_strip_the_delimiter() {
-  let token_li = lex(r#":'name' :"other""#);
+fn quoted_named_parameters_decode_escapes_and_reject_empty() {
+  let token_li = lex(r#":'name' :"other" :'a''b' :"a""b""#);
   assert!(matches!(&token_li[0].kind, TokenKind::NamedParam(name) if name.as_str() == "name"));
   assert!(matches!(&token_li[1].kind, TokenKind::NamedParam(name) if name.as_str() == "other"));
+  assert!(matches!(&token_li[2].kind, TokenKind::NamedParam(name) if name.as_str() == "a'b"));
+  assert!(matches!(&token_li[3].kind, TokenKind::NamedParam(name) if name.as_str() == "a\"b"));
+
+  for empty in [r#":"""#, ":''"] {
+    let error = lex_err(empty);
+    assert_eq!(error.kind, ErrorKind::Syntax);
+    assert_eq!(error.sqlstate(), SQLSTATE_SYNTAX_ERROR);
+  }
 }
 
 #[test]
@@ -211,8 +248,16 @@ fn unterminated_tokens_report_positions() {
 }
 
 #[test]
-fn unicode_escapes_and_large_parameters() {
-  let token_li = lex(r#"E'\uD83D\uDE00' U&'a\\b'"#);
+fn line_col_handles_cr_lf_and_crlf() {
+  for sql in ["SELECT\n'x", "SELECT\r'x", "SELECT\r\n'x"] {
+    let error = lex_err(sql);
+    assert_eq!((error.line, error.column), (2, 1), "sql={sql:?}");
+  }
+}
+
+#[test]
+fn unicode_escapes_reject_nul_and_invalid_and_decode_surrogates() {
+  let token_li = lex(r#"E'\uD83D\uDE00' U&'a\\b' U&'hi\0020世界' U&'\D83D\DE00' U&"\D83D\DE00""#);
   assert!(matches!(
     &token_li[0].kind,
     TokenKind::String { value, .. } if value.as_str() == "\u{1f600}"
@@ -221,23 +266,100 @@ fn unicode_escapes_and_large_parameters() {
     &token_li[1].kind,
     TokenKind::String { value, .. } if value.as_str() == "a\\b"
   ));
+  assert!(matches!(
+    &token_li[2].kind,
+    TokenKind::String { value, kind: StrKind::Unicode } if value.as_str() == "hi 世界"
+  ));
+  assert!(matches!(
+    &token_li[3].kind,
+    TokenKind::String { value, kind: StrKind::Unicode } if value.as_str() == "\u{1f600}"
+  ));
+  assert!(matches!(
+    &token_li[4].kind,
+    TokenKind::Ident { name, quoted: true } if name.as_str() == "\u{1f600}"
+  ));
+
+  for bad in [
+    r#"U&'\0000'"#,
+    r#"U&"\0000""#,
+    r#"U&'\+000000'"#,
+    r#"U&"\+000000""#,
+    r#"U&'\z'"#,
+    r#"U&"\z""#,
+    r#"U&'\D800'"#,
+    r#"U&'\DC00'"#,
+    r#"U&"\D800""#,
+    r#"U&'\D83D\0041'"#,
+    r#"E'\uD800'"#,
+  ] {
+    let error = lex_err(bad);
+    assert_eq!(error.kind, ErrorKind::BadEscape, "input={bad}");
+    assert_eq!(error.sqlstate(), SQLSTATE_INVALID_ESCAPE_SEQUENCE);
+  }
 
   let error = lex_err("$4294967296");
   assert!(error.message.contains("parameter number too large"));
 }
 
 #[test]
-fn numeric_junk_is_rejected() {
+fn numeric_junk_and_invalid_underscores_are_rejected() {
   for (src, message) in [
     ("1abc", "trailing junk after numeric literal"),
     ("0x", "invalid hexadecimal integer"),
     ("$1a", "trailing junk after parameter"),
+    ("1._2", "trailing junk after numeric literal"),
+    ("0x_1", "invalid hexadecimal integer"),
+    ("0o_1", "invalid octal integer"),
+    ("0b_1", "invalid binary integer"),
+    ("1_", "trailing junk after numeric literal"),
+    ("1__2", "trailing junk after numeric literal"),
+    ("0x1__2", "trailing junk after numeric literal"),
+    ("1.5e_1", "trailing junk after numeric literal"),
   ] {
     let error = lex_err(src);
-    assert_eq!(error.kind, ErrorKind::BadNumber);
+    assert_eq!(error.kind, ErrorKind::BadNumber, "input={src}");
     assert_eq!(error.sqlstate(), SQLSTATE_SYNTAX_ERROR);
-    assert!(error.message.contains(message), "{}", error.message);
+    assert!(
+      error.message.contains(message),
+      "{}: {}",
+      src,
+      error.message
+    );
   }
+}
+
+#[test]
+fn escape_and_dollar_scans_stay_linear_on_adversarial_inputs() {
+  let mut many = "E'abc' ".repeat(10_000);
+  many.push_str(r"E'x\ny'");
+  let token_li = lex(&many);
+  assert_eq!(token_li.len(), 10_002);
+  assert!(matches!(
+    &token_li[10_000].kind,
+    TokenKind::String { value, kind: StrKind::Escape } if value.as_str() == "x\ny"
+  ));
+
+  let tag = format!("${}$", "a".repeat(200));
+  let near_miss = format!("${}b", "a".repeat(199));
+  let body = near_miss.repeat(200);
+  let dollar_sql = format!("{tag}{body}{tag}");
+  let token_li = lex(&dollar_sql);
+  assert!(matches!(
+    &token_li[0].kind,
+    TokenKind::String { value, .. } if value.as_str() == body
+  ));
+}
+
+#[test]
+fn oversized_ident_folds_on_stack_to_max_len() {
+  let long_ident = format!("A{}", "b".repeat(100_000));
+  let token_li = lex(&long_ident);
+  let TokenKind::Ident { name, quoted } = &token_li[0].kind else {
+    panic!("expected identifier");
+  };
+  assert!(!quoted);
+  assert_eq!(name.len(), 63);
+  assert!(name.as_str().starts_with("abbb"));
 }
 
 #[test]
@@ -250,9 +372,11 @@ fn for_is_a_keyword_inside_substring() {
 }
 
 #[test]
-fn rewind_state_and_sqlstate_codes() {
+fn rewind_state_checked_constructors_and_sqlstate_codes() {
   let src = "a[:hi]";
-  let mut lexer = Lexer::new(src);
+  let Ok(mut lexer) = Lexer::checked_new(src) else {
+    panic!("expected valid lexer");
+  };
   let Ok(first) = lexer.next_token() else {
     panic!("expected first token");
   };
@@ -266,7 +390,9 @@ fn rewind_state_and_sqlstate_codes() {
   assert_eq!(depth, 1);
   let pos = lexer.position();
 
-  let mut rewound = Lexer::at(src, pos);
+  let Ok(mut rewound) = Lexer::checked_at(src, pos) else {
+    panic!("expected valid rewound lexer");
+  };
   rewound.restore_state(named_ok, depth);
   let Ok(colon) = rewound.next_token() else {
     panic!("expected ':' inside brackets");
@@ -277,13 +403,18 @@ fn rewind_state_and_sqlstate_codes() {
   };
   assert_eq!(hi.tag(), Tag::Ident);
 
+  assert!(matches!(
+    Lexer::checked_at("ä", 1),
+    Err(err) if err.kind == ErrorKind::Syntax
+  ));
+
   assert_eq!(
     Error::depth(src, 0).sqlstate(),
     SQLSTATE_STATEMENT_TOO_COMPLEX
   );
-  let bad_escape = lex_err(r#"E'\uD800'"#);
-  assert_eq!(bad_escape.kind, ErrorKind::BadEscape);
-  assert_eq!(bad_escape.sqlstate(), SQLSTATE_INVALID_ESCAPE_SEQUENCE);
-
+  assert_eq!(
+    Error::too_large(src).sqlstate(),
+    SQLSTATE_STATEMENT_TOO_COMPLEX
+  );
   assert_eq!(lookup(word::SELECT), keyword_lookup("select"));
 }

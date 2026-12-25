@@ -4,6 +4,8 @@
 //! where possible, keyword recognition probes a compile-time `phf` map, and
 //! [`strip_sql_comments`] applies the exact same quoting and nesting rules.
 
+#![forbid(unsafe_code)]
+
 pub mod comment;
 pub mod error;
 pub mod keyword;
