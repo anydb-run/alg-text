@@ -4,6 +4,8 @@ cargo-features = ["panic-immediate-abort"]
 resolver = "3"
 members = [
   "byte_wild",
+  "fts_kernel",
+  "iam_policy",
   "lexf",
   "mcut",
   "mcut_bench",
@@ -14,6 +16,7 @@ members = [
   "mcut_dict/zh",
   "mcut_dict/zh_sm",
   "myers_dist",
+  "pg_sql_lex",
   "phonetic_code",
   "unaccent_rule"
 ]
