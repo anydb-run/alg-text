@@ -168,8 +168,9 @@ fn myers_bytes_heap(pattern: &[u8], text: &[u8]) -> usize {
   score
 }
 
-/// Computes unit-cost byte edit distance after prefix/suffix stripping.
-pub(crate) fn try_myers_bytes(left: &[u8], right: &[u8]) -> Result<usize, Error> {
+/// Computes unit-cost byte edit distance after prefix/suffix stripping (infallible with `alloc`).
+#[cfg(feature = "alloc")]
+pub(crate) fn myers_bytes_alloc(left: &[u8], right: &[u8]) -> usize {
   let (pattern, text) = if left.len() <= right.len() {
     (left, right)
   } else {
@@ -177,26 +178,52 @@ pub(crate) fn try_myers_bytes(left: &[u8], right: &[u8]) -> Result<usize, Error>
   };
   let m = pattern.len();
   if m == 0 {
-    return Ok(text.len());
+    return text.len();
   }
   if m <= 64 {
-    return Ok(myers_bytes_w1(pattern, text));
+    return myers_bytes_w1(pattern, text);
   }
   if m <= 128 {
-    return Ok(myers_bytes_stack::<2>(pattern, text));
+    return myers_bytes_stack::<2>(pattern, text);
   }
   if m <= 192 {
-    return Ok(myers_bytes_stack::<3>(pattern, text));
+    return myers_bytes_stack::<3>(pattern, text);
   }
   if m <= STACK_MAX_LEN {
-    return Ok(myers_bytes_stack::<4>(pattern, text));
+    return myers_bytes_stack::<4>(pattern, text);
   }
+  myers_bytes_heap(pattern, text)
+}
+
+/// Computes unit-cost byte edit distance after prefix/suffix stripping.
+pub(crate) fn try_myers_bytes(left: &[u8], right: &[u8]) -> Result<usize, Error> {
   #[cfg(feature = "alloc")]
   {
-    Ok(myers_bytes_heap(pattern, text))
+    Ok(myers_bytes_alloc(left, right))
   }
   #[cfg(not(feature = "alloc"))]
   {
+    let (pattern, text) = if left.len() <= right.len() {
+      (left, right)
+    } else {
+      (right, left)
+    };
+    let m = pattern.len();
+    if m == 0 {
+      return Ok(text.len());
+    }
+    if m <= 64 {
+      return Ok(myers_bytes_w1(pattern, text));
+    }
+    if m <= 128 {
+      return Ok(myers_bytes_stack::<2>(pattern, text));
+    }
+    if m <= 192 {
+      return Ok(myers_bytes_stack::<3>(pattern, text));
+    }
+    if m <= STACK_MAX_LEN {
+      return Ok(myers_bytes_stack::<4>(pattern, text));
+    }
     Err(Error::InputTooLong)
   }
 }

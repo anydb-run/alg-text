@@ -18,6 +18,8 @@ mod simd;
 pub use banded::dp_bytes_scalar;
 use banded::{try_banded_dp, try_full_dp};
 pub use error::Error;
+#[cfg(feature = "alloc")]
+use myers::myers_bytes_alloc;
 use myers::{STACK_MAX_LEN, fill_char_stack, try_myers_bytes, try_myers_chars};
 pub use simd::{
   common_prefix_len, common_prefix_len_scalar, common_suffix_len, common_suffix_len_scalar,
@@ -81,11 +83,7 @@ impl Cost {
 #[inline]
 pub fn edit_bytes(left: &[u8], right: &[u8]) -> usize {
   let (left, right) = strip_common_bytes(left, right);
-  match try_myers_bytes(left, right) {
-    Ok(d) => d,
-    // Unreachable while the `alloc` feature is enabled.
-    Err(_) => unreachable!(),
-  }
+  myers_bytes_alloc(left, right)
 }
 
 /// Computes exact unit-cost `(1, 1, 1)` byte edit distance.
