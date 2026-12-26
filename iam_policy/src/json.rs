@@ -24,14 +24,20 @@ impl Default for PolicyLimits {
   }
 }
 
-/// Parsed JSON value tree produced by the strict policy parser.
+/// Parsed JSON value tree produced by the strict bounded JSON parser.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum JsonVal {
+pub enum JsonVal {
+  /// JSON `null` literal.
   Null,
+  /// JSON boolean literal.
   Bool(bool),
+  /// Unparsed JSON number lexeme.
   Num(String),
+  /// Decoded UTF-8 JSON string value.
   Str(String),
+  /// Ordered JSON array elements.
   Arr(Vec<JsonVal>),
+  /// Ordered JSON object key-value pairs with duplicate keys rejected.
   Obj(Vec<(String, JsonVal)>),
 }
 
@@ -290,8 +296,8 @@ impl<'a> JsonParser<'a> {
   }
 }
 
-/// Parses a policy JSON string within `limits`, rejecting duplicate keys and trailing data.
-pub(crate) fn parse_policy_json(text: &str, limits: PolicyLimits) -> Result<JsonVal, PolicyErr> {
+/// Parses a JSON string within `limits`, rejecting duplicate keys, control characters, unpaired surrogates, and trailing data.
+pub fn parse_json(text: &str, limits: PolicyLimits) -> Result<JsonVal, PolicyErr> {
   if text.len() > limits.max_bytes {
     return Err(PolicyErr::TooLarge {
       len: text.len(),
@@ -306,3 +312,5 @@ pub(crate) fn parse_policy_json(text: &str, limits: PolicyLimits) -> Result<Json
   }
   Ok(root)
 }
+
+pub(crate) use self::parse_json as parse_policy_json;

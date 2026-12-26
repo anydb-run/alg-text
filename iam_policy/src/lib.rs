@@ -16,4 +16,4 @@ mod wild;
 pub use compile::{CompiledPolicy, compile};
 pub use error::PolicyErr;
 pub use eval::{Decision, EvalContext, evaluate};
-pub use json::PolicyLimits;
+pub use json::{JsonVal, PolicyLimits, parse_json};

@@ -1,6 +1,8 @@
 //! Regression tests for AR102_02 and AR102_03 security and complexity invariants.
 
-use iam_policy::{Decision, EvalContext, PolicyErr, PolicyLimits, compile, evaluate};
+use iam_policy::{
+  Decision, EvalContext, JsonVal, PolicyErr, PolicyLimits, compile, evaluate, parse_json,
+};
 
 struct EmptyCtx;
 
@@ -168,5 +170,90 @@ fn collapses_consecutive_stars_bounds_wildcard_count_and_parses_long_strings_lin
     ),
     Decision::ExplicitDeny
   );
+  Ok(())
+}
+
+#[test]
+fn parse_json_enforces_duplicate_keys_depth_bytes_controls_and_surrogates() -> Result<(), PolicyErr>
+{
+  let parsed = parse_json(
+    r#"{"ok":true,"empty":null,"arr":[1,-2.5,"hi\uD83D\uDE00"]}"#,
+    PolicyLimits::default(),
+  )?;
+  assert_eq!(
+    parsed,
+    JsonVal::Obj(vec![
+      (String::from("ok"), JsonVal::Bool(true)),
+      (String::from("empty"), JsonVal::Null),
+      (
+        String::from("arr"),
+        JsonVal::Arr(vec![
+          JsonVal::Num(String::from("1")),
+          JsonVal::Num(String::from("-2.5")),
+          JsonVal::Str(String::from("hi😀")),
+        ]),
+      ),
+    ])
+  );
+
+  // Duplicate keys (both root and nested) are rejected.
+  assert_eq!(
+    parse_json(r#"{"a":1,"a":2}"#, PolicyLimits::default()),
+    Err(PolicyErr::DuplicateKey(String::from("a")))
+  );
+  assert_eq!(
+    parse_json(r#"{"outer":{"k":1,"k":true}}"#, PolicyLimits::default()),
+    Err(PolicyErr::DuplicateKey(String::from("k")))
+  );
+
+  // Nesting depth limit is enforced for both objects and arrays.
+  let lim = PolicyLimits {
+    max_bytes: 1024,
+    max_depth: 2,
+  };
+  assert!(parse_json(r#"{"a":[1]}"#, lim).is_ok());
+  assert_eq!(
+    parse_json(r#"{"a":[[1]]}"#, lim),
+    Err(PolicyErr::DepthExceeded { max_depth: 2 })
+  );
+  assert_eq!(
+    parse_json(r#"{"a":{"b":{}}}"#, lim),
+    Err(PolicyErr::DepthExceeded { max_depth: 2 })
+  );
+
+  // Byte length limit is enforced.
+  let small_lim = PolicyLimits {
+    max_bytes: 4,
+    max_depth: 8,
+  };
+  assert_eq!(
+    parse_json(r#"{"a":1}"#, small_lim),
+    Err(PolicyErr::TooLarge {
+      len: 7,
+      max_bytes: 4,
+    })
+  );
+
+  // Unescaped control characters, unpaired UTF-16 surrogates, and trailing data are rejected.
+  for bad in [
+    "{\"a\":\"line1\nline2\"}",
+    "{\"a\":\"tab\there\"}",
+    "{\"a\":\"nul\x00here\"}",
+    "{\"a\":\"\x1f\"}",
+    r#"{"a":"\uD800"}"#,
+    r#"{"a":"\uDC00"}"#,
+    r#"{"a":"\uD800\u0041"}"#,
+    r#"{"a":"\uD800abc"}"#,
+    r#"{"a":"\u12"}"#,
+    r#"{"a":1} trailing"#,
+  ] {
+    assert!(
+      matches!(
+        parse_json(bad, PolicyLimits::default()),
+        Err(PolicyErr::JsonSyntax(_))
+      ),
+      "expected JsonSyntax for {bad:?}"
+    );
+  }
   Ok(())
 }
