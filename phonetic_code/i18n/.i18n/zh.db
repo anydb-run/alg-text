@@ -1,0 +1,384 @@
+$HG4Yn_-fZ-oinBpIEQFBIg
+0xrozh-KkH2rNe5IzY_Cyw # phonetic_code
+zAbR8W6tdSKQkWre7USu9g 零外部依赖的 `no_std` 古典语音编码算法库，规则与输出顺序全面对齐 PostgreSQL `contrib/fuzzystrmatch`，包含 Soundex、单码 Metaphone、Double Metaphone 与 Daitch-Mokotoff 六位语音码。
+LlPqhOyyrs0eVJmtCBMc4Q [特性](#特性)
+tlFlVhgRE9E61i_wTo5kKg [使用示例](#使用示例)
+wyUOanZusA5LkD_hf2l9DA [接口说明](#接口说明)
+_GojbSemJblchqyzfyB9cg # 特性
+4T2Y4gC7YPIjdjV7fwLjBA 零外部依赖、零 `unsafe` 代码，仅需 `core` 与 `alloc`
+g9wfNDfNDs1rpPOdL8K78A `soundex` 返回四字节编码；无 ASCII 字母时返回四个零字节，行为与 PostgreSQL 一致
+8hd5Qr8SMHOB9KjE7XS3Ig `soundex_difference` 统计两个 Soundex 编码按位相同的数量（`0..=4`）
+xqVqox9dBj-9lTq5aqcf1g `metaphone` 严格校验输入与输出长度的 255 字节上限，通过 `PhoneticErr` 返回错误
+XnGg7Sz0_hVhRVWUCY7yOg `double_metaphone` 按 UTF-8 字符解码 `Ç`/`ç` 与 `Ñ`/`ñ` 并消除非拉丁首字节碰撞，返回四字节主码与可选的不同备选码
+xrVbb1kIvR1381zuLtMMFw `daitch_mokotoff` 基于首字节分桶规则切片并按 PostgreSQL 树遍历顺序输出全部六位语音码
+TavC9qa-0VxLnyqVAHBTug # 使用示例
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+moyOAbGkPEq5gzVtAPMX1A use phonetic_code::{
+erGHYPN4iGxOgb72Utdv2A PhoneticErr, daitch_mokotoff, double_metaphone, metaphone, soundex, soundex_difference,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+7mW761E1_kCBZf0SI9WsjA // 计算四字节 Soundex 编码与按位相似度。
+JDWY7y4G4co47bhhsXtJLQ assert_eq!(&soundex("Robert"), b"R163");
+REWIdgmd7HbgW2KF9htuHA assert_eq!(&soundex("Ashcraft"), b"A226");
+nCRExSuBNcJiA8SO1GXbiQ assert_eq!(soundex("123!"), [0, 0, 0, 0]);
+SvWL2pfxOee9SmS3qDMYbA assert_eq!(soundex_difference("Anne", "Ann"), 4);
+Sgo5v4Zj-j8_yKVzfRzWqg assert_eq!(soundex_difference("Anne", "Andrew"), 2);
+66kJt6wE12Zmr3sO094kcw // 计算单码 Metaphone，并校验 255 字节与非零输出限制。
+wTEZwe3U4DXMnZqzOrGW5Q assert_eq!(metaphone("GUMBO", 4), Ok(String::from("KM")));
+a0aTBzVt2LB3j68Lxwok1Q assert_eq!(metaphone("WHALE", 4), Ok(String::from("HL")));
+mlbYhHHb8D8R1uItD6d7jw assert_eq!(metaphone("WHALE", 0), Err(PhoneticErr::ZeroOutputLen));
+eeDjMPTTnUo2VFUGO7VVaQ // 计算 Double Metaphone 主码、可选备选码及 UTF-8 规范化效果。
+XWxHhGJoFx37pA7bMKBv-w assert_eq!(double_metaphone("gumbo"), (String::from("KMP"), None));
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+TTpq_CogYmO5EX1oPGeL6g double_metaphone("Smith"),
+aCgN2yGSa5i7011tjMfmCA (String::from("SM0"), Some(String::from("XMT")))
+orSWsYPmTQaKYxjgQwEibA assert_eq!(double_metaphone("Niño"), (String::from("NN"), None));
+IOl2RJoOgi0eg5g9yNrg6A assert_eq!(double_metaphone("привет"), (String::new(), None));
+wPcZdamv78UVBzbV_DlpWw // 按 PostgreSQL 顺序输出六位 Daitch-Mokotoff 语音码。
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+3YewbaSb6LwBc89HfIp9Pg daitch_mokotoff("Halberstadt"),
+zhoYwh0MCVGjbljWn7U0JQ vec![*b"587943", *b"587433"]
+vJTbiGpc1bIfo2HdY6vcQQ assert!(daitch_mokotoff("!!!").is_empty());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # 接口说明
+hLJin783dq5K5ovTPWVvEQ `soundex(input: &str) -> [u8; 4]`：生成四字节 Soundex 编码（无 ASCII 字母时返回 `[0; 4]`）
+BMWQ80xqElCYLHzCIdRHdA `soundex_difference(left: &str, right: &str) -> u8`：计算两个 Soundex 编码的相同位置数（`0..=4`）
+5zLtLnjL1WV7NhmDhMrbFg `metaphone(input: &str, max_output_len: usize) -> Result<String, PhoneticErr>`：生成单码 Metaphone，限制输入与输出不超过 255 字节
+cfxfE32t5hiV24zhrmFgOg `double_metaphone(input: &str) -> (String, Option<String>)`：生成四字节主码与可选的不同备选码
+gMu5Crvp7i2i6pw9xcZAjA `daitch_mokotoff(input: &str) -> Vec<[u8; 6]>`：按 PostgreSQL 顺序生成全部六位 Daitch-Mokotoff 语音码
+0zGVYtQlx2uV_0TVEh1GWg `PhoneticErr`：错误枚举，包含 `InputTooLong`、`OutputTooLong` 与 `ZeroOutputLen`，实现 `Display` 与 `core::error::Error`
+@README.md/id/HG4Yn_-fZ-oinBpIEQFBIg
+0xrozh-KkH2rNe5IzY_Cyw # phonetic_code
+zAbR8W6tdSKQkWre7USu9g Perpustakaan algoritma pengkodean fonetik klasik `no_std` tanpa dependensi eksternal, dengan aturan dan urutan output yang sepenuhnya selaras dengan PostgreSQL `contrib/fuzzystrmatch`, mencakup Soundex, Metaphone tunggal, Double Metaphone, dan kode fonetik enam digit Daitch-Mokotoff.
+LlPqhOyyrs0eVJmtCBMc4Q [Fitur](#fitur)
+tlFlVhgRE9E61i_wTo5kKg [Contoh Penggunaan](#contoh-penggunaan)
+wyUOanZusA5LkD_hf2l9DA [Deskripsi Antarmuka](#deskripsi-antarmuka)
+_GojbSemJblchqyzfyB9cg # Fitur
+4T2Y4gC7YPIjdjV7fwLjBA Tanpa dependensi eksternal, tanpa kode `unsafe`, hanya memerlukan `core` dan `alloc`
+g9wfNDfNDs1rpPOdL8K78A `soundex` mengembalikan kode empat byte; jika tidak ada huruf ASCII, mengembalikan empat byte nol, perilakunya konsisten dengan PostgreSQL
+8hd5Qr8SMHOB9KjE7XS3Ig `soundex_difference` menghitung jumlah posisi yang sama secara bit untuk dua kode Soundex (`0..=4`)
+xqVqox9dBj-9lTq5aqcf1g `metaphone` memvalidasi batas maksimal 255 byte untuk panjang input dan output secara ketat, mengembalikan error melalui `PhoneticErr`
+XnGg7Sz0_hVhRVWUCY7yOg `double_metaphone` mendekode `Ç`/`ç` dan `Ñ`/`ñ` berdasarkan karakter UTF-8 serta menghilangkan tabrakan byte pertama non-Latin, mengembalikan kode utama empat byte dan kode alternatif opsional yang berbeda
+xrVbb1kIvR1381zuLtMMFw `daitch_mokotoff` memotong berdasarkan aturan bucketing byte pertama dan mengoutputkan semua kode fonetik enam digit sesuai urutan traversal tree PostgreSQL
+TavC9qa-0VxLnyqVAHBTug # Contoh Penggunaan
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+moyOAbGkPEq5gzVtAPMX1A use phonetic_code::{
+erGHYPN4iGxOgb72Utdv2A PhoneticErr, daitch_mokotoff, double_metaphone, metaphone, soundex, soundex_difference,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+7mW761E1_kCBZf0SI9WsjA // Hitung kode Soundex empat byte dan kemiripan per-bit.
+JDWY7y4G4co47bhhsXtJLQ assert_eq!(&soundex("Robert"), b"R163");
+REWIdgmd7HbgW2KF9htuHA assert_eq!(&soundex("Ashcraft"), b"A226");
+nCRExSuBNcJiA8SO1GXbiQ assert_eq!(soundex("123!"), [0, 0, 0, 0]);
+SvWL2pfxOee9SmS3qDMYbA assert_eq!(soundex_difference("Anne", "Ann"), 4);
+Sgo5v4Zj-j8_yKVzfRzWqg assert_eq!(soundex_difference("Anne", "Andrew"), 2);
+66kJt6wE12Zmr3sO094kcw // Hitung Metaphone tunggal, dan validasi batasan 255 byte serta output non-nol.
+wTEZwe3U4DXMnZqzOrGW5Q assert_eq!(metaphone("GUMBO", 4), Ok(String::from("KM")));
+a0aTBzVt2LB3j68Lxwok1Q assert_eq!(metaphone("WHALE", 4), Ok(String::from("HL")));
+mlbYhHHb8D8R1uItD6d7jw assert_eq!(metaphone("WHALE", 0), Err(PhoneticErr::ZeroOutputLen));
+eeDjMPTTnUo2VFUGO7VVaQ // Hitung kode utama Double Metaphone, kode alternatif opsional, serta efek normalisasi UTF-8.
+XWxHhGJoFx37pA7bMKBv-w assert_eq!(double_metaphone("gumbo"), (String::from("KMP"), None));
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+TTpq_CogYmO5EX1oPGeL6g double_metaphone("Smith"),
+aCgN2yGSa5i7011tjMfmCA (String::from("SM0"), Some(String::from("XMT")))
+orSWsYPmTQaKYxjgQwEibA assert_eq!(double_metaphone("Niño"), (String::from("NN"), None));
+IOl2RJoOgi0eg5g9yNrg6A assert_eq!(double_metaphone("привет"), (String::new(), None));
+wPcZdamv78UVBzbV_DlpWw // Outputkan kode fonetik enam digit Daitch-Mokotoff sesuai urutan PostgreSQL.
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+3YewbaSb6LwBc89HfIp9Pg daitch_mokotoff("Halberstadt"),
+zhoYwh0MCVGjbljWn7U0JQ vec![*b"587943", *b"587433"]
+vJTbiGpc1bIfo2HdY6vcQQ assert!(daitch_mokotoff("!!!").is_empty());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Deskripsi Antarmuka
+hLJin783dq5K5ovTPWVvEQ `soundex(input: &str) -> [u8; 4]`: menghasilkan kode Soundex empat byte (mengembalikan `[0; 4]` jika tidak ada huruf ASCII)
+BMWQ80xqElCYLHzCIdRHdA `soundex_difference(left: &str, right: &str) -> u8`: menghitung jumlah posisi yang sama untuk dua kode Soundex (`0..=4`)
+5zLtLnjL1WV7NhmDhMrbFg `metaphone(input: &str, max_output_len: usize) -> Result<String, PhoneticErr>`: menghasilkan Metaphone tunggal, membatasi input dan output tidak melebihi 255 byte
+cfxfE32t5hiV24zhrmFgOg `double_metaphone(input: &str) -> (String, Option<String>)`: menghasilkan kode utama empat byte dan kode alternatif opsional yang berbeda
+gMu5Crvp7i2i6pw9xcZAjA `daitch_mokotoff(input: &str) -> Vec<[u8; 6]>`: menghasilkan semua kode fonetik enam digit Daitch-Mokotoff sesuai urutan PostgreSQL
+0zGVYtQlx2uV_0TVEh1GWg `PhoneticErr`: enum error, mencakup `InputTooLong`, `OutputTooLong`, dan `ZeroOutputLen`, mengimplementasikan `Display` dan `core::error::Error`
+@README.md/it/HG4Yn_-fZ-oinBpIEQFBIg
+0xrozh-KkH2rNe5IzY_Cyw # phonetic_code
+zAbR8W6tdSKQkWre7USu9g Libreria di algoritmi di codifica fonetica classica `no_std` senza dipendenze esterne, completamente allineata alle regole e all'ordine di output di PostgreSQL `contrib/fuzzystrmatch`, con Soundex, Metaphone a codice singolo, Double Metaphone e codici fonici a sei cifre Daitch-Mokotoff.
+LlPqhOyyrs0eVJmtCBMc4Q [Caratteristiche](#caratteristiche)
+tlFlVhgRE9E61i_wTo5kKg [Esempi di utilizzo](#esempi-di-utilizzo)
+wyUOanZusA5LkD_hf2l9DA [Descrizione dell'interfaccia](#descrizione-dellinterfaccia)
+_GojbSemJblchqyzfyB9cg # Caratteristiche
+4T2Y4gC7YPIjdjV7fwLjBA Zero dipendenze esterne, zero codice `unsafe`, richiede solo `core` e `alloc`.
+g9wfNDfNDs1rpPOdL8K78A `soundex` restituisce una codifica a quattro byte; in assenza di lettere ASCII restituisce quattro byte nulli, comportamento coerente con PostgreSQL.
+8hd5Qr8SMHOB9KjE7XS3Ig `soundex_difference` conta il numero di posizioni identiche tra due codici Soundex (`0..=4`).
+xqVqox9dBj-9lTq5aqcf1g `metaphone` valida rigorosamente il limite di 255 byte per input e output, restituendo errori tramite `PhoneticErr`.
+XnGg7Sz0_hVhRVWUCY7yOg `double_metaphone` decodifica `Ç`/`ç` e `Ñ`/`ñ` come caratteri UTF-8 ed elimina le collisioni dei byte iniziali non latini, restituendo il codice primario a quattro byte e un eventuale codice alternativo diverso.
+xrVbb1kIvR1381zuLtMMFw `daitch_mokotoff` esegue il slicing basato sulla regola di bucketing del primo byte e restituisce tutti i codici fonici a sei cifre nell'ordine di traversamento dell'albero PostgreSQL.
+TavC9qa-0VxLnyqVAHBTug # Esempi di utilizzo
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+moyOAbGkPEq5gzVtAPMX1A use phonetic_code::{
+erGHYPN4iGxOgb72Utdv2A PhoneticErr, daitch_mokotoff, double_metaphone, metaphone, soundex, soundex_difference,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+7mW761E1_kCBZf0SI9WsjA // Calcola la codifica Soundex a quattro byte e la similarità posizione per posizione.
+JDWY7y4G4co47bhhsXtJLQ assert_eq!(&soundex("Robert"), b"R163");
+REWIdgmd7HbgW2KF9htuHA assert_eq!(&soundex("Ashcraft"), b"A226");
+nCRExSuBNcJiA8SO1GXbiQ assert_eq!(soundex("123!"), [0, 0, 0, 0]);
+SvWL2pfxOee9SmS3qDMYbA assert_eq!(soundex_difference("Anne", "Ann"), 4);
+Sgo5v4Zj-j8_yKVzfRzWqg assert_eq!(soundex_difference("Anne", "Andrew"), 2);
+66kJt6wE12Zmr3sO094kcw // Calcola il Metaphone a codice singolo e valida i limiti di 255 byte e output non nullo.
+wTEZwe3U4DXMnZqzOrGW5Q assert_eq!(metaphone("GUMBO", 4), Ok(String::from("KM")));
+a0aTBzVt2LB3j68Lxwok1Q assert_eq!(metaphone("WHALE", 4), Ok(String::from("HL")));
+mlbYhHHb8D8R1uItD6d7jw assert_eq!(metaphone("WHALE", 0), Err(PhoneticErr::ZeroOutputLen));
+eeDjMPTTnUo2VFUGO7VVaQ // Calcola il codice primario Double Metaphone, il codice alternativo opzionale e l'effetto della normalizzazione UTF-8.
+XWxHhGJoFx37pA7bMKBv-w assert_eq!(double_metaphone("gumbo"), (String::from("KMP"), None));
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+TTpq_CogYmO5EX1oPGeL6g double_metaphone("Smith"),
+aCgN2yGSa5i7011tjMfmCA (String::from("SM0"), Some(String::from("XMT")))
+orSWsYPmTQaKYxjgQwEibA assert_eq!(double_metaphone("Niño"), (String::from("NN"), None));
+IOl2RJoOgi0eg5g9yNrg6A assert_eq!(double_metaphone("привет"), (String::new(), None));
+wPcZdamv78UVBzbV_DlpWw // Restituisce i codici fonici Daitch-Mokotoff a sei cifre nell'ordine PostgreSQL.
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+3YewbaSb6LwBc89HfIp9Pg daitch_mokotoff("Halberstadt"),
+zhoYwh0MCVGjbljWn7U0JQ vec![*b"587943", *b"587433"]
+vJTbiGpc1bIfo2HdY6vcQQ assert!(daitch_mokotoff("!!!").is_empty());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Descrizione dell'interfaccia
+hLJin783dq5K5ovTPWVvEQ `soundex(input: &str) -> [u8; 4]`: genera la codifica Soundex a quattro byte (in assenza di lettere ASCII restituisce `[0; 4]`).
+BMWQ80xqElCYLHzCIdRHdA `soundex_difference(left: &str, right: &str) -> u8`: calcola il numero di posizioni identiche tra due codici Soundex (`0..=4`).
+5zLtLnjL1WV7NhmDhMrbFg `metaphone(input: &str, max_output_len: usize) -> Result<String, PhoneticErr>`: genera il Metaphone a codice singolo, limitando input e output a 255 byte.
+cfxfE32t5hiV24zhrmFgOg `double_metaphone(input: &str) -> (String, Option<String>)`: genera il codice primario a quattro byte e un eventuale codice alternativo diverso.
+gMu5Crvp7i2i6pw9xcZAjA `daitch_mokotoff(input: &str) -> Vec<[u8; 6]>`: genera tutti i codici fonici Daitch-Mokotoff a sei cifre nell'ordine PostgreSQL.
+0zGVYtQlx2uV_0TVEh1GWg `PhoneticErr`: enum di errore che include `InputTooLong`, `OutputTooLong` e `ZeroOutputLen`, implementa `Display` e `core::error::Error`.
+@README.md/es/HG4Yn_-fZ-oinBpIEQFBIg
+0xrozh-KkH2rNe5IzY_Cyw # phonetic_code
+zAbR8W6tdSKQkWre7USu9g Librería de algoritmos de codificación fonética clásica `no_std` sin dependencias externas, con reglas y orden de salida totalmente alineados con `contrib/fuzzystrmatch` de PostgreSQL, que incluye Soundex, Metaphone de un solo código, Double Metaphone y códigos fonéticos de seis dígitos Daitch-Mokotoff.
+LlPqhOyyrs0eVJmtCBMc4Q [Características](#características)
+tlFlVhgRE9E61i_wTo5kKg [Ejemplos de uso](#ejemplos-de-uso)
+wyUOanZusA5LkD_hf2l9DA [Descripción de la interfaz](#descripcion-de-la-interfaz)
+_GojbSemJblchqyzfyB9cg # Características
+4T2Y4gC7YPIjdjV7fwLjBA Sin dependencias externas, sin código `unsafe`; solo se requieren `core` y `alloc`
+g9wfNDfNDs1rpPOdL8K78A `soundex` devuelve una codificación de cuatro bytes; cuando no hay letras ASCII, devuelve cuatro bytes cero, con un comportamiento idéntico al de PostgreSQL
+8hd5Qr8SMHOB9KjE7XS3Ig `soundex_difference` cuenta el número de posiciones idénticas entre dos codificaciones Soundex (`0..=4`)
+xqVqox9dBj-9lTq5aqcf1g `metaphone` verifica estrictamente el límite de 255 bytes para la longitud de entrada y salida, y devuelve errores mediante `PhoneticErr`
+XnGg7Sz0_hVhRVWUCY7yOg `double_metaphone` decodifica los caracteres UTF-8 `Ç`/`ç` y `Ñ`/`ñ` y elimina colisiones de primer byte no latino, devolviendo el código principal de cuatro bytes y un código alternativo opcionalmente diferente
+xrVbb1kIvR1381zuLtMMFw `daitch_mokotoff` realiza particiones basadas en reglas de clasificación por primer byte y emite todos los códigos fonéticos de seis dígitos en el orden de recorrido del árbol de PostgreSQL
+TavC9qa-0VxLnyqVAHBTug # Ejemplos de uso
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+moyOAbGkPEq5gzVtAPMX1A use phonetic_code::{
+erGHYPN4iGxOgb72Utdv2A PhoneticErr, daitch_mokotoff, double_metaphone, metaphone, soundex, soundex_difference,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+7mW761E1_kCBZf0SI9WsjA // Calcula la codificación Soundex de cuatro bytes y la similitud por posición.
+JDWY7y4G4co47bhhsXtJLQ assert_eq!(&soundex("Robert"), b"R163");
+REWIdgmd7HbgW2KF9htuHA assert_eq!(&soundex("Ashcraft"), b"A226");
+nCRExSuBNcJiA8SO1GXbiQ assert_eq!(soundex("123!"), [0, 0, 0, 0]);
+SvWL2pfxOee9SmS3qDMYbA assert_eq!(soundex_difference("Anne", "Ann"), 4);
+Sgo5v4Zj-j8_yKVzfRzWqg assert_eq!(soundex_difference("Anne", "Andrew"), 2);
+66kJt6wE12Zmr3sO094kcw // Calcula el Metaphone de un solo código y verifica las restricciones de 255 bytes y salida no nula.
+wTEZwe3U4DXMnZqzOrGW5Q assert_eq!(metaphone("GUMBO", 4), Ok(String::from("KM")));
+a0aTBzVt2LB3j68Lxwok1Q assert_eq!(metaphone("WHALE", 4), Ok(String::from("HL")));
+mlbYhHHb8D8R1uItD6d7jw assert_eq!(metaphone("WHALE", 0), Err(PhoneticErr::ZeroOutputLen));
+eeDjMPTTnUo2VFUGO7VVaQ // Calcula el código principal de Double Metaphone, el código alternativo opcional y el efecto de normalización UTF-8.
+XWxHhGJoFx37pA7bMKBv-w assert_eq!(double_metaphone("gumbo"), (String::from("KMP"), None));
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+TTpq_CogYmO5EX1oPGeL6g double_metaphone("Smith"),
+aCgN2yGSa5i7011tjMfmCA (String::from("SM0"), Some(String::from("XMT")))
+orSWsYPmTQaKYxjgQwEibA assert_eq!(double_metaphone("Niño"), (String::from("NN"), None));
+IOl2RJoOgi0eg5g9yNrg6A assert_eq!(double_metaphone("привет"), (String::new(), None));
+wPcZdamv78UVBzbV_DlpWw // Emite los códigos fonéticos Daitch-Mokotoff de seis dígitos en el orden de PostgreSQL.
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+3YewbaSb6LwBc89HfIp9Pg daitch_mokotoff("Halberstadt"),
+zhoYwh0MCVGjbljWn7U0JQ vec![*b"587943", *b"587433"]
+vJTbiGpc1bIfo2HdY6vcQQ assert!(daitch_mokotoff("!!!").is_empty());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Descripción de la interfaz
+hLJin783dq5K5ovTPWVvEQ `soundex(input: &str) -> [u8; 4]`: genera una codificación Soundex de cuatro bytes (devuelve `[0; 4]` si no hay letras ASCII)
+BMWQ80xqElCYLHzCIdRHdA `soundex_difference(left: &str, right: &str) -> u8`: calcula el número de posiciones idénticas entre dos codificaciones Soundex (`0..=4`)
+5zLtLnjL1WV7NhmDhMrbFg `metaphone(input: &str, max_output_len: usize) -> Result<String, PhoneticErr>`: genera un Metaphone de un solo código, con entrada y salida limitadas a 255 bytes
+cfxfE32t5hiV24zhrmFgOg `double_metaphone(input: &str) -> (String, Option<String>)`: genera un código principal de cuatro bytes y un código alternativo opcionalmente diferente
+gMu5Crvp7i2i6pw9xcZAjA `daitch_mokotoff(input: &str) -> Vec<[u8; 6]>`: genera todos los códigos fonéticos Daitch-Mokotoff de seis dígitos en el orden de PostgreSQL
+0zGVYtQlx2uV_0TVEh1GWg `PhoneticErr`: enum de errores que incluye `InputTooLong`, `OutputTooLong` y `ZeroOutputLen`; implementa `Display` y `core::error::Error`
+@README.md/en/HG4Yn_-fZ-oinBpIEQFBIg
+0xrozh-KkH2rNe5IzY_Cyw # phonetic_code
+zAbR8W6tdSKQkWre7USu9g Zero-dependency `no_std` library for classical phonetic encoding algorithms, fully aligned with PostgreSQL `contrib/fuzzystrmatch` in rules and output ordering; includes Soundex, single-code Metaphone, Double Metaphone, and Daitch-Mokotoff six-digit phonetic codes.
+LlPqhOyyrs0eVJmtCBMc4Q [Features](#features)
+tlFlVhgRE9E61i_wTo5kKg [Usage Examples](#usage-examples)
+wyUOanZusA5LkD_hf2l9DA [API Reference](#api-reference)
+_GojbSemJblchqyzfyB9cg # Features
+4T2Y4gC7YPIjdjV7fwLjBA Zero external dependencies, zero `unsafe` code; requires only `core` and `alloc`
+g9wfNDfNDs1rpPOdL8K78A `soundex` returns a 4-byte encoding; returns four zero bytes when no ASCII letters are present, consistent with PostgreSQL behavior
+8hd5Qr8SMHOB9KjE7XS3Ig `soundex_difference` counts the number of matching positions between two Soundex encodings (`0..=4`)
+xqVqox9dBj-9lTq5aqcf1g `metaphone` strictly enforces the 255-byte limit on input and output lengths, returning errors via `PhoneticErr`
+XnGg7Sz0_hVhRVWUCY7yOg `double_metaphone` decodes `Ç`/`ç` and `Ñ`/`ñ` as UTF-8 characters and eliminates non-Latin first-byte collisions, returning a 4-byte primary code and an optional distinct alternate code
+xrVbb1kIvR1381zuLtMMFw `daitch_mokotoff` slices based on first-byte bucketing rules and outputs all six-digit phonetic codes in PostgreSQL tree-traversal order
+TavC9qa-0VxLnyqVAHBTug # Usage Examples
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+moyOAbGkPEq5gzVtAPMX1A use phonetic_code::{
+erGHYPN4iGxOgb72Utdv2A PhoneticErr, daitch_mokotoff, double_metaphone, metaphone, soundex, soundex_difference,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+7mW761E1_kCBZf0SI9WsjA // Compute the 4-byte Soundex encoding and positional similarity.
+JDWY7y4G4co47bhhsXtJLQ assert_eq!(&soundex("Robert"), b"R163");
+REWIdgmd7HbgW2KF9htuHA assert_eq!(&soundex("Ashcraft"), b"A226");
+nCRExSuBNcJiA8SO1GXbiQ assert_eq!(soundex("123!"), [0, 0, 0, 0]);
+SvWL2pfxOee9SmS3qDMYbA assert_eq!(soundex_difference("Anne", "Ann"), 4);
+Sgo5v4Zj-j8_yKVzfRzWqg assert_eq!(soundex_difference("Anne", "Andrew"), 2);
+66kJt6wE12Zmr3sO094kcw // Compute the single-code Metaphone, enforcing the 255-byte and non-zero output limits.
+wTEZwe3U4DXMnZqzOrGW5Q assert_eq!(metaphone("GUMBO", 4), Ok(String::from("KM")));
+a0aTBzVt2LB3j68Lxwok1Q assert_eq!(metaphone("WHALE", 4), Ok(String::from("HL")));
+mlbYhHHb8D8R1uItD6d7jw assert_eq!(metaphone("WHALE", 0), Err(PhoneticErr::ZeroOutputLen));
+eeDjMPTTnUo2VFUGO7VVaQ // Compute the Double Metaphone primary code, optional alternate code, and UTF-8 normalization effects.
+XWxHhGJoFx37pA7bMKBv-w assert_eq!(double_metaphone("gumbo"), (String::from("KMP"), None));
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+TTpq_CogYmO5EX1oPGeL6g double_metaphone("Smith"),
+aCgN2yGSa5i7011tjMfmCA (String::from("SM0"), Some(String::from("XMT")))
+orSWsYPmTQaKYxjgQwEibA assert_eq!(double_metaphone("Niño"), (String::from("NN"), None));
+IOl2RJoOgi0eg5g9yNrg6A assert_eq!(double_metaphone("привет"), (String::new(), None));
+wPcZdamv78UVBzbV_DlpWw // Output all six-digit Daitch-Mokotoff phonetic codes in PostgreSQL order.
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+3YewbaSb6LwBc89HfIp9Pg daitch_mokotoff("Halberstadt"),
+zhoYwh0MCVGjbljWn7U0JQ vec![*b"587943", *b"587433"]
+vJTbiGpc1bIfo2HdY6vcQQ assert!(daitch_mokotoff("!!!").is_empty());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # API Reference
+hLJin783dq5K5ovTPWVvEQ `soundex(input: &str) -> [u8; 4]`: Generates a 4-byte Soundex encoding (returns `[0; 4]` when no ASCII letters are present)
+BMWQ80xqElCYLHzCIdRHdA `soundex_difference(left: &str, right: &str) -> u8`: Computes the number of matching positions between two Soundex encodings (`0..=4`)
+5zLtLnjL1WV7NhmDhMrbFg `metaphone(input: &str, max_output_len: usize) -> Result<String, PhoneticErr>`: Generates a single-code Metaphone, limiting input and output to 255 bytes
+cfxfE32t5hiV24zhrmFgOg `double_metaphone(input: &str) -> (String, Option<String>)`: Generates a 4-byte primary code and an optional distinct alternate code
+gMu5Crvp7i2i6pw9xcZAjA `daitch_mokotoff(input: &str) -> Vec<[u8; 6]>`: Generates all six-digit Daitch-Mokotoff phonetic codes in PostgreSQL order
+0zGVYtQlx2uV_0TVEh1GWg `PhoneticErr`: Error enum with `InputTooLong`, `OutputTooLong`, and `ZeroOutputLen` variants; implements `Display` and `core::error::Error`
+@README.md/ja/HG4Yn_-fZ-oinBpIEQFBIg
+0xrozh-KkH2rNe5IzY_Cyw # phonetic_code
+zAbR8W6tdSKQkWre7USu9g 外部依存ゼロの `no_std` クラシック発音符号化アルゴリズムライブラリ。ルールと出力順序は PostgreSQL `contrib/fuzzystrmatch` に全面的に準拠し、Soundex、シングルメタフォーン、ダブルメタフォーン、Daitch-Mokotoff 6文字発音コードを含む。
+LlPqhOyyrs0eVJmtCBMc4Q [特性](#特性)
+tlFlVhgRE9E61i_wTo5kKg [使用例](#使用例)
+wyUOanZusA5LkD_hf2l9DA [インターフェース説明](#インターフェース説明)
+_GojbSemJblchqyzfyB9cg # 特性
+4T2Y4gC7YPIjdjV7fwLjBA 外部依存ゼロ、`unsafe` コードゼロ、`core` と `alloc` のみで動作
+g9wfNDfNDs1rpPOdL8K78A `soundex` は4バイトのコードを返す。ASCII 文字が一切ない場合は4つのゼロバイトを返し、PostgreSQL と同じ挙動をする
+8hd5Qr8SMHOB9KjE7XS3Ig `soundex_difference` は2つの Soundex コードの位置ごとの一致数をカウントする（`0..=4`）
+xqVqox9dBj-9lTq5aqcf1g `metaphone` は入力と出力の255バイト上限を厳密に検証し、`PhoneticErr` でエラーを返す
+XnGg7Sz0_hVhRVWUCY7yOg `double_metaphone` は UTF-8 キャラクターで `Ç`/`ç` と `Ñ`/`ñ` をデコードし、非ラテン文字先頭バイトの衝突を解消し、4バイトのプライマリーコードと異なる場合のオプション代替コードを返す
+xrVbb1kIvR1381zuLtMMFw `daitch_mokotoff` は先頭バイトに基づくバケット化ルールでスライスし、PostgreSQL のツリー走査順序で6文字発音コードをすべて出力する
+TavC9qa-0VxLnyqVAHBTug # 使用例
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+moyOAbGkPEq5gzVtAPMX1A use phonetic_code::{
+erGHYPN4iGxOgb72Utdv2A PhoneticErr, daitch_mokotoff, double_metaphone, metaphone, soundex, soundex_difference,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+7mW761E1_kCBZf0SI9WsjA // 4バイトの Soundex コードと位置ごとの類似度を計算する。
+JDWY7y4G4co47bhhsXtJLQ assert_eq!(&soundex("Robert"), b"R163");
+REWIdgmd7HbgW2KF9htuHA assert_eq!(&soundex("Ashcraft"), b"A226");
+nCRExSuBNcJiA8SO1GXbiQ assert_eq!(soundex("123!"), [0, 0, 0, 0]);
+SvWL2pfxOee9SmS3qDMYbA assert_eq!(soundex_difference("Anne", "Ann"), 4);
+Sgo5v4Zj-j8_yKVzfRzWqg assert_eq!(soundex_difference("Anne", "Andrew"), 2);
+66kJt6wE12Zmr3sO094kcw // シングルメタフォーンを計算し、255バイト制限とゼロ出力でない条件を検証する。
+wTEZwe3U4DXMnZqzOrGW5Q assert_eq!(metaphone("GUMBO", 4), Ok(String::from("KM")));
+a0aTBzVt2LB3j68Lxwok1Q assert_eq!(metaphone("WHALE", 4), Ok(String::from("HL")));
+mlbYhHHb8D8R1uItD6d7jw assert_eq!(metaphone("WHALE", 0), Err(PhoneticErr::ZeroOutputLen));
+eeDjMPTTnUo2VFUGO7VVaQ // ダブルメタフォーンのプライマリーコード、オプション代替コード、および UTF-8 正規化の効果を計算する。
+XWxHhGJoFx37pA7bMKBv-w assert_eq!(double_metaphone("gumbo"), (String::from("KMP"), None));
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+TTpq_CogYmO5EX1oPGeL6g double_metaphone("Smith"),
+aCgN2yGSa5i7011tjMfmCA (String::from("SM0"), Some(String::from("XMT")))
+orSWsYPmTQaKYxjgQwEibA assert_eq!(double_metaphone("Niño"), (String::from("NN"), None));
+IOl2RJoOgi0eg5g9yNrg6A assert_eq!(double_metaphone("привет"), (String::new(), None));
+wPcZdamv78UVBzbV_DlpWw // PostgreSQL の順序で6文字 Daitch-Mokotoff 発音コードを出力する。
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+3YewbaSb6LwBc89HfIp9Pg daitch_mokotoff("Halberstadt"),
+zhoYwh0MCVGjbljWn7U0JQ vec![*b"587943", *b"587433"]
+vJTbiGpc1bIfo2HdY6vcQQ assert!(daitch_mokotoff("!!!").is_empty());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # インターフェース説明
+hLJin783dq5K5ovTPWVvEQ `soundex(input: &str) -> [u8; 4]`：4バイトの Soundex コードを生成する（ASCII 文字がない場合は `[0; 4]` を返す）
+BMWQ80xqElCYLHzCIdRHdA `soundex_difference(left: &str, right: &str) -> u8`：2つの Soundex コードの一致する位置数を計算する（`0..=4`）
+5zLtLnjL1WV7NhmDhMrbFg `metaphone(input: &str, max_output_len: usize) -> Result<String, PhoneticErr>`：シングルメタフォーンを生成し、入力と出力を255バイト以内に制限する
+cfxfE32t5hiV24zhrmFgOg `double_metaphone(input: &str) -> (String, Option<String>)`：4バイトのプライマリーコードと、異なる場合のオプション代替コードを生成する
+gMu5Crvp7i2i6pw9xcZAjA `daitch_mokotoff(input: &str) -> Vec<[u8; 6]>`：PostgreSQL の順序で6文字 Daitch-Mokotoff 発音コードをすべて生成する
+0zGVYtQlx2uV_0TVEh1GWg `PhoneticErr`：エラー列挙型。`InputTooLong`、`OutputTooLong`、`ZeroOutputLen` を含み、`Display` と `core::error::Error` を実装する
+@README.md/hr/HG4Yn_-fZ-oinBpIEQFBIg
+0xrozh-KkH2rNe5IzY_Cyw # phonetic_code
+zAbR8W6tdSKQkWre7USu9g Knjižnica klasičnih algoritama za fonetsko kodiranje, u `no_std` stilu i bez vanjskih ovisnosti. Prava i redoslijed izlaza u potpunosti usklađeni s PostgreSQL `contrib/fuzzystrmatch`; uključuje Soundex, jednokodni Metaphone, Double Metaphone te šestocifrene Daitch-Mokotoff fonetske kodove.
+LlPqhOyyrs0eVJmtCBMc4Q [Značajke](#značajke)
+tlFlVhgRE9E61i_wTo5kKg [Primjeri korištenja](#primjeri-korištenja)
+wyUOanZusA5LkD_hf2l9DA [Opis sučelja](#opis-sučelja)
+_GojbSemJblchqyzfyB9cg # Značajke
+4T2Y4gC7YPIjdjV7fwLjBA Bez vanjskih ovisnosti, bez `unsafe` koda; potrebni su samo `core` i `alloc`
+g9wfNDfNDs1rpPOdL8K78A `soundex` vraća četiribajtni kod; u odsutnosti ASCII slova vraća četiri nul-bajta, ponašanje identično kao u PostgreSQLu
+8hd5Qr8SMHOB9KjE7XS3Ig `soundex_difference` broji broj identičnih pozicija između dva Soundex koda (`0..=4`)
+xqVqox9dBj-9lTq5aqcf1g `metaphone` strogo provjerava gornju granicu od 255 bajtova za
+XnGg7Sz0_hVhRVWUCY7yOg `double_metaphone` dekodira po UTF-8 karakterima `Ç`/`ç` i `Ñ`/`ñ` te uklanja sudare ne-latiničkih prvih bajtova, vraća četvorobajtani primarni kod i opcionalni drugačiji sekundarni kod
+xrVbb1kIvR1381zuLtMMFw `daitch_mokotoff` reže na temelju pravila grupiranja prvog bajta te izlaže sve šesterobajtne fonetičke kodove u poretku obilaska stabla PostgreSQL
+TavC9qa-0VxLnyqVAHBTug # Primjer korištenja
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+moyOAbGkPEq5gzVtAPMX1A use phonetic_code::{
+erGHYPN4iGxOgb72Utdv2A PhoneticErr, daitch_mokotoff, double_metaphone, metaphone, soundex, soundex_difference,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+7mW761E1_kCBZf0SI9WsjA // Izračunavanje četvorobajtnog Soundex koda i po-bitne sličnosti.
+JDWY7y4G4co47bhhsXtJLQ assert_eq!(&soundex("Robert"), b"R163");
+REWIdgmd7HbgW2KF9htuHA assert_eq!(&soundex("Ashcraft"), b"A226");
+nCRExSuBNcJiA8SO1GXbiQ assert_eq!(soundex("123!"), [0, 0, 0, 0]);
+SvWL2pfxOee9SmS3qDMYbA assert_eq!(soundex_difference("Anne", "Ann"), 4);
+Sgo5v4Zj-j8_yKVzfRzWqg assert_eq!(soundex_difference("Anne", "Andrew"), 2);
+66kJt6wE12Zmr3sO094kcw // Izračunavanje jednokodnog Metaphone te provjera ograničenja od 255 bajtova i zahtjeva neniškog izlaza.
+wTEZwe3U4DXMnZqzOrGW5Q assert_eq!(metaphone("GUMBO", 4), Ok(String::from("KM")));
+a0aTBzVt2LB3j68Lxwok1Q assert_eq!(metaphone("WHALE", 4), Ok(String::from("HL")));
+mlbYhHHb8D8R1uItD6d7jw assert_eq!(metaphone("WHALE", 0), Err(PhoneticErr::ZeroOutputLen));
+eeDjMPTTnUo2VFUGO7VVaQ // Izračunavanje primarnog koda Double Metaphonea, opcionalnog sekundarnog koda te učinka UTF-8 normalizacije.
+XWxHhGJoFx37pA7bMKBv-w assert_eq!(double_metaphone("gumbo"), (String::from("KMP"), None));
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+TTpq_CogYmO5EX1oPGeL6g double_metaphone("Smith"),
+aCgN2yGSa5i7011tjMfmCA (String::from("SM0"), Some(String::from("XMT")))
+orSWsYPmTQaKYxjgQwEibA assert_eq!(double_metaphone("Niño"), (String::from("NN"), None));
+IOl2RJoOgi0eg5g9yNrg6A assert_eq!(double_metaphone("привет"), (String::new(), None));
+wPcZdamv78UVBzbV_DlpWw // Izlaz šesterobajtne Daitch-Mokotoff fonetičke kodove u PostgreSQL poretku.
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+3YewbaSb6LwBc89HfIp9Pg daitch_mokotoff("Halberstadt"),
+zhoYwh0MCVGjbljWn7U0JQ vec![*b"587943", *b"587433"]
+vJTbiGpc1bIfo2HdY6vcQQ assert!(daitch_mokotoff("!!!").is_empty());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Opis sučelja
+hLJin783dq5K5ovTPWVvEQ `soundex(input: &str) -> [u8; 4]`: Generira četvorobajtani Soundex kod (vraća `[0; 4]` ako nema ASCII slova)
+BMWQ80xqElCYLHzCIdRHdA `soundex_difference(left: &str, right: &str) -> u8`: Izračunava broj istih pozicija između dva Soundex koda (`0..=4`)
+5zLtLnjL1WV7NhmDhMrbFg `metaphone(input: &str, max_output_len: usize) -> Result<String, PhoneticErr>`: Generira jednokodni Metaphone, s ograničenjem da ulaz i izlaz ne premaše 255 bajtova
+cfxfE32t5hiV24zhrmFgOg `double_metaphone(input: &str) -> (String, Option<String>)`: Generira četvorobajtani primarni kod i opcionalni drugačiji sekundarni kod
+gMu5Crvp7i2i6pw9xcZAjA `daitch_mokotoff(input: &str) -> Vec<[u8; 6]>`: Generira sve šesterobajtne Daitch-Mokotoff fonetičke kodove u PostgreSQL poretku
+0zGVYtQlx2uV_0TVEh1GWg `PhoneticErr`: Enum grešaka, uključuje `InputTooLong`, `OutputTooLong` i `ZeroOutputLen`, implementira `Display` i `core::error::Error`
+@README.md/sv/HG4Yn_-fZ-oinBpIEQFBIg
+0xrozh-KkH2rNe5IzY_Cyw # phonetic_code
+zAbR8W6tdSKQkWre7USu9g Ett klassiskt ljudkodningsbibliotek för `no_std` utan externa beroenden, vars regler och utdataordning är helt anpassade efter Postgres `contrib/fuzzystrmatch`. Innefattar Soundex, enkel Metaphone, Double Metaphone samt Daitch-Mokotoffs sexsiffriga ljudkoder.
+LlPqhOyyrs0eVJmtCBMc4Q [Funktioner](#funktioner)
+tlFlVhgRE9E61i_wTo5kKg [Användningsexempel](#användningsexempel)
+wyUOanZusA5LkD_hf2l9DA [Gränssnittsbeskrivning](#gränssnittsbeskrivning)
+_GojbSemJblchqyzfyB9cg # Funktioner
+4T2Y4gC7YPIjdjV7fwLjBA Inga externa beroenden, ingen `unsafe`-kod; endast `core` och `alloc` krävs
+g9wfNDfNDs1rpPOdL8K78A `soundex` returnerar en fyra bytes kodning; om inga ASCII-bokstäver finns returneras fyra nollbytes, i enlighet med Postgres beteende
+8hd5Qr8SMHOB9KjE7XS3Ig `soundex_difference` räknar antalet positioner där två Soundex-kodningar är identiska bit för bit (`0..=4`)
+xqVqox9dBj-9lTq5aqcf1g `metaphone` validerar strikt att både indata och utdata inte överskrider gränsen på 255 bytes och returnerar ett fel via `PhoneticErr`
+XnGg7Sz0_hVhRVWUCY7yOg `double_metaphone` avkodar `Ç`/`ç` och `Ñ`/`ñ` som UTF-8-tecken och eliminerar kollisioner mellan icke-latinska första bytes; returnerar en fyra bytes huvudkod samt en valfri annorlunda alternativ kod
+xrVbb1kIvR1381zuLtMMFw `daitch_mokotoff` delar upp indata enligt bucketingsregler för första byte och returnerar alla sexsiffriga ljudkoder i den ordning Postgres använder vid trädgenomgång
+TavC9qa-0VxLnyqVAHBTug # Användningsexempel
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+moyOAbGkPEq5gzVtAPMX1A use phonetic_code::{
+erGHYPN4iGxOgb72Utdv2A PhoneticErr, daitch_mokotoff, double_metaphone, metaphone, soundex, soundex_difference,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+7mW761E1_kCBZf0SI9WsjA // Beräkna en fyra bytes Soundex-kodning samt bitvis likhet.
+JDWY7y4G4co47bhhsXtJLQ assert_eq!(&soundex("Robert"), b"R163");
+REWIdgmd7HbgW2KF9htuHA assert_eq!(&soundex("Ashcraft"), b"A226");
+nCRExSuBNcJiA8SO1GXbiQ assert_eq!(soundex("123!"), [0, 0, 0, 0]);
+SvWL2pfxOee9SmS3qDMYbA assert_eq!(soundex_difference("Anne", "Ann"), 4);
+Sgo5v4Zj-j8_yKVzfRzWqg assert_eq!(soundex_difference("Anne", "Andrew"), 2);
+66kJt6wE12Zmr3sO094kcw // Beräkna enkel Metaphone och validera begränsningarna på 255 bytes samt kravet på icke-noll utdata.
+wTEZwe3U4DXMnZqzOrGW5Q assert_eq!(metaphone("GUMBO", 4), Ok(String::from("KM")));
+a0aTBzVt2LB3j68Lxwok1Q assert_eq!(metaphone("WHALE", 4), Ok(String::from("HL")));
+mlbYhHHb8D8R1uItD6d7jw assert_eq!(metaphone("WHALE", 0), Err(PhoneticErr::ZeroOutputLen));
+eeDjMPTTnUo2VFUGO7VVaQ // Beräkna Double Metaphones huvudkod, valfri alternativ kod samt effekten av UTF-8-normalisering.
+XWxHhGJoFx37pA7bMKBv-w assert_eq!(double_metaphone("gumbo"), (String::from("KMP"), None));
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+TTpq_CogYmO5EX1oPGeL6g double_metaphone("Smith"),
+aCgN2yGSa5i7011tjMfmCA (String::from("SM0"), Some(String::from("XMT")))
+orSWsYPmTQaKYxjgQwEibA assert_eq!(double_metaphone("Niño"), (String::from("NN"), None));
+IOl2RJoOgi0eg5g9yNrg6A assert_eq!(double_metaphone("привет"), (String::new(), None));
+wPcZdamv78UVBzbV_DlpWw // Returnera de sexsiffriga Daitch-Mokotoff-ljudkoderna i Postgres ordning.
+ZJs9zqt30SOwnewZmUyBzA assert_eq!(
+3YewbaSb6LwBc89HfIp9Pg daitch_mokotoff("Halberstadt"),
+zhoYwh0MCVGjbljWn7U0JQ vec![*b"587943", *b"587433"]
+vJTbiGpc1bIfo2HdY6vcQQ assert!(daitch_mokotoff("!!!").is_empty());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Gränssnittsbeskrivning
+hLJin783dq5K5ovTPWVvEQ `soundex(input: &str) -> [u8; 4]`: Genererar en fyra bytes Soundex-kodning (returnerar `[0; 4]` om inga ASCII-bokstäver finns)
+BMWQ80xqElCYLHzCIdRHdA `soundex_difference(left: &str, right: &str) -> u8`: Beräknar antalet identiska positioner mellan två Soundex-kodningar (`0..=4`)
+5zLtLnjL1WV7NhmDhMrbFg `metaphone(input: &str, max_output_len: usize) -> Result<String, PhoneticErr>`: Genererar enkel Metaphone med begränsning att varken indata eller utdata får överstiga 255 bytes
+cfxfE32t5hiV24zhrmFgOg `double_metaphone(input: &str) -> (String, Option<String>)`: Genererar en fyra bytes huvudkod samt en valfri annorlunda alternativ kod
+gMu5Crvp7i2i6pw9xcZAjA `daitch_mokotoff(input: &str) -> Vec<[u8; 6]>`: Genererar alla sexsiffriga Daitch-Mokotoff-ljudkoder i Postgres ordning
+0zGVYtQlx2uV_0TVEh1GWg `PhoneticErr`: En feluppräkning som innehåller `InputTooLong`, `OutputTooLong` och `ZeroOutputLen` och implementerar `Display` samt `core::error::Error`

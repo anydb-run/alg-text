@@ -754,3 +754,1677 @@ y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars` en `try_edit_str`: Een
 S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars` en `try_distance_str`: Presiese geweegde redigerafstande met enige nie-negatiewe gewigte.
 Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal` en `try_distance_str_less_equal`: Geweegde redigerafstande met drempelafsnyping wat `min(distance, max_d + 1)` teruggee.
 fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len` en `common_suffix_len`: Bereken die langste gedeelde greepvoorvoegsel- en -agtersuffikslengtes met behulp van vektorinstruksies.
+@README.md/cs/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Knihovna pro bitově paralelní editační vzdálenost podle Myerse a pruhovou váženou Levenshteinovu vzdálenost podle Ukkonena s podporou `no_std`; obsahuje vestavěné odstraňování společných předpon a přípon na základě [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung Případy s jednotkovými náklady využívají bitově paralelní postup podle Myerse, nezáporné vlastní váhy a oříznutí podle prahu využívají asymetrické pruhové dynamické programování podle Ukkonena; sémantika odpovídá funkcím PostgreSQL `levenshtein` a `levenshtein_less_equal`.
+hSPAURM6WzjoR7hZLeSyMA # Testování výkonu
+uSZNRs0DoaK0MBfMR6Pfcg Testovací prostředí je Apple M2 Max; měření proběhlo s konfiguračním souborem `bench` (optimalizace s úplným propojením na linkeru), kontrolní součty všech postupů odpovídají.
+oignXavkiElLteQmacbNMw ASCII délka 16: Myers 63,12 ns, skalární dynamické programování 250,68 ns (zrychlení 3,97×)
+X9pvSvHBolBCHBOpUGVqvQ ASCII délka 64: Myers 277,41 ns, skalární dynamické programování 3581,13 ns (zrychlení 12,91×)
+f1OnNSezDMN7ju_oerTTCw ASCII délka 128: Myers 857,79 ns, skalární dynamické programování 18604,90 ns (zrychlení 21,69×)
+phY_bjTurRG1pPh1mc7FPQ ASCII délka 255: Myers 2176,60 ns, skalární dynamické programování 69448,55 ns (zrychlení 31,91×)
+NA24USErAqTO8huZEYaxyg Unicode délka 16: řez znaků 80,02 ns, řetězec 122,71 ns, skalární dynamické programování 337,07 ns (zrychlení 4,21×)
+L8zjXGHNW8lsDUlpB00lcQ Unicode délka 64: řez znaků 369,12 ns, řetězec 650,58 ns, skalární dynamické programování 4393,22 ns (zrychlení 11,90×)
+7eUPMVK9n3OC-XJal2BDPQ Unicode délka 128: řez znaků 1620,96 ns, řetězec 1163,87 ns, skalární dynamické programování 18795,30 ns (zrychlení 11,60×)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode délka 255: řez znaků 3309,11 ns, řetězec 4949,59 ns, skalární dynamické programování 72872,69 ns (zrychlení 22,02×)
+Zxn2JGyzURmsqq3cRF19dA Společná předpona 256 B (nesoulad na pozici 240): vektorový postup 6,69 ns, skalární postup 95,93 ns (zrychlení 14,33×)
+_GojbSemJblchqyzfyB9cg # Vlastnosti
+pYHIpbkmjYm_W7STssqI8Q Společné předpony a přípony se nejprve odstraňují pomocí SIMD, UTF-8 řetězce se zúží na hranice znaků a tím se zkrátí délka výpočtů v jádru
+gQLbBjFER19ap-HzKythfA Jednotkové náklady používají bitově paralelní algoritmus podle Myerse: krátké vstupy procházejí jednovýsledkovým zápisem, středně dlouhé vstupy vícevýsledkovými bloky na zásobníku, velmi dlouhé vstupy při zapnutí `alloc` přechází na alokaci na haldě
+zfZ1J0T6GXAO2Rfy4c6uRg Podporuje libovolné nezáporné váhy vložení, odstranění a nahrazení i oříznutí podle prahu; šířka pruhu se omezuje podle skutečného posunu po diagonále, správně se zpracovávají nulové náklady i asymetrické váhy
+9zoYO1cE9Sh8qL-p4IQdrQ Čistě bezpečná implementace v Rustu bez `unsafe`; i po zakázání `alloc` lze běžit bez alokace v rámci kapacity zásobníku
+d43qQInY_dId-WEfcYtS-g # Ukázka použití
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Editační vzdálenost bajtů s jednotkovými náklady (bitově paralelní postup podle Myerse).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Délka společné předpony a přípony pomocí SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Unicode editační vzdálenost UTF-8 řetězců.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("cs_test_předpona_áéí_přípona", "cs_test_předpona_áéíú_přípona").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Vážená Levenshteinova vzdálenost se sémantikou shodnou s PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Zamítá záporné váhy.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Popis rozhraní
+qgQ_15340ILnZInoaZeItQ `Cost`: struktura nezáporných vah operací s poli `ins`, `del`, `sub` a konstantami `UNIT`, `new`, `try_new`, `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: výčet chyb zahrnující `NegativeCost`, `InputTooLong`, `Overflow`, implementující `Display` a `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: editační vzdálenost řezů bajtů s jednotkovými náklady (vyžaduje zapnutou funkci `alloc`)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: editační vzdálenosti s jednotkovými náklady, které mohou vrátit chybu; podporují volání bez alokace v režimu `no_std`
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: přesná vážená editační vzdálenost pro libovolné nezáporné váhy
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: vážená editační vzdálenost s oříznutím podle prahu, vrací `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: výpočet délky nejdelší společné bajtové předpony a přípony pomocí vektorových instrukcí
+@README.md/da/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Bibliotek for Myers-baseret bitparallel redigeringsafstand og Ukkonen-baseret båndformet vægtet Levenshtein-afstand med `no_std`-understøttelse, med indbygget fælles præfiks- og suffiksafskring baseret på [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung Ved enhedsomkostninger anvendes den bitparallele Myers-vej; ved ikke-negative brugerdefinerede vægte og afkortning via tærskelværdi anvendes Ukkonens asymmetriske båndformede dynamiske programmering. Semantikken er identisk med PostgreSQLs `levenshtein` og `levenshtein_less_equal`.
+hSPAURM6WzjoR7hZLeSyMA # Ydeevneevaluering
+uSZNRs0DoaK0MBfMR6Pfcg Evalueringen er udført på en Apple M2 Max med `bench`-profilen (optimeret med fuld LTO aktiveret). Alle veje har gennemgået kontrol med identiske fingeraftryk.
+oignXavkiElLteQmacbNMw ASCII-længde 16: Myers 63,12 ns, skalar dynamisk programmering 250,68 ns (3,97 gange hurtigere)
+X9pvSvHBolBCHBOpUGVqvQ ASCII-længde 64: Myers 277,41 ns, skalar dynamisk programmering 3581,13 ns (12,91 gange hurtigere)
+f1OnNSezDMN7ju_oerTTCw ASCII-længde 128: Myers 857,79 ns, skalar dynamisk programmering 18604,90 ns (21,69 gange hurtigere)
+phY_bjTurRG1pPh1mc7FPQ ASCII-længde 255: Myers 2176,60 ns, skalar dynamisk programmering 69448,55 ns (31,91 gange hurtigere)
+NA24USErAqTO8huZEYaxyg Unicode-længde 16: tegnsnit 80,02 ns, streng 122,71 ns, skalar dynamisk programmering 337,07 ns (4,21 gange hurtigere)
+L8zjXGHNW8lsDUlpB00lcQ Unicode-længde 64: tegnsnit 369,12 ns, streng 650,58 ns, skalar dynamisk programmering 4393,22 ns (11,90 gange hurtigere)
+7eUPMVK9n3OC-XJal2BDPQ Unicode-længde 128: tegnsnit 1620,96 ns, streng 1163,87 ns, skalar dynamisk programmering 18795,30 ns (11,60 gange hurtigere)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode-længde 255: tegnsnit 3309,11 ns, streng 4949,59 ns, skalar dynamisk programmering 72872,69 ns (22,02 gange hurtigere)
+Zxn2JGyzURmsqq3cRF19dA Fælles præfikse på 256 bytes (mismatch ved position 240): vektorvej 6,69 ns, skalar vej 95,93 ns (14,33 gange hurtigere)
+_GojbSemJblchqyzfyB9cg # Funktioner
+pYHIpbkmjYm_W7STssqI8Q Fælles præfikser og suffikser afskilles først ved hjælp af SIMD; UTF-8-strenge konvergerer ved tegngrænser, hvilket reducerer længden af den centrale beregning
+gQLbBjFER19ap-HzKythfA Ved enhedsomkostninger anvendes den bitparallele Myers-algoritme: korte input behandles via en enkelt-tekst-vej, mellemstore input via flere tekstblokke på stakken, og meget lange input falder tilbage til heap-allokering, når `alloc` er aktiveret
+zfZ1J0T6GXAO2Rfy4c6uRg Understøtter vilkårlige ikke-negative vægte for indsættelse, sletning og erstatning samt afkortning via tærskelværdi. Båndbredden begrænses ud fra den faktiske diagonale forskydning, og nulomkostninger samt asymmetriske vægte håndteres korrekt
+9zoYO1cE9Sh8qL-p4IQdrQ Ren og sikker Rust-implementering uden `unsafe`. Selv når `alloc` er deaktiveret, kan den køre uden allokering inden for stakkens kapacitet
+d43qQInY_dId-WEfcYtS-g # Brugsdemo
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Byte-redigeringsafstand med enhedsomkostninger (Myers, bitparallelt).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Længde på SIMD-delte præfikser og suffikser.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Unicode-redigeringsafstand for UTF-8-strenge.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Vægtet Levenshtein-afstand med semantik, der matcher PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Afviser negative vægte.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Grænsefladebeskrivelse
+qgQ_15340ILnZInoaZeItQ `Cost`: Struktur for ikke-negative operationsvægte med felterne `ins`, `del` og `sub` samt `UNIT`, `new`, `try_new` og `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: Fejl-enum med `NegativeCost`, `InputTooLong` og `Overflow`. Implementerer `Display` og `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: Byte-slice-redigeringsafstand med enhedsomkostninger (kræver aktivering af `alloc`-featuret)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars` og `try_edit_str`: Redigeringsafstande med enhedsomkostninger, der kan returnere fejl, og understøtter allokeringfrie kald i `no_std`
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars` og `try_distance_str`: Præcis vægtet redigeringsafstand med vilkårlige ikke-negative vægte
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal` og `try_distance_str_less_equal`: Vægtet redigeringsafstand med afkortning via tærskelværdi; returnerer `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len` og `common_suffix_len`: Beregner længden af den længste fælles byte-præfikse og -suffiks ved hjælp af vektorinstruktioner
+@README.md/uk/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Бібліотека для паралельного по бітах обчислення відстані редагування Майерса та стрічкової зваженої відстані Левенштейна Укконена з підтримкою `no_std`; містить вбудоване відсікання спільних префіксів і суфіксів на основі [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung У сценаріях із одиничною вартістю використовується паралельний по бітах шлях Майерса; для невід'ємних довільних ваг і відсікання за порогом — асиметричне стрічкове динамічне програмування Укконена; семантика збігається з `levenshtein` та `levenshtein_less_equal` у PostgreSQL.
+hSPAURM6WzjoR7hZLeSyMA # Оцінювання продуктивності
+uSZNRs0DoaK0MBfMR6Pfcg Оцінювання виконано на Apple M2 Max із конфігурацією `bench` (оптимізація з увімкненим повним поєднанням); відбитки всіх шляхів перевірено на відповідність.
+oignXavkiElLteQmacbNMw Довжина ASCII 16: Майерс — 63,12 нс, скалярне динамічне програмування — 250,68 нс (прискорення в 3,97 раза)
+X9pvSvHBolBCHBOpUGVqvQ Довжина ASCII 64: Майерс — 277,41 нс, скалярне динамічне програмування — 3581,13 нс (прискорення в 12,91 раза)
+f1OnNSezDMN7ju_oerTTCw Довжина ASCII 128: Майерс — 857,79 нс, скалярне динамічне програмування — 18604,90 нс (прискорення в 21,69 раза)
+phY_bjTurRG1pPh1mc7FPQ Довжина ASCII 255: Майерс — 2176,60 нс, скалярне динамічне програмування — 69448,55 нс (прискорення в 31,91 раза)
+NA24USErAqTO8huZEYaxyg Довжина Unicode 16: нарізка символів — 80,02 нс, рядок — 122,71 нс, скалярне динамічне програмування — 337,07 нс (прискорення в 4,21 раза)
+L8zjXGHNW8lsDUlpB00lcQ Довжина Unicode 64: нарізка символів — 369,12 нс, рядок — 650,58 нс, скалярне динамічне програмування — 4393,22 нс (прискорення в 11,90 раза)
+7eUPMVK9n3OC-XJal2BDPQ Довжина Unicode 128: нарізка символів — 1620,96 нс, рядок — 1163,87 нс, скалярне динамічне програмування — 18795,30 нс (прискорення в 11,60 раза)
+-tDOmL2a_dYDr4u4Q4SYDw Довжина Unicode 255: нарізка символів — 3309,11 нс, рядок — 4949,59 нс, скалярне динамічне програмування — 72872,69 нс (прискорення в 22,02 раза)
+Zxn2JGyzURmsqq3cRF19dA Спільний префікс завдовжки 256 байтів (невідповідність на позиції 240): векторний шлях — 6,69 нс, скалярний шлях — 95,93 нс (прискорення в 14,33 раза)
+_GojbSemJblchqyzfyB9cg # Можливості
+pYHIpbkmjYm_W7STssqI8Q Спільні префікси та суфікси спочатку відсікаються через SIMD; рядки UTF-8 зводяться за межами символів, що скорочує обчислювану довжину в основному циклі
+gQLbBjFER19ap-HzKythfA Для одиничної вартості застосовується паралельний по бітах алгоритм Майерса: короткі вхідні дані — однословний шлях, середні — багатословні блоки на стеку, наддовгі — розподіл у кучі за умови увімкнення `alloc`
+zfZ1J0T6GXAO2Rfy4c6uRg Підтримка довільних невід'ємних ваг вставки, видалення та заміни і відсікання за порогом; ширина смуги обмежується фактичним зміщенням по діагоналі, нульова вартість і асиметричні ваги обробляються коректно
+9zoYO1cE9Sh8qL-p4IQdrQ Повністю безпечна реалізація на Rust без жодного `unsafe`; навіть за вимкненого `alloc` програма працює без розподілу в межах обсягу стека
+d43qQInY_dId-WEfcYtS-g # Приклад використання
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Відстань редагування байтів з одиничною вартістю (паралельний по бітах алгоритм Майерса).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Довжини спільного префікса та суфікса для SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Відстань редагування Unicode-рядок UTF-8.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("укр_тест_префікс_甲乙丙_суфікс", "укр_тест_префікс_甲丁丙戊_суфікс").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Зважена відстань Левенштейна, узгоджена з семантикою PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Відхилення від'ємних ваг.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Опис інтерфейсів
+qgQ_15340ILnZInoaZeItQ `Cost`: структура невід'ємних ваг операцій із полями `ins`, `del` і `sub`, а також `UNIT`, `new`, `try_new` і `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: перелік помилок, що охоплює `NegativeCost`, `InputTooLong` і `Overflow`; реалізує `Display` та `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: відстань редагування байтових нарізок з одиничною вартістю (потрібно увімкнути можливість `alloc`)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars` і `try_edit_str`: відстані редагування з одиничною вартістю, що можуть повертати помилку; підтримують виклики без розподілу в режимі `no_std`
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars` і `try_distance_str`: точна зважена відстань редагування з довільними невід'ємними вагами
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal` і `try_distance_str_less_equal`: зважена відстань редагування з відсіканням за порогом; повертає `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len` і `common_suffix_len`: обчислюють за допомогою векторних інструкцій максимальні довжини спільного байтового префікса та суфікса
+@README.md/sr/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Библиотека за паралелно уређивање на нивоу бита по Мајерсу и појасасту пондерисану Левенштајнову удаљеност по Уконену, која подржава `no_std` и укључује уграђено одвајање заједничких префикса и суфикса засновано на [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung У сценаријима са јединичним трошковима користи се путања паралелног уређивања на нивоу бита по Мајерсу, док се код произвољних ненегативних тежина и одсецања прагом користи асиметрично појасасто динамичко програмирање по Уконену; семантика је усаглашена са PostgreSQL функцијама `levenshtein` и `levenshtein_less_equal`.
+hSPAURM6WzjoR7hZLeSyMA # Оцена перформанси
+uSZNRs0DoaK0MBfMR6Pfcg Окружење за оцену: Apple M2 Max, коришћена конфигурација `bench` (оптимизовано при пуном линковању), све путање верификоване са идентичним контролним збиром.
+oignXavkiElLteQmacbNMw ASCII дужине 16: Мајерс 63.12 ns, скаларно динамичко програмирање 250.68 ns (убрзање 3.97×)
+X9pvSvHBolBCHBOpUGVqvQ ASCII дужине 64: Мајерс 277.41 ns, скаларно динамичко програмирање 3581.13 ns (убрзање 12.91×)
+f1OnNSezDMN7ju_oerTTCw ASCII дужине 128: Мајерс 857.79 ns, скаларно динамичко програмирање 18604.90 ns (убрзање 21.69×)
+phY_bjTurRG1pPh1mc7FPQ ASCII дужине 255: Мајерс 2176.60 ns, скаларно динамичко програмирање 69448.55 ns (убрзање 31.91×)
+NA24USErAqTO8huZEYaxyg Unicode дужине 16: сечење карактера 80.02 ns, стринг 122.71 ns, скаларно динамичко програмирање 337.07 ns (убрзање 4.21×)
+L8zjXGHNW8lsDUlpB00lcQ Unicode дужине 64: сечење карактера 369.12 ns, стринг 650.58 ns, скаларно динамичко програмирање 4393.22 ns (убрзање 11.90×)
+7eUPMVK9n3OC-XJal2BDPQ Unicode дужине 128: сечење карактера 1620.96 ns, стринг 1163.87 ns, скаларно динамичко програмирање 18795.30 ns (убрзање 11.60×)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode дужине 255: сечење карактера 3309.11 ns, стринг 4949.59 ns, скаларно динамичко програмирање 72872.69 ns (убрзање 22.02×)
+Zxn2JGyzURmsqq3cRF19dA Заједнички префикс од 256 бајтова (неподударност на позицији 240): векторска путања 6.69 ns, скаларна путања 95.93 ns (убрзање 14.33×)
+_GojbSemJblchqyzfyB9cg # Карактеристике
+pYHIpbkmjYm_W7STssqI8Q Заједнички префикси и суфикси најпре се одвајају SIMD-ом, UTF-8 стрингови се обрађују дуж граница карактера, чиме се смањује дужина података за основну обраду
+gQLbBjFER19ap-HzKythfA За јединичне трошкове користи се паралелни алгоритам по Мајерсу на нивоу бита: кратки улази користе једно-речну путању, средњи улази више речи на стеку, а врло дуги улази, када је `alloc` укључен, прелазе на доделу на хипу
+zfZ1J0T6GXAO2Rfy4c6uRg Подржава произвољне ненегативне тежине уметања, брисања и замене, као и одсецање прагом; ширину појаса ограничава стварно одступање од дијагонале, правилно обрађује нулте трошкове и асиметричне тежине
+9zoYO1cE9Sh8qL-p4IQdrQ Потпуно безбедна Rust реализација, без `unsafe`-а; када је `alloc` онемогућен, и даље ради без доделе меморије у оквиру степског капацитета
+d43qQInY_dId-WEfcYtS-g # Пример употребе
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Уређивачка удаљеност бајтова са јединичним трошковима (Мајерсово паралелно на нивоу бита).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Дужине заједничких префикса и суфикса преко SIMD-а.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Unicode уређивачка удаљеност за UTF-8 стрингове.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Пондерисана Левенштајнова удаљеност усаглашена са PostgreSQL семантиком.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Одбацује негативне тежине.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Опис интерфејса
+qgQ_15340ILnZInoaZeItQ `Cost`: структура са ненегативним тежинама операција, садржи поља `ins`, `del`, `sub` као и `UNIT`, `new`, `try_new`, `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: енумерација грешака која обухвата `NegativeCost`, `InputTooLong`, `Overflow`; реализује `Display` и `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: уређивачка удаљеност бајтовског сечења са јединичним трошковима (захтева укључену функцију `alloc`)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: уређивачке удаљености са јединичним трошковима које могу вратити грешку, подржавају позиве у `no_std` окружењу без доделе
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: прецизна пондерисана уређивачка удаљеност за произвољне ненегативне тежине
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: пондерисана уређивачка удаљеност са одсецањем прагом, враћа `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: израчунавање дужина најдужих заједничких бајтовских префикса и суфикса преко векторских инструкција
+@README.md/gd/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Leabharlann a tha a' toirt taic do `no_std` airson astar deasachaidh bit-cho-shìnte Myers agus astar Levenshtein cuideamichte stiallach Ukkonen, le sgaothadh ro-ràidh is sufix chaochlaideach togte stèidhichte air [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung Ann an suidheachaidhean le cosgais aonaid, thèid slighe bit-cho-shìnte Myers a ghabhail; ann an suidheachaidhean le cuideaman sònraichte neo-àicheil agus gearradh crìoch, thèid prògramadh dinimigeach stiallach neo-choomharraichte Ukkonen a ghabhail, le seòmas co-ionann ri `levenshtein` agus `levenshtein_less_equal` ann am PostgreSQL.
+hSPAURM6WzjoR7hZLeSyMA # Dearbhadh coileanaidh
+uSZNRs0DoaK0MBfMR6Pfcg Chaidh na deuchainnean a dhèanamh air Apple M2 Max le fìle-suidhichidh `bench` (le àirteachadh airson ceangal iomlan), agus chaidh dearbhadh gu bheil na lùban-sgrìobhaidh air na slighean uile co-ionann.
+oignXavkiElLteQmacbNMw Faid ASCII 16: Myers 63.12 ns, prògramadh dinimigeach scalarach 250.68 ns (luathachadh 3.97 uair)
+X9pvSvHBolBCHBOpUGVqvQ Faid ASCII 64: Myers 277.41 ns, prògramadh dinimigeach scalarach 3581.13 ns (luathachadh 12.91 uair)
+f1OnNSezDMN7ju_oerTTCw Faid ASCII 128: Myers 857.79 ns, prògramadh dinimigeach scalarach 18604.90 ns (luathachadh 21.69 uair)
+phY_bjTurRG1pPh1mc7FPQ Faid ASCII 255: Myers 2176.60 ns, prògramadh dinimigeach scalarach 69448.55 ns (luathachadh 31.91 uair)
+NA24USErAqTO8huZEYaxyg Faid Unicode 16: gearradh-charactar 80.02 ns, sreang 122.71 ns, prògramadh dinimigeach scalarach 337.07 ns (luathachadh 4.21 uair)
+L8zjXGHNW8lsDUlpB00lcQ Faid Unicode 64: gearradh-charactar 369.12 ns, sreang 650.58 ns, prògramadh dinimigeach scalarach 4393.22 ns (luathachadh 11.90 uair)
+7eUPMVK9n3OC-XJal2BDPQ Faid Unicode 128: gearradh-charactar 1620.96 ns, sreang 1163.87 ns, prògramadh dinimigeach scalarach 18795.30 ns (luathachadh 11.60 uair)
+-tDOmL2a_dYDr4u4Q4SYDw Faid Unicode 255: gearradh-charactar 3309.11 ns, sreang 4949.59 ns, prògramadh dinimigeach scalarach 72872.69 ns (luathachadh 22.02 uair)
+Zxn2JGyzURmsqq3cRF19dA Ro-ràdh chaochlaideach 256 bait (mì-cho-fhreagairt aig suidheachadh 240): slighe bheactar 6.69 ns, slighe scalarach 95.93 ns (luathachadh 14.33 uair)
+_GojbSemJblchqyzfyB9cg # Feartan
+pYHIpbkmjYm_W7STssqI8Q Thèid ro-ràdh chaochlaideach agus sufix chaochlaideach a sgaothadh le SIMD an toiseach; thèid sreangan UTF-8 a cho-chruinneachadh aig crìochan charactar gus fad a' chomhputaidh mheadhanaich a lùghdachadh
+gQLbBjFER19ap-HzKythfA Airson cosgais aonaid, cleachdar algairim bit-cho-shìnte Myers: airson ion-chur goirid, slighe aon fhacail; airson ion-chur meadhanach, blocaichean ioma-fhacail air a' mbonn; airson ion-chur fada, tilleadh gu sgaradh air a' chreach nuair a tha `alloc` fosgailte
+zfZ1J0T6GXAO2Rfy4c6uRg Taic airson cuideaman sguabadh, toirt air falbh agus iomlaid sam bith neo-àicheil agus gearradh crìoch, cuingeachadh leud-banna a rèir sgurp diaganaile fìor, làimhseachadh ceart air cosgais neoni agus cuideaman neo-choomharraichte
+9zoYO1cE9Sh8qL-p4IQdrQ Cruthachadh Rust tèaraint fialaidh, gun `unsafe`; fiù 's nuair a tha `alloc` air dheth, faodar a ruith gun sgaradh taobh a-staigh comas a' mbonn
+d43qQInY_dId-WEfcYtS-g # Dealbhamaid chleachdaidh
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Astar deasachaidh bait le cosgais aonaid (Myers bit-cho-shìnte).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Faid ro-ràidh chaochlaideach agus sufix chaochlaideach SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Astar deasachaidh Unicode airson sreangan UTF-8.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Astar Levenshtein cuideamichte a tha a' co-fhreagairt ri seòmas PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Cuiridh e casg air cuideaman àicheil.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Mìneachadh nan eadar-aghaidhean
+qgQ_15340ILnZInoaZeItQ `Cost`: structar cuideaman obrachaidh neo-àicheil, a' gabhail a-steach raointean `ins`, `del`, `sub` is `UNIT`, `new`, `try_new`, `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: enum mhearachdan a tha a' gabhail a-steach `NegativeCost`, `InputTooLong`, `Overflow`, a tha a' cur an gnìomh `Display` is `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: astar deasachaidh gearraidh-bheit le cosgais aonaid (feumar am feart `alloc` a chur air)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: astaran deasachaidh le cosgais aonaid a dh'fhaodas mearachd a thilleadh, a tha a' toirt taic do ghairmean `no_std` gun sgaradh
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: astar deasachaidh cuideamichte mionaideach fo chuideaman neo-àicheil sam bith
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: astar deasachaidh cuideamichte le gearradh crìoch, a' tilleadh `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: fad an ro-ràidh is an sufix chaochlaideach as fhaide, air an àireamhachadh le stiùiridhean bheactair
+@README.md/fa/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg کتابخانه‌ای برای فاصله ویرایشی موازی بیتی Myers و فاصله لِوِنشتاینِ وزنی نواری Ukkonen با پشتیبانی از `no_std`، مجهز به جداسازی پیشوندها و پسوندهای مشترک مبتنی بر [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung در سناریوهای هزینه واحد، مسیر موازی بیتی Myers اجرا می‌شود؛ در سناریوهای وزن دلخواه غیرمنفی و قطع‌شدگی با آستانه، برنامه‌ریزی پویای نواری نامتقارن Ukkonen اجرا می‌شود و معناشناسی آن با `levenshtein` و `levenshtein_less_equal` در PostgreSQL یکسان است.
+hSPAURM6WzjoR7hZLeSyMA # ارزیابی عملکرد
+uSZNRs0DoaK0MBfMR6Pfcg محیط ارزیابی Apple M2 Max بود و نتایج با پیکربندی `bench` (بهینه‌سازی هنگام لینک‌کردن کامل) به‌صورت واقعی اندازه‌گیری شد؛ اثرانگشت تأییدیه در تمام مسیرها یکسان بود.
+oignXavkiElLteQmacbNMw طول ASCII برابر 16: Myers به‌مدت 63.12 ns، برنامه‌ریزی پویای اسکالر به‌مدت 250.68 ns (شتاب 3.97 برابری)
+X9pvSvHBolBCHBOpUGVqvQ طول ASCII برابر ۶۴: Myers به‌مدت 277.41 ns، برنامه‌ریزی پویای اسکالر به‌مدت 3581.13 ns (شتاب 12.91 برابری)
+f1OnNSezDMN7ju_oerTTCw طول ASCII برابر ۱۲۸: Myers به‌مدت 857.79 ns، برنامه‌ریزی پویای اسکالر به‌مدت 18604.90 ns (شتاب 21.69 برابری)
+phY_bjTurRG1pPh1mc7FPQ طول ASCII برابر ۲۵۵: Myers به‌مدت 2176.60 ns، برنامه‌ریزی پویای اسکالر به‌مدت 69448.55 ns (شتاب 31.91 برابری)
+NA24USErAqTO8huZEYaxyg طول Unicode برابر ۱۶: برش کاراکترها به‌مدت 80.02 ns، رشته‌ها به‌مدت 122.71 ns، برنامه‌ریزی پویای اسکالر به‌مدت 337.07 ns (شتاب 4.21 برابری)
+L8zjXGHNW8lsDUlpB00lcQ طول Unicode برابر ۶۴: برش کاراکترها به‌مدت 369.12 ns، رشته‌ها به‌مدت 650.58 ns، برنامه‌ریزی پویای اسکالر به‌مدت 4393.22 ns (شتاب 11.90 برابری)
+7eUPMVK9n3OC-XJal2BDPQ طول Unicode برابر ۱۲۸: برش کاراکترها به‌مدت 1620.96 ns، رشته‌ها به‌مدت 1163.87 ns، برنامه‌ریزی پویای اسکالر به‌مدت 18795.30 ns (شتاب 11.60 برابری)
+-tDOmL2a_dYDr4u4Q4SYDw طول Unicode برابر ۲۵۵: برش کاراکترها به‌مدت 3309.11 ns، رشته‌ها به‌مدت 4949.59 ns، برنامه‌ریزی پویای اسکالر به‌مدت 72872.69 ns (شتاب 22.02 برابری)
+Zxn2JGyzURmsqq3cRF19dA پیشوند مشترک ۲۵۶ بایت (ناهماهنگی در موقعیت ۲۴۰): مسیر برداری به‌مدت 6.69 ns، مسیر اسکالر به‌مدت 95.93 ns (شتاب 14.33 برابری)
+_GojbSemJblchqyzfyB9cg # قابلیت‌ها
+pYHIpbkmjYm_W7STssqI8Q پیشوندها و پسوندهای مشترک ابتدا با SIMD جداسازی می‌شوند و رشته‌های UTF-8 بر اساس مرزهای کاراکتر همگرا می‌شوند تا طول محاسبات اصلی کاهش یابد.
+gQLbBjFER19ap-HzKythfA برای هزینه واحد از الگوریتم موازی بیتی Myers استفاده می‌شود: ورودی‌های کوتاه از مسیر تک‌کلمه‌ای، ورودی‌های متوسط از بلوک‌های چندکلمه‌ای روی پشته و ورودی‌های بسیار طولانی در صورت فعال‌بودن `alloc` به تخصیص روی heap بازمی‌گردند.
+zfZ1J0T6GXAO2Rfy4c6uRg از وزن‌های دلخواه غیرمنفی برای درج، حذف و جایگزینی و نیز قطع‌شدگی با آستانه پشتیبانی می‌کند؛ پهنای باند را بر اساس جابه‌جایی واقعی قطری محدود می‌کند و هزینه‌های صفر و وزن‌های نامتقارن را به‌درستی پردازش می‌کند.
+9zoYO1cE9Sh8qL-p4IQdrQ پیاده‌سازی کاملاً امن Rust با صفر `unsafe`؛ حتی با غیرفعال‌کردن `alloc` نیز در محدوده ظرفیت پشته و بدون تخصیص اجرا می‌شود.
+d43qQInY_dId-WEfcYtS-g # نمونه استفاده
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // فاصله ویرایشی بایتی با هزینه واحد (موازی بیتی Myers).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // طول پیشوند و پسوند مشترک با SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // فاصله ویرایشی Unicode برای رشته‌های UTF-8.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // فاصله لِوِنشتاینِ وزنی منطبق با معناشناسی PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // رد کردن وزن‌های منفی.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # توضیحات رابط
+qgQ_15340ILnZInoaZeItQ `Cost`: ساختار وزن‌های عملیات غیرمنفی شامل فیلدهای `ins`، `del`، `sub` و همچنین `UNIT`، `new`، `try_new` و `is_unit`.
+nIEnxrQg5C_Yd9unkcCEdA `Error`: تعدادی خطا شامل `NegativeCost`، `InputTooLong` و `Overflow` که `Display` و `core::error::Error` را پیاده‌سازی می‌کند.
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: فاصله ویرایشی برش بایتی با هزینه واحد (نیازمند فعال‌کردن قابلیت `alloc`).
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`، `try_edit_chars` و `try_edit_str`: فاصله‌های ویرایشی با هزینه واحد که خطا برمی‌گردانند و از فراخوانی بدون تخصیص در `no_std` پشتیبانی می‌کنند.
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`، `try_distance_chars` و `try_distance_str`: فاصله ویرایشی دقیق و وزنی با هر وزن غیرمنفی.
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`، `try_distance_chars_less_equal` و `try_distance_str_less_equal`: فاصله ویرایشی وزنی با قطع‌شدگی بر اساس آستانه که `min(distance, max_d + 1)` را برمی‌گرداند.
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len` و `common_suffix_len`: محاسبه طول بیشینه پیشوند و پسوند مشترک بایتی با استفاده از دستورات برداری.
+@README.md/fr/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Bibliothèque de distance d'édition parallèle sur bits de Myers et de distance de Levenshtein pondérée en bande d'Ukkonen, compatible `no_std`, intégrant un découpage des préfixes et suffixes partagés basé sur [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung Les scénarios à coût unitaire empruntent le chemin parallèle sur bits de Myers, tandis que les scénarios avec poids personnalisés non négatifs et troncature par seuil empruntent la programmation dynamique asymétrique en bande d'Ukkonen ; la sémantique reste cohérente avec `levenshtein` et `levenshtein_less_equal` de PostgreSQL.
+hSPAURM6WzjoR7hZLeSyMA # Évaluation des performances
+uSZNRs0DoaK0MBfMR6Pfcg L'environnement de test est un Apple M2 Max ; les mesures réelles sont effectuées à l'aide du profil `bench` (optimisation activée lors de l'édition de liens complète), et les empreintes de tous les chemins sont identiques.
+oignXavkiElLteQmacbNMw Longueur ASCII 16 : Myers 63,12 ns, programmation dynamique scalaire 250,68 ns (accélération de 3,97 fois)
+X9pvSvHBolBCHBOpUGVqvQ Longueur ASCII 64 : Myers 277,41 ns, programmation dynamique scalaire 3581,13 ns (accélération de 12,91 fois)
+f1OnNSezDMN7ju_oerTTCw Longueur ASCII 128 : Myers 857,79 ns, programmation dynamique scalaire 18604,90 ns (accélération de 21,69 fois)
+phY_bjTurRG1pPh1mc7FPQ Longueur ASCII 255 : Myers 2176,60 ns, programmation dynamique scalaire 69448,55 ns (accélération de 31,91 fois)
+NA24USErAqTO8huZEYaxyg Longueur Unicode 16 : tranche de caractères 80,02 ns, chaîne 122,71 ns, programmation dynamique scalaire 337,07 ns (accélération de 4,21 fois)
+L8zjXGHNW8lsDUlpB00lcQ Longueur Unicode 64 : tranche de caractères 369,12 ns, chaîne 650,58 ns, programmation dynamique scalaire 4393,22 ns (accélération de 11,90 fois)
+7eUPMVK9n3OC-XJal2BDPQ Longueur Unicode 128 : tranche de caractères 1620,96 ns, chaîne 1163,87 ns, programmation dynamique scalaire 18795,30 ns (accélération de 11,60 fois)
+-tDOmL2a_dYDr4u4Q4SYDw Longueur Unicode 255 : tranche de caractères 3309,11 ns, chaîne 4949,59 ns, programmation dynamique scalaire 72872,69 ns (accélération de 22,02 fois)
+Zxn2JGyzURmsqq3cRF19dA Préfixe partagé de 256 octets (désaccord à la position 240) : chemin vectoriel 6,69 ns, chemin scalaire 95,93 ns (accélération de 14,33 fois)
+_GojbSemJblchqyzfyB9cg # Fonctionnalités
+pYHIpbkmjYm_W7STssqI8Q Les préfixes et suffixes partagés sont d'abord découpés par SIMD ; les chaînes UTF-8 convergent aux frontières de caractères, réduisant ainsi la longueur des calculs principaux.
+gQLbBjFER19ap-HzKythfA Le coût unitaire utilise l'algorithme parallèle sur bits de Myers : les entrées courtes empruntent le chemin à un seul mot, les entrées de taille moyenne utilisent des blocs multi-mots sur la pile, et les entrées très longues reviennent à une allocation sur tas lorsque `alloc` est activé.
+zfZ1J0T6GXAO2Rfy4c6uRg Prend en charge des poids d'insertion, de suppression et de substitution non négatifs arbitraires ainsi que la troncature par seuil ; la bande est contrainte par le décalage diagonal réel, et les cas de coût nul ou de poids asymétriques sont traités correctement.
+9zoYO1cE9Sh8qL-p4IQdrQ Implémentation Rust purement sûre, sans `unsafe` ; même avec `alloc` désactivé, le code peut s'exécuter sans allocation tant que la capacité de la pile le permet.
+d43qQInY_dId-WEfcYtS-g # Exemple d'utilisation
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Distance d'édition d'octets à coût unitaire (Myers parallèle sur bits).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Longueur du préfixe et du suffixe partagés via SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Distance d'édition Unicode pour les chaînes UTF-8.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("préfixe_test_chinois_甲乙丙_suffixe", "préfixe_test_chinois_甲丁丙戊_suffixe").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Distance de Levenshtein pondérée conforme à la sémantique de PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Refuse les poids négatifs.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Description des interfaces
+qgQ_15340ILnZInoaZeItQ `Cost` : structure de poids d'opération non négatifs, comprenant les champs `ins`, `del`, `sub` ainsi que `UNIT`, `new`, `try_new`, `is_unit`.
+nIEnxrQg5C_Yd9unkcCEdA `Error` : énumération d'erreurs couvrant `NegativeCost`, `InputTooLong`, `Overflow`, implémentant `Display` et `core::error::Error`.
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes` : distance d'édition de tranches d'octets à coût unitaire (nécessite l'activation de la fonctionnalité `alloc`).
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str` : distances d'édition à coût unitaire pouvant renvoyer une erreur, compatibles avec les appels `no_std` sans allocation.
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str` : distances d'édition pondérées précises avec des poids non négatifs arbitraires.
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal` : distances d'édition pondérées avec troncature par seuil, renvoyant `min(distance, max_d + 1)`.
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len` : calculent la longueur du plus long préfixe et du plus long suffixe partagés à l'aide d'instructions vectorielles.
+@README.md/hu/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg `no_std`-t támogató, bitparalel Myers-féle szerkesztési távolság- és Ukkonen-féle sávos, súlyozott Levenshtein-távolság-könyvtár, beépített, [fearless_simd](https://crates.io/crates/fearless_simd) alapú közös prefix- és szuffixleválasztással.
+1vz4KD6pTFovqKSN1Giung Egységköltségű esetekben a bitparalel Myers-útvonal, nemnegatív egyéni súlyok és küszöbérték-alapú csonkolás esetén pedig az Ukkonen-féle aszimmetrikus sávos dinamikus programozás kerül alkalmazásra; a szemantika megegyezik a PostgreSQL `levenshtein` és `levenshtein_less_equal` függvényeivel.
+hSPAURM6WzjoR7hZLeSyMA # Teljesítményértékelés
+uSZNRs0DoaK0MBfMR6Pfcg Az értékelés Apple M2 Max gépen, a `bench` konfigurációs profil használatával történt (teljes linkelés bekapcsolásakor optimalizálva); valamennyi útvonal ellenőrzési lenyomata megegyezett.
+oignXavkiElLteQmacbNMw 16 karakteres ASCII: Myers 63,12 ns, skaláris dinamikus programozás 250,68 ns (3,97-szeres gyorsulás)
+X9pvSvHBolBCHBOpUGVqvQ 64 karakteres ASCII: Myers 277,41 ns, skaláris dinamikus programozás 3581,13 ns (12,91-szeres gyorsulás)
+f1OnNSezDMN7ju_oerTTCw 128 karakteres ASCII: Myers 857,79 ns, skaláris dinamikus programozás 18604,90 ns (21,69-szeres gyorsulás)
+phY_bjTurRG1pPh1mc7FPQ 255 karakteres ASCII: Myers 2176,60 ns, skaláris dinamikus programozás 69448,55 ns (31,91-szeres gyorsulás)
+NA24USErAqTO8huZEYaxyg 16 karakteres Unicode: karakterszelet 80,02 ns, karakterlánc 122,71 ns, skaláris dinamikus programozás 337,07 ns (4,21-szeres gyorsulás)
+L8zjXGHNW8lsDUlpB00lcQ 64 karakteres Unicode: karakterszelet 369,12 ns, karakterlánc 650,58 ns, skaláris dinamikus programozás 4393,22 ns (11,90-szeres gyorsulás)
+7eUPMVK9n3OC-XJal2BDPQ 128 karakteres Unicode: karakterszelet 1620,96 ns, karakterlánc 1163,87 ns, skaláris dinamikus programozás 18795,30 ns (11,60-szeres gyorsulás)
+-tDOmL2a_dYDr4u4Q4SYDw 255 karakteres Unicode: karakterszelet 3309,11 ns, karakterlánc 4949,59 ns, skaláris dinamikus programozás 72872,69 ns (22,02-szeres gyorsulás)
+Zxn2JGyzURmsqq3cRF19dA 256 bájtos közös prefix (hiba a 240. pozícióban): vektoros útvonal 6,69 ns, skaláris útvonal 95,93 ns (14,33-szeres gyorsulás)
+_GojbSemJblchqyzfyB9cg # Jellemzők
+pYHIpbkmjYm_W7STssqI8Q A közös prefixet és szuffixet először SIMD segítségével választják le; az UTF-8 karakterláncokat karakterhatárok mentén konvergálva dolgozzák fel, csökkentve a mag számítási hosszát.
+gQLbBjFER19ap-HzKythfA Egységköltség esetén a bitparalel Myers-algoritmus kerül alkalmazásra: rövid bemeneteknél egyszavas útvonal, közepes bemeneteknél veremben kezelhető többszavas blokkok, rendkívül hosszú bemeneteknél pedig `alloc` engedélyezése esetén verralapú allokációra történik visszalépés.
+zfZ1J0T6GXAO2Rfy4c6uRg Támogatja a tetszőleges nemnegatív beillesztési, törlési és helyettesítési súlyokat, valamint a küszöbérték-alapú csonkolást; a sávszélességet a tényleges átlóeltolódás alapján korlátozza, és helyesen kezeli a nullaköltségű, illetve az aszimmetrikus súlyokat.
+9zoYO1cE9Sh8qL-p4IQdrQ Tiszta, biztonságos Rust-megvalósítás, `unsafe` használata nélkül; `alloc` letiltása esetén is allokáció nélkül, a verem kapacitásán belül futtatható.
+d43qQInY_dId-WEfcYtS-g # Használati példa
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Egységköltségű bájtos szerkesztési távolság (bitparalel Myers).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD-alapú közös prefix- és szuffixhossz.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 karakterlánc Unicode-szerkesztési távolsága.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("Kínai teszt prefix_甲乙丙_szuffix", "Kínai teszt prefix_甲丁丙戊_szuffix").expect("érvényes");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // PostgreSQL-szemantikának megfelelő súlyozott Levenshtein-távolság.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // A negatív súlyok elutasítva.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Interfészismertető
+qgQ_15340ILnZInoaZeItQ `Cost`: nemnegatív műveleti súlyokat tartalmazó struktúra, `ins`, `del` és `sub` mezőkkel, valamint `UNIT`, `new`, `try_new` és `is_unit` tagokkal.
+nIEnxrQg5C_Yd9unkcCEdA `Error`: hibaenum, amely a `NegativeCost`, `InputTooLong` és `Overflow` eseteket foglalja magában, és megvalósítja a `Display` valamint a `core::error::Error` traitet.
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: egységköltségű bájtszeletelési szerkesztési távolság (az `alloc` funkció engedélyezése szükséges).
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: hibát visszaadó egységköltségű szerkesztési távolságok, amelyek allokáció nélküli `no_std`-hívásokat is támogatnak.
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: pontos súlyozott szerkesztési távolság tetszőleges nemnegatív súlyok mellett.
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: küszöbérték-alapú csonkolással számított súlyozott szerkesztési távolság, amely a `min(distance, max_d + 1)` értéket adja vissza.
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: vektorutasításokkal kiszámított leghosszabb közös bájtos prefix- és szuffixhossz.
+@README.md/or/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg `no_std` ସମର୍ଥନ କରୁଥିବା Myers ବିଟ୍-ସମାନ୍ତରାଳ ସମ୍ପାଦନା ଦୂରତା ଏବଂ Ukkonen ଶ୍ରେଣୀଭାରିତ Levenshtein ଦୂରତା ଲାଇବ୍ରେରି, ଯାହାରେ [fearless_simd](https://crates.io/crates/fearless_simd) ପ୍ରକାର ସାଧାରଣ ପୂର୍ବ-ସମ୍ପୂର୍ଣ୍ଣ ପ୍ରତ୍ୟୟ ଅପସାରଣ ଅନ୍ତର୍ନିହିତ।
+1vz4KD6pTFovqKSN1Giung ଏକକ-କୁମ୍ବ ପରିଦ୍ଦଶ୍ୟରେ Myers ବିଟ୍-ସମାନ୍ତରାଳ ପଥ ଅନୁସରିତ ହୁଏ, ଅଣ-ରୁଣାତ୍ମକ କଷ୍ଟମ୍ ଭାର ଓ ସୀମା-ଛେଦନ ପରିଦ୍ଦଶ୍ୟରେ Ukkonen ଅସମମିତ ଶ୍ରେଣୀ-ଡାଇନାମିକ୍ ପ୍ରୋଗ୍ରାମିଂ ଅନୁସରିତ ହୁଏ, ସେମାଣ୍ଟିକ୍ସ PostgreSQL `levenshtein` ଓ `levenshtein_less_equal` ସହିତ ସମାନ।
+hSPAURM6WzjoR7hZLeSyMA # କାର୍ଯ୍ୟଦକ୍ଷତା ମୂଲ୍ୟାୟନ
+uSZNRs0DoaK0MBfMR6Pfcg ମୂଲ୍ୟାୟନ ପରିବେଶ Apple M2 Max, `bench` କନଫିଗ୍-ଫାଇଲ୍ (ସମ୍ପୂର୍ଣ୍ଣ ଲିଙ୍କ୍ ସକ୍ରିୟ କରିବା ପରେ ଅପ୍ଟିମାଇଜ୍) ବ୍ୟବହାର କରି ବାସ୍ତବ ମପ କରାଯାଇଛି, ସମସ୍ତ ପଥର ପ୍ରମାଣ-ଫିଂଗରପ୍ରିଣ୍ଟ ଏକ।
+oignXavkiElLteQmacbNMw ASCII ଦୈର୍ଘ୍ୟ 16: Myers 63.12 ns, ସ୍କାଲାର୍ ଡାଇନାମିକ୍ ପ୍ରୋଗ୍ରାମିଂ 250.68 ns (3.97 ଗୁଣ ଦ୍ରୁତୀକରଣ)
+X9pvSvHBolBCHBOpUGVqvQ ASCII ଦୈର୍ଘ୍ୟ 64: Myers 277.41 ns, ସ୍କାଲାର୍ ଡାଇନାମିକ୍ ପ୍ରୋଗ୍ରାମିଂ 3581.13 ns (12.91 ଗୁଣ ଦ୍ରୁତୀକରଣ)
+f1OnNSezDMN7ju_oerTTCw ASCII ଦୈର୍ଘ୍ୟ 128: Myers 857.79 ns, ସ୍କାଲାର୍ ଡାଇନାମିକ୍ ପ୍ରୋଗ୍ରାମିଂ 18604.90 ns (21.69 ଗୁଣ ଦ୍ରୁତୀକରଣ)
+phY_bjTurRG1pPh1mc7FPQ ASCII ଦୈର୍ଘ୍ୟ 255: Myers 2176.60 ns, ସ୍କାଲାର୍ ଡାଇନାମିକ୍ ପ୍ରୋଗ୍ରାମିଂ 69448.55 ns (31.91 ଗୁଣ ଦ୍ରୁତୀକରଣ)
+NA24USErAqTO8huZEYaxyg Unicode ଦୈର୍ଘ୍ୟ 16: ଅକ୍ଷର-ସ୍ଲାଇସ୍ 80.02 ns, ଷ୍ଟ୍ରିଂ 122.71 ns, ସ୍କାଲାର୍ ଡାଇନାମିକ୍ ପ୍ରୋଗ୍ରାମିଂ 337.07 ns (4.21 ଗୁଣ ଦ୍ରୁତୀକରଣ)
+L8zjXGHNW8lsDUlpB00lcQ Unicode ଦୈର୍ଘ୍ୟ 64: ଅକ୍ଷର-ସ୍ଲାଇସ୍ 369.12 ns, ଷ୍ଟ୍ରିଂ 650.58 ns, ସ୍କାଲାର୍ ଡାଇନାମିକ୍ ପ୍ରୋଗ୍ରାମିଂ 4393.22 ns (11.90 ଗୁଣ ଦ୍ରୁତୀକରଣ)
+7eUPMVK9n3OC-XJal2BDPQ Unicode ଦୈର୍ଘ୍ୟ 128: ଅକ୍ଷର-ସ୍ଲାଇସ୍ 1620.96 ns, ଷ୍ଟ୍ରିଂ 1163.87 ns, ସ୍କାଲାର୍ ଡାଇନାମିକ୍ ପ୍ରୋଗ୍ରାମିଂ 18795.30 ns (11.60 ଗୁଣ ଦ୍ରୁତୀକରଣ)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode ଦୈର୍ଘ୍ୟ 255: ଅକ୍ଷର-ସ୍ଲାଇସ୍ 3309.11 ns, ଷ୍ଟ୍ରିଂ 4949.59 ns, ସ୍କାଲାର୍ ଡାଇନାମିକ୍ ପ୍ରୋଗ୍ରାମିଂ 72872.69 ns (22.02 ଗୁଣ ଦ୍ରୁତୀକରଣ)
+Zxn2JGyzURmsqq3cRF19dA ସାଧାରଣ ପୂର୍ବପ୍ରତ୍ୟୟ 256 ବାଇଟ୍ (ସ୍ଥାନ 240 ରେ ଅସମମିତ): ଭେକ୍ଟର ପଥ 6.69 ns, ସ୍କାଲାର୍ ପଥ 95.93 ns (14.33 ଗୁଣ ଦ୍ରୁତୀକରଣ)
+_GojbSemJblchqyzfyB9cg # ବୈଶିଷ୍ଟ୍ୟ
+pYHIpbkmjYm_W7STssqI8Q ସାଧାରଣ ପୂର୍ବପ୍ରତ୍ୟୟ ଓ ସାଧାରଣ ପରପ୍ରତ୍ୟୟ ପ୍ରଥମେ SIMD ଦ୍ୱାରା ଅପସାରିତ ହୁଏ, UTF-8 ଷ୍ଟ୍ରିଂ ଅକ୍ଷର ସୀମା ଅନୁସାରେ ସମାପ୍ତ ହୁଏ, ମୂଳ ଗଣନାର ଦୈର୍ଘ୍ୟ ହ୍ରାସ କରେ
+gQLbBjFER19ap-HzKythfA ଏକକ-କୁମ୍ବରେ Myers ବିଟ୍-ସମାନ୍ତରାଳ ଆଲଗୋରିଦମ୍ ବ୍ୟବହୃତ: ଛୋଟ ଇନ୍ପୁଟ୍ ଗୋଟିଏ-ଶବ୍ଦ ପଥ, ମଧ୍ୟମ ଇନ୍ପୁଟ୍ ଷ୍ଟାକ୍-ଆଧାରିତ ବହୁ-ଶବ୍ଦ ବ୍ଲକ୍, ଅତ୍ୟଧିକ ଦୈର୍ଘ୍ୟର ଇନ୍ପୁଟ୍ `alloc` ସକ୍ରିୟ ଥିଲେ ହିପ୍-ଆଲୋକେସନକୁ ଫେରିଯାଏ
+zfZ1J0T6GXAO2Rfy4c6uRg ଯେକୌଣସି ଅଣ-ରୁଣାତ୍ମକ ସେତ୍ତା-ମିଲଣ୍ନ-ପ୍ରତିସ୍ଥାପନ ଭାର ଓ ସୀମା-ଛେଦନ ସମର୍ଥନ, ପ୍ରକୃତ କର୍ଣ୍ଣ-ଅବସ୍ଥାନ ଅନୁସାରେ ବ୍ୟାଣ୍ଡୱିଡ୍ଥ ସୀମିତ, ଶୂନ୍ୟ-କୁମ୍ବ ଓ ଅସମମିତ ଭାର ସଠିକ୍ ଭାବେ ପରିଚାଳିତ
+9zoYO1cE9Sh8qL-p4IQdrQ ସମ୍ପୂର୍ଣ୍ଣ ସୁରକ୍ଷିତ Rust କାର୍ଯ୍ୟକ୍ରମ, କୌଣସି `unsafe` ନାହିଁ, `alloc` ନିଷ୍କ୍ରିୟ ହୋଇ ମଧ୍ୟ ଷ୍ଟାକ୍ ଶକ୍ତି ସୀମା ମଧ୍ୟରେ ବିନା ଆଲୋକେସନରେ ଚାଲିପାରେ
+d43qQInY_dId-WEfcYtS-g # ବ୍ୟବହାର ଦର୍ଶନ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // ଏକକ-କୁମ୍ବ ବାଇଟ୍ ସମ୍ପାଦନା ଦୂରତା (Myers ବିଟ୍-ସମାନ୍ତରାଳ)।
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD ସାଧାରଣ ପୂର୍ବପ୍ରତ୍ୟୟ ଓ ସାଧାରଣ ପରପ୍ରତ୍ୟୟ ଦୈର୍ଘ୍ୟ।
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 ଷ୍ଟ୍ରିଂ Unicode ସମ୍ପାଦନା ଦୂରତା।
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // PostgreSQL ସେମାଣ୍ଟିକ୍ସ ସହିତ ସମନ୍ୱୟ ଭାରିତ Levenshtein ଦୂରତା।
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // ଋଣାତ୍ମକ ଭାରକୁ ଅସ୍ୱୀକୃତି କରେ।
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ଇଣ୍ଟରଫେସ୍ ବ୍ୟାଖ୍ୟା
+qgQ_15340ILnZInoaZeItQ `Cost`: ଅଣ-ରୁଣାତ୍ମକ କାର୍ଯ୍ୟ-ଭାର ଢାଞ୍ଚା, `ins`, `del`, `sub` ଫିଲ୍ଡ ଓ `UNIT`, `new`, `try_new`, `is_unit` ଅନ୍ତର୍ଭୁକ୍ତ
+nIEnxrQg5C_Yd9unkcCEdA `Error`: ତ୍ରୁଟି ଏନମ୍, `NegativeCost`, `InputTooLong`, `Overflow` ଅନ୍ତର୍ଭୁକ୍ତ, `Display` ଓ `core::error::Error` କାର୍ଯ୍ୟକ୍ରିୟା କରେ
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: ଏକକ-କୁମ୍ବ ବାଇଟ୍-ସ୍ଲାଇସ୍ ସମ୍ପାଦନା ଦୂରତା (`alloc` ବୈଶିଷ୍ଟ୍ୟ ସକ୍ରିୟ କରିବା ଆବଶ୍ୟକ)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: ତ୍ରୁଟି ପ୍ରତ୍ୟାବର୍ତ୍ତନ କରିପାରିବାର ଏକକ-କୁମ୍ବ ସମ୍ପାଦନା ଦୂରତା, ବିନା ଆଲୋକେସନ `no_std` କଲ୍ ସମର୍ଥନ କରେ
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: ଯେକୌଣସି ଅଣ-ରୁଣାତ୍ମକ ଭାରରେ ସଠିକ୍ ଭାରିତ ସମ୍ପାଦନା ଦୂରତା
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: ସୀମା-ଛେଦନ ସହିତ ଭାରିତ ସମ୍ପାଦନା ଦୂରତା, `min(distance, max_d + 1)` ପ୍ରତ୍ୟାବର୍ତ୍ତନ କରେ
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: ଭେକ୍ଟର ନିର୍ଦ୍ଦେଶ ଆଧାରିତ ସର୍ବାଧିକ ସାଧାରଣ ବାଇଟ୍ ପୂର୍ବପ୍ରତ୍ୟୟ ଓ ପରପ୍ରତ୍ୟୟ ଦୈର୍ଘ୍ୟ ଗଣନା
+@README.md/tg/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Китоби масофаи таҳририи параллелии битии Myers ва масофаи вазндодаи тасмагии Левенштейни Ukkonen, ки `no_std`-ро дастгирӣ мекунад; дар дохил ҷудокунии муштараки префиксу суфиксҳо дар асоси [fearless_simd](https://crates.io/crates/fearless_simd) ҷойгир аст.
+1vz4KD6pTFovqKSN1Giung Дар ҳолатҳои арзиши воҳидӣ масири параллелии битии Myers истифода мешавад; дар ҳолатҳои вазнҳои фармоишии ғайриманфӣ ва буридан бо остона масири барномакунии динамии тасмагии ғайримутаносиби Ukkonen истифода мешавад. Маънои он бо `levenshtein` ва `levenshtein_less_equal`-и PostgreSQL мувофиқ аст.
+hSPAURM6WzjoR7hZLeSyMA # Арзёбии самаранокӣ
+uSZNRs0DoaK0MBfMR6Pfcg Муҳити арзёбӣ Apple M2 Max буда, бо файли конфигуратсионии `bench` (ҳангоми фаъол кардани пайвасткунии пурра бо оптимизатсия) санҷида шудааст; барои ҳамаи масирҳо шиносаҳои тасдиқӣ якхелаанд.
+oignXavkiElLteQmacbNMw Дарозии ASCII 16: Myers 63.12 ns, барномакунии динамии скалярӣ 250.68 ns (суръат 3.97 баробар)
+X9pvSvHBolBCHBOpUGVqvQ Дарозии ASCII 64: Myers 277.41 ns, барномакунии динамии скалярӣ 3581.13 ns (суръат 12.91 баробар)
+f1OnNSezDMN7ju_oerTTCw Дарозии ASCII 128: Myers 857.79 ns, барномакунии динамии скалярӣ 18604.90 ns (суръат 21.69 баробар)
+phY_bjTurRG1pPh1mc7FPQ Дарозии ASCII 255: Myers 2176.60 ns, барномакунии динамии скалярӣ 69448.55 ns (суръат 31.91 баробар)
+NA24USErAqTO8huZEYaxyg Дарозии Unicode 16: буриши рамзҳо 80.02 ns, сатри рамзӣ 122.71 ns, барномакунии динамии скалярӣ 337.07 ns (суръат 4.21 баробар)
+L8zjXGHNW8lsDUlpB00lcQ Дарозии Unicode 64: буриши рамзҳо 369.12 ns, сатри рамзӣ 650.58 ns, барномакунии динамии скалярӣ 4393.22 ns (суръат 11.90 баробар)
+7eUPMVK9n3OC-XJal2BDPQ Дарозии Unicode 128: буриши рамзҳо 1620.96 ns, сатри рамзӣ 1163.87 ns, барномакунии динамии скалярӣ 18795.30 ns (суръат 11.60 баробар)
+-tDOmL2a_dYDr4u4Q4SYDw Дарозии Unicode 255: буриши рамзҳо 3309.11 ns, сатри рамзӣ 4949.59 ns, барномакунии динамии скалярӣ 72872.69 ns (суръат 22.02 баробар)
+Zxn2JGyzURmsqq3cRF19dA Префикси муштарак 256 байт (номувофиқӣ дар мавқеи 240): масири векторӣ 6.69 ns, масири скалярӣ 95.93 ns (суръат 14.33 баробар)
+_GojbSemJblchqyzfyB9cg # Хусусиятҳо
+pYHIpbkmjYm_W7STssqI8Q Префиксу суфиксҳои муштарак аввал бо SIMD ҷудо карда мешаванд; сатрҳои UTF-8 аз рӯйи ҳудуди рамзҳо муттаҳид карда мешаванд, ки дарозии ҳисоббарории асосиро коҳиш медиҳад
+gQLbBjFER19ap-HzKythfA Барои арзиши воҳидӣ алгоритми параллелии битии Myers истифода мешавад: вуруди кӯтоҳ масири яккалимаӣ, вуруди миёна блокҳои бисёркалимавии дохили стек, вуруди хеле дароз ҳангоми фаъол будани `alloc` ба тақсимоти ҳуб бармегардад
+zfZ1J0T6GXAO2Rfy4c6uRg Вазнҳои ихтиёрии ғайриманфии воридкунӣ, ҳазф ва ивазкунӣ, инчунин буридан бо остонаро дастгирӣ мекунад; бар асоси ҷойивазкунии воқеии диагоналӣ паҳнои тасмаро маҳдуд карда, арзиши сифрӣ ва вазнҳои ғайримутаносиро дуруст коркард мекунад
+9zoYO1cE9Sh8qL-p4IQdrQ Иҷроиши комилан бехатари Rust, бе ягон `unsafe`; ҳангоми хомӯш кардани `alloc` низ дар доираи иқтидори стек бе тақсимот кор карда метавонад
+d43qQInY_dId-WEfcYtS-g # Намунаи истифода
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Масофаи таҳририи байтӣ бо арзиши воҳидӣ (алгоритми параллелии битии Myers).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Дарозии префиксу суфиксҳои муштараки SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Масофаи таҳририи Unicode барои сатри UTF-8.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Масофаи Левенштейни вазндода бо мутобиқат ба маънои PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Вазнҳои манфиро рад мекунад.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Шарҳи интерфейсҳо
+qgQ_15340ILnZInoaZeItQ `Cost`: сохтори вазнҳои ғайриманфии амалҳо, ки майдонҳои `ins`, `del`, `sub` ва `UNIT`, `new`, `try_new`, `is_unit`-ро дар бар мегирад
+nIEnxrQg5C_Yd9unkcCEdA `Error`: перечислени хатоҳо, ки `NegativeCost`, `InputTooLong` ва `Overflow`-ро дар бар мегирад; `Display` ва `core::error::Error`-ро амалӣ мекунад
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: масофаи таҳририи буриши байтӣ бо арзиши воҳидӣ (фаъол кардани хусусияти `alloc` зарур аст)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: масофаҳои таҳририи воҳидие, ки метавонанд хато баргардонанд; барои истифодаи `no_std` бе тақсимот мувофиқанд
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: масофаи дақиқи таҳририи вазндода бо ҳар гуна вазнҳои ғайриманфӣ
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: масофаи таҳририи вазндода бо буридан аз рӯйи остона; `min(distance, max_d + 1)`-ро бармегардонад
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: дарозии максималии префиксу суфиксҳои муштараки байтиро бо истифода аз дастурҳои векторӣ ҳисоб мекунад
+@README.md/uz/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg `no_std` ni qoʻllab-quvvatlaydigan Myers bit parallel tahrir masofasi va Ukkonen tasmali ogʻirlikli Levenshtein masofasi kutubxonasi; [fearless_simd](https://crates.io/crates/fearless_simd) asosidagi umumiy prefiks va sufikslarni ajratib tashlash moduli ichidan biriktirilgan.
+1vz4KD6pTFovqKSN1Giung Birlik narxli holatlar Myers bit parallel yoʻlidan, manfiy boʻlmagan moslashtirilgan ogʻirliklar va chegaraviy kesish holatlari esa Ukkonen asimmetrik tasmali dinamik dasturlashdan oʻtadi; semantika PostgreSQL da `levenshtein` va `levenshtein_less_equal` bilan mos keladi.
+hSPAURM6WzjoR7hZLeSyMA # Unumdorlik bahosi
+uSZNRs0DoaK0MBfMR6Pfcg Baholash muhiti Apple M2 Max; `bench` konfiguratsiya fayli (toʻliq bogʻlash yoqilganda optimallashtirilgan) bilan amaliy oʻlchandi, barcha yoʻllar uchun tekshiruv imzolari bir xil.
+oignXavkiElLteQmacbNMw ASCII uzunligi 16: Myers 63.12 ns, skalyar dinamik dasturlash 250.68 ns (3.97 barobar tezlashtirildi)
+X9pvSvHBolBCHBOpUGVqvQ ASCII uzunligi 64: Myers 277.41 ns, skalyar dinamik dasturlash 3581.13 ns (12.91 barobar tezlashtirildi)
+f1OnNSezDMN7ju_oerTTCw ASCII uzunligi 128: Myers 857.79 ns, skalyar dinamik dasturlash 18604.90 ns (21.69 barobar tezlashtirildi)
+phY_bjTurRG1pPh1mc7FPQ ASCII uzunligi 255: Myers 2176.60 ns, skalyar dinamik dasturlash 69448.55 ns (31.91 barobar tezlashtirildi)
+NA24USErAqTO8huZEYaxyg Unicode uzunligi 16: belgi kesimi 80.02 ns, satr 122.71 ns, skalyar dinamik dasturlash 337.07 ns (4.21 barobar tezlashtirildi)
+L8zjXGHNW8lsDUlpB00lcQ Unicode uzunligi 64: belgi kesimi 369.12 ns, satr 650.58 ns, skalyar dinamik dasturlash 4393.22 ns (11.90 barobar tezlashtirildi)
+7eUPMVK9n3OC-XJal2BDPQ Unicode uzunligi 128: belgi kesimi 1620.96 ns, satr 1163.87 ns, skalyar dinamik dasturlash 18795.30 ns (11.60 barobar tezlashtirildi)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode uzunligi 255: belgi kesimi 3309.11 ns, satr 4949.59 ns, skalyar dinamik dasturlash 72872.69 ns (22.02 barobar tezlashtirildi)
+Zxn2JGyzURmsqq3cRF19dA Umumiy prefiks 256 bayt (240-oʻrinda mos kelmaslik): vektor yoʻli 6.69 ns, skalyar yoʻl 95.93 ns (14.33 barobar tezlashtirildi)
+_GojbSemJblchqyzfyB9cg # Imkoniyatlar
+pYHIpbkmjYm_W7STssqI8Q Umumiy prefiks va sufiks avval SIMD orqali ajratiladi, UTF-8 satrlari belgi chegaralari boʻyicha toraytiriladi, asosiy hisoblash uzunligi qisqaradi
+gQLbBjFER19ap-HzKythfA Birlik narxda Myers bit parallel algoritmdan foydalaniladi: qisqa kiritmalar uchun yagona soʻz yoʻli, oʻrta kiritmalar uchun stakdagi koʻp soʻzli bloklar, oʻta uzun kiritmalarda `alloc` yoqilganda toʻplam ajratishiga qaytadi
+zfZ1J0T6GXAO2Rfy4c6uRg Istalgan manfiy boʻlmagan kiritish, oʻchirish va almashtirish ogʻirliklari hamda chegaraviy kesishni qoʻllab-quvvatlaydi; haqiqiy diagonal siljish boʻyicha tasma kengligini cheklaydi, nol narxli va asimmetrik ogʻirliklarni toʻgʻri qayta ishlaydi
+9zoYO1cE9Sh8qL-p4IQdrQ Toza xavfsiz Rust amaliyoti, `unsafe` dan xoli; `alloc` oʻchirilganda ham stak sigʻimi doirasida ajratmasdan ishlay oladi
+d43qQInY_dId-WEfcYtS-g # Foydalanish namunasi
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Birlik narxli bayt tahrir masofasi (Myers bit parallel).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD orqali umumiy prefiks va sufiks uzunligi.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 satr uchun Unicode tahrir masofasi.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("Xitoycha test prefiksi_jia_yi_bing_sufiksi", "Xitoycha test prefiksi_jia_ding_bing_wu_sufiksi").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // PostgreSQL semantikasiga moslashtirilgan ogʻirlikli Levenshtein masofasi.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Manfiy ogʻirliklarni rad etadi.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Interfeys boʻyicha izoh
+qgQ_15340ILnZInoaZeItQ `Cost`: manfiy boʻlmagan operatsiya ogʻirliklari strukturası; `ins`, `del`, `sub` maydonlari hamda `UNIT`, `new`, `try_new`, `is_unit` ni oʻz ichiga oladi
+nIEnxrQg5C_Yd9unkcCEdA `Error`: xato enumı; `NegativeCost`, `InputTooLong`, `Overflow` variantlarni qamrab oladi, `Display` va `core::error::Error` interfeyslarini amalda ishga tushiradi
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: birlik narxli bayt kesimi tahrir masofasi (`alloc` imkoniyati yoqilishi shart)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: xato qaytarishi mumkin boʻlgan birlik narxli tahrir masofalari; ajratmas `no_std` chaqiruvlarni qoʻllab-quvvatlaydi
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: istalgan manfiy boʻlmagan ogʻirliklar ostida aniq ogʻirlikli tahrir masofasi
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: chegaraviy kesish bilan ogʻirlikli tahrir masofasi; `min(distance, max_d + 1)` ni qaytaradi
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: vektor buyruqlari asosida eng uzun umumiy bayt prefiksi va sufiksi uzunligini hisoblaydi
+@README.md/et/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Myersi bitiparalleelse editimiskauguse ja Ukkoneni poldi kaalutud Levenshteini kauguse raamatukogu `no_std`-toega, sisaldab [fearless_simd](https://crates.io/crates/fearless_simd) põhjalist ühise eel- ja lõpposa äraarvamist.
+1vz4KD6pTFovqKSN1Giung Ühikuhindade stsenaariumid kasutavad Myersi bitiparalleelset rada, mitte negatiivsed kohandatud kaalud ja lävikeste lõikamine kasutavad Ukkoneni asümmeetrilist poldi dünaamilist programmeerimist; semantika vastab PostgreSQLe `levenshtein` ja `levenshtein_less_equal`.
+hSPAURM6WzjoR7hZLeSyMA # Jõudluse hindamine
+uSZNRs0DoaK0MBfMR6Pfcg Hindamiskeskkond: Apple M2 Max, mõõdetud `bench`-konfiguratsiooniga (optimeeritud täieliku linkelemendiga), kõik radade kontrollsummad kattuvad.
+oignXavkiElLteQmacbNMw ASCII pikkus 16: Myers 63,12 ns, skalaarne dünaamiline programmeerimine 250,68 ns (kiirenemine 3,97 korda)
+X9pvSvHBolBCHBOpUGVqvQ ASCII pikkus 64: Myers 277,41 ns, skalaarne dünaamiline programmeerimine 3581,13 ns (kiirenemine 12,91 korda)
+f1OnNSezDMN7ju_oerTTCw ASCII pikkus 128: Myers 857,79 ns, skalaarne dünaamiline programmeerimine 18604,90 ns (kiirenemine 21,69 korda)
+phY_bjTurRG1pPh1mc7FPQ ASCII pikkus 255: Myers 2176,60 ns, skalaarne dünaamiline programmeerimine 69448,55 ns (kiirenemine 31,91 korda)
+NA24USErAqTO8huZEYaxyg Unicode pikkus 16: märgilõike 80,02 ns, stringid 122,71 ns, skalaarne dünaamiline programmeerimine 337,07 ns (kiirenemine 4,21 korda)
+L8zjXGHNW8lsDUlpB00lcQ Unicode pikkus 64: märgilõike 369,12 ns, stringid 650,58 ns, skalaarne dünaamiline programmeerimine 4393,22 ns (kiirenemine 11,90 korda)
+7eUPMVK9n3OC-XJal2BDPQ Unicode pikkus 128: märgilõike 1620,96 ns, stringid 1163,87 ns, skalaarne dünaamiline programmeerimine 18795,30 ns (kiirenemine 11,60 korda)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode pikkus 255: märgilõike 3309,11 ns, stringid 4949,59 ns, skalaarne dünaamiline programmeerimine 72872,69 ns (kiirenemine 22,02 korda)
+Zxn2JGyzURmsqq3cRF19dA Ühine eelosa 256 baiti (ebaüleminek positsioonil 240): vektorrada 6,69 ns, skalaarrada 95,93 ns (kiirenemine 14,33 korda)
+_GojbSemJblchqyzfyB9cg # Võimalused
+pYHIpbkmjYm_W7STssqI8Q Ühine eel- ja lõpposa eemaldatakse esmalt SIMD-i abil, UTF-8 stringid kokkuvõetakse märgipiiride järgi, vähendades tuumalõike pikkust
+gQLbBjFER19ap-HzKythfA Ühikuhindade korral kasutatakse Myersi bitiparalleelset algoritmi: lühikesed sisendid lähevad ühe sõna radale, keskmised sisendid kasutavad stagi mitme sõna blokke, väga pikad sisendid tõmbuvad korrusealusele jaotusele `alloc` lubamisel
+zfZ1J0T6GXAO2Rfy4c6uRg Toetab suvalisi mitte negatiivseid lisamise, kustutamise ja asendamise kaalusid ning lävikeste lõikamist, piirab poldi laiust tegeliku diagonaalnihke järgi, käsitseb õigesti nullhinda ja asümmeetrilisi kaalusid
+9zoYO1cE9Sh8qL-p4IQdrQ Puhtalt ohutu Rusti implementatsioon, null `unsafe`, `alloc` keelamisel töötab ikkagi stagi mahutavuses ilma jaotuseta
+d43qQInY_dId-WEfcYtS-g # Kasutuse näide
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Ühikuhinda baidi editimiskaugus (Myersi bitiparalleelne).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD ühise eel- ja lõpposa pikkused.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 stringi Unicode editimiskaugus.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("kiina_testi_eelosa_ABC_lõpposa", "kiina_testi_eelosa_ABDE_lõpposa").expect("kehtiv");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Kaalutud Levenshteini kaugus PostgreSQLe semantikaga.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Negatiivsete kaalude keelamine.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Liidesekirjeldus
+qgQ_15340ILnZInoaZeItQ `Cost`: mitte negatiivne operatsioonikaalude struktuur, sisaldab välju `ins`, `del`, `sub` ning `UNIT`, `new`, `try_new`, `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: veaenum, hõlmab `NegativeCost`, `InputTooLong`, `Overflow`, teostab `Display` ja `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: ühikuhinda baidilõike editimiskaugus (nõuab `alloc`-funktsiooni lubamist)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: vea tagastav ühikuhinda editimiskaugus, toetab jaotuseta `no_std` kõnet
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: täpne kaalutud editimiskaugus suvaliste mitte negatiivsete kaaludega
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: lävikestega lõigatud kaalutud editimiskaugus, tagastab `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: pikima ühise baidieelosa ja -lõpposa pikkuse arvutus vektoriinstruktsioonide abil
+@README.md/zh-TW/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg 支援 `no_std` 的 Myers 位並行編輯距離與 Ukkonen 帶狀加權 Levenshtein 距離函式庫，內建基於 [fearless_simd](https://crates.io/crates/fearless_simd) 的共享前後綴剝離。
+1vz4KD6pTFovqKSN1Giung 單位代價情境採用 Myers 位並行路徑，非負自訂權重與閾值截斷情境採用 Ukkonen 非對稱帶狀動態規劃，語義與 PostgreSQL 的 `levenshtein` 及 `levenshtein_less_equal` 保持一致。
+hSPAURM6WzjoR7hZLeSyMA # 效能評測
+uSZNRs0DoaK0MBfMR6Pfcg 評測環境為 Apple M2 Max，使用 `bench` 設定檔（啟用完整連結時進行最佳化）實際量測，所有路徑的驗證指紋均一致。
+oignXavkiElLteQmacbNMw ASCII 長度 16：Myers 63.12 ns，標量動態規劃 250.68 ns（加速 3.97 倍）
+X9pvSvHBolBCHBOpUGVqvQ ASCII 長度 64：Myers 277.41 ns，標量動態規劃 3581.13 ns（加速 12.91 倍）
+f1OnNSezDMN7ju_oerTTCw ASCII 長度 128：Myers 857.79 ns，標量動態規劃 18604.90 ns（加速 21.69 倍）
+phY_bjTurRG1pPh1mc7FPQ ASCII 長度 255：Myers 2176.60 ns，標量動態規劃 69448.55 ns（加速 31.91 倍）
+NA24USErAqTO8huZEYaxyg Unicode 長度 16：字元切片 80.02 ns，字串 122.71 ns，標量動態規劃 337.07 ns（加速 4.21 倍）
+L8zjXGHNW8lsDUlpB00lcQ Unicode 長度 64：字元切片 369.12 ns，字串 650.58 ns，標量動態規劃 4393.22 ns（加速 11.90 倍）
+7eUPMVK9n3OC-XJal2BDPQ Unicode 長度 128：字元切片 1620.96 ns，字串 1163.87 ns，標量動態規劃 18795.30 ns（加速 11.60 倍）
+-tDOmL2a_dYDr4u4Q4SYDw Unicode 長度 255：字元切片 3309.11 ns，字串 4949.59 ns，標量動態規劃 72872.69 ns（加速 22.02 倍）
+Zxn2JGyzURmsqq3cRF19dA 共享前綴 256 位元組（位置 240 失配）：向量路徑 6.69 ns，標量路徑 95.93 ns（加速 14.33 倍）
+_GojbSemJblchqyzfyB9cg # 功能
+pYHIpbkmjYm_W7STssqI8Q 共享前綴與共享後綴會先透過 SIMD 剝離，UTF-8 字串以字元邊界為依據收斂，縮減核心計算長度。
+gQLbBjFER19ap-HzKythfA 單位代價採用 Myers 位並行演算法：短輸入採用單字路徑，中等輸入採用棧上多字區塊，超長輸入在啟用 `alloc` 時會回退至堆配置。
+zfZ1J0T6GXAO2Rfy4c6uRg 支援任意非負插入、刪除與替換權重以及閾值截斷，會根據實際對角線偏移約束頻寬，並正確處理零代價與非對稱權重。
+9zoYO1cE9Sh8qL-p4IQdrQ 純安全 Rust 實作，不含任何 `unsafe`，即使停用 `alloc`，仍可在棧容量範圍內無配置運行。
+d43qQInY_dId-WEfcYtS-g # 使用範例
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // 單位代價位元組編輯距離（Myers 位並行）。
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD 共享前綴與共享後綴長度。
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 字串的 Unicode 編輯距離。
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文測試前綴_甲乙丙_後綴", "中文測試前綴_甲丁丙戊_後綴").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // 與 PostgreSQL 語義對齊的加權 Levenshtein 距離。
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // 拒絕負數權重。
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # 介面說明
+qgQ_15340ILnZInoaZeItQ `Cost`：非負操作權重結構體，包含 `ins`、`del`、`sub` 欄位以及 `UNIT`、`new`、`try_new`、`is_unit`。
+nIEnxrQg5C_Yd9unkcCEdA `Error`：錯誤枚舉，涵蓋 `NegativeCost`、`InputTooLong`、`Overflow`，並實作 `Display` 與 `core::error::Error`。
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`：單位代價位元組切片編輯距離（需啟用 `alloc` 功能）。
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`、`try_edit_chars`、`try_edit_str`：可回傳錯誤的單位代價編輯距離，支援無配置 `no_std` 呼叫。
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`、`try_distance_chars`、`try_distance_str`：任意非負權重下的精確加權編輯距離。
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`、`try_distance_chars_less_equal`、`try_distance_str_less_equal`：帶有閾值截斷的加權編輯距離，回傳 `min(distance, max_d + 1)`。
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`、`common_suffix_len`：基於向量指令計算最長共享位元組前綴與後綴長度。
+@README.md/mr/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg `no_std` समर्थित करणारी Myers बिट-समांतर एडिट डिस्टन्स आणि Ukkonen पट्टीदार वेटेड Levenshtein डिस्टन्स लायब्रेरी, यात [fearless_simd](https://crates.io/crates/fearless_simd) वर आधारित सामायिक उपसर्ग-परसर्ग काढण्याची सुविधा अंगभूत आहे.
+1vz4KD6pTFovqKSN1Giung एकक-लाभ परिदृश्यांसाठी Myers बिट-समांतर मार्ग, अऋण सानुकूलित वेट आणि थ्रेशोल्ड ट्रंकेशन परिदृश्यांसाठी Ukkonenचा असममित पट्टीदार डायनॅमिक प्रोग्रामिंग; सिमॅन्टिक्स PostgreSQL मधील `levenshtein` व `levenshtein_less_equal` शी सुसंगत आहे.
+hSPAURM6WzjoR7hZLeSyMA # कार्यक्षमता मूल्यांकन
+uSZNRs0DoaK0MBfMR6Pfcg मूल्यांकन पर्यावरण Apple M2 Max; `bench` कॉन्फिग फायल वापरून (पूर्ण लिंकिंग सक्षम असताना ऑप्टिमाइझेशन) प्रत्यक्ष चाचण्या घेण्यात आल्या, सर्व पथांचे व्हेरिफिकेशन फिंगरप्रिंट समान आहेत.
+oignXavkiElLteQmacbNMw ASCII लांबी 16: Myers 63.12 ns, स्केलर डायनॅमिक प्रोग्रामिंग 250.68 ns (3.97 पट सुधारणा)
+X9pvSvHBolBCHBOpUGVqvQ ASCII लांबी 64: Myers 277.41 ns, स्केलर डायनॅमिक प्रोग्रामिंग 3581.13 ns (12.91 पट सुधारणा)
+f1OnNSezDMN7ju_oerTTCw ASCII लांबी 128: Myers 857.79 ns, स्केलर डायनॅमिक प्रोग्रामिंग 18604.90 ns (21.69 पट सुधारणा)
+phY_bjTurRG1pPh1mc7FPQ ASCII लांबी 255: Myers 2176.60 ns, स्केलर डायनॅमिक प्रोग्रामिंग 69448.55 ns (31.91 पट सुधारणा)
+NA24USErAqTO8huZEYaxyg Unicode लांबी 16: कॅरेक्टर स्लाइस 80.02 ns, स्ट्रिंग 122.71 ns, स्केलर डायनॅमिक प्रोग्रामिंग 337.07 ns (4.21 पट सुधारणा)
+L8zjXGHNW8lsDUlpB00lcQ Unicode लांबी 64: कॅरेक्टर स्लाइस 369.12 ns, स्ट्रिंग 650.58 ns, स्केलर डायनॅमिक प्रोग्रामिंग 4393.22 ns (11.90 पट सुधारणा)
+7eUPMVK9n3OC-XJal2BDPQ Unicode लांबी 128: कॅरेक्टर स्लाइस 1620.96 ns, स्ट्रिंग 1163.87 ns, स्केलर डायनॅमिक प्रोग्रामिंग 18795.30 ns (11.60 पट सुधारणा)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode लांबी 255: कॅरेक्टर स्लाइस 3309.11 ns, स्ट्रिंग 4949.59 ns, स्केलर डायनॅमिक प्रोग्रामिंग 72872.69 ns (22.02 पट सुधारणा)
+Zxn2JGyzURmsqq3cRF19dA सामायिक उपसर्ग 256 बाइट्स (स्थान 240 येथे मिसमॅच): व्हेक्टर मार्ग 6.69 ns, स्केलर मार्ग 95.93 ns (14.33 पट सुधारणा)
+_GojbSemJblchqyzfyB9cg # वैशिष्ट्ये
+pYHIpbkmjYm_W7STssqI8Q सामायिक उपसर्ग आणि परसर्ग प्रथम SIMD द्वारे काढले जातात; UTF-8 स्ट्रिंग्स कॅरेक्टर बॉंडरीजवर कन्व्हर्ज होतात, कोर कॉम्प्युटेशन लांबी कमी होते
+gQLbBjFER19ap-HzKythfA एकक-लाभसाठी Myers बिट-समांतर अल्गोरिदम वापरला जातो: छोटे इनपुट सिंगल-वर्ड मार्ग घेतात, मध्यम इनपुट स्टॅकवरील मल्टी-वर्ड ब्लॉक वापरतात, अतिसाधार्य इनपुटसाठी `alloc` सक्षम असल्यास हीप अलोकेशनकडे परतले जाते
+zfZ1J0T6GXAO2Rfy4c6uRg कोणत्याही अऋण इन्सर्शन, डिलीशन, सब्स्टिट्यूशन वेट आणि थ्रेशोल्ड ट्रंकेशनला समर्थन; वास्तविक डायगोनल ऑफसेटनुसार बँडविड्थ मर्यादित, शून्य-लाभ आणि असममित वेटची योग्य रीतीने हाताळणी
+9zoYO1cE9Sh8qL-p4IQdrQ शुद्ध सुरक्षित Rust अंमलबजावणी, शून्य `unsafe`; `alloc` निष्क्रिय असतानाही स्टॅक क्षमतेच्या मर्यादेत अलोकेशनशिवाय चालू शकते
+d43qQInY_dId-WEfcYtS-g # वापराचे उदाहरण
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // एकक-लाभ बाइट एडिट डिस्टन्स (Myers बिट-समांतर).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD सामायिक उपसर्ग आणि परसर्गाची लांबी.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 स्ट्रिंगचे Unicode एडिट डिस्टन्स.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("चीनी_टेस्ट_उपसर्ग_अ_ब_क_परसर्ग", "चीनी_टेस्ट_उपसर्ग_अ_ड_क_ए_परसर्ग").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // PostgreSQL सिमॅन्टिक्सशी सुसंगत वेटेड Levenshtein डिस्टन्स.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // ऋण वेट नाकारले जातात.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # इंटरफेस स्पष्टीकरण
+qgQ_15340ILnZInoaZeItQ `Cost`: अऋण ऑपरेशन वेट स्ट्रक्चर; `ins`, `del`, `sub` फील्ड व `UNIT`, `new`, `try_new`, `is_unit` यांचा समावेश आहे
+nIEnxrQg5C_Yd9unkcCEdA `Error`: त्रुटी एन्युम; `NegativeCost`, `InputTooLong`, `Overflow` यांचा समावेश; `Display` व `core::error::Error` लागू करते
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: एकक-लाभ बाइट स्लाइस एडिट डिस्टन्स (`alloc` फीचर सक्षम असणे आवश्यक)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: त्रुटी परत करू शकणाऱ्या एकक-लाभ एडिट डिस्टन्स; अलोकेशनशिवाय `no_std` कॉलला समर्थन
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: कोणत्याही अऋण वेटखाली अचूक वेटेड एडिट डिस्टन्स
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: थ्रेशोल्ड ट्रंकेशनसह वेटेड एडिट डिस्टन्स; `min(distance, max_d + 1)` परत करते
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: व्हेक्टर इंस्ट्रक्शन्सवर आधारित सर्वात लांब सामायिक बाइट उपसर्ग व परसर्गाची लांबी
+@README.md/id/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Pustaka jarak edit paralel-bit Myers dan jarak Levenshtein berbobot pita Ukkonen yang mendukung `no_std`, dengan penghilangan awalan dan akhiran bersama bawaan berbasis [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung Skenario biaya satuan menggunakan jalur paralel-bit Myers; skenario bobot kustom nonnegatif dan pemotongan ambang batas menggunakan pemrograman dinamis pita asimetris Ukkonen; semantiknya konsisten dengan `levenshtein` dan `levenshtein_less_equal` di PostgreSQL.
+hSPAURM6WzjoR7hZLeSyMA # Evaluasi Kinerja
+uSZNRs0DoaK0MBfMR6Pfcg Lingkungan evaluasi menggunakan Apple M2 Max; pengujian langsung dengan profil `bench` (optimasi aktif saat penautan penuh), seluruh jalur diverifikasi memiliki sidik jari yang konsisten.
+oignXavkiElLteQmacbNMw Panjang ASCII 16: Myers 63,12 ns, pemrograman dinamis skalar 250,68 ns (percepatan 3,97 kali)
+X9pvSvHBolBCHBOpUGVqvQ Panjang ASCII 64: Myers 277,41 ns, pemrograman dinamis skalar 3581,13 ns (percepatan 12,91 kali)
+f1OnNSezDMN7ju_oerTTCw Panjang ASCII 128: Myers 857,79 ns, pemrograman dinamis skalar 18604,90 ns (percepatan 21,69 kali)
+phY_bjTurRG1pPh1mc7FPQ Panjang ASCII 255: Myers 2176,60 ns, pemrograman dinamis skalar 69448,55 ns (percepatan 31,91 kali)
+NA24USErAqTO8huZEYaxyg Panjang Unicode 16: irisan karakter 80,02 ns, string 122,71 ns, pemrograman dinamis skalar 337,07 ns (percepatan 4,21 kali)
+L8zjXGHNW8lsDUlpB00lcQ Panjang Unicode 64: irisan karakter 369,12 ns, string 650,58 ns, pemrograman dinamis skalar 4393,22 ns (percepatan 11,90 kali)
+7eUPMVK9n3OC-XJal2BDPQ Panjang Unicode 128: irisan karakter 1620,96 ns, string 1163,87 ns, pemrograman dinamis skalar 18795,30 ns (percepatan 11,60 kali)
+-tDOmL2a_dYDr4u4Q4SYDw Panjang Unicode 255: irisan karakter 3309,11 ns, string 4949,59 ns, pemrograman dinamis skalar 72872,69 ns (percepatan 22,02 kali)
+Zxn2JGyzURmsqq3cRF19dA Awalan bersama 256 byte (ketidakcocokan pada posisi 240): jalur vektor 6,69 ns, jalur skalar 95,93 ns (percepatan 14,33 kali)
+_GojbSemJblchqyzfyB9cg # Fitur
+pYHIpbkmjYm_W7STssqI8Q Awalan dan akhiran bersama terlebih dahulu dihilangkan lewat SIMD; string UTF-8 dikonvergensi berdasarkan batas karakter untuk mengurangi panjang komputasi inti.
+gQLbBjFER19ap-HzKythfA Biaya satuan menggunakan algoritma paralel-bit Myers: input pendek lewat jalur satu kata, input sedang lewat blok multi-kata di tumpukan, input sangat panjang beralih ke alokasi heap saat `alloc` diaktifkan.
+zfZ1J0T6GXAO2Rfy4c6uRg Mendukung bobot sisipan, penghapusan, dan penggantian nonnegatif apa pun serta pemotongan ambang batas; membatasi lebar pita berdasarkan offset diagonal aktual, menangani biaya nol dan bobot asimetris dengan benar.
+9zoYO1cE9Sh8qL-p4IQdrQ Implementasi Rust sepenuhnya aman, tanpa `unsafe`; saat `alloc` dinonaktifkan, tetap dapat berjalan tanpa alokasi selama muat dalam kapasitas tumpukan.
+d43qQInY_dId-WEfcYtS-g # Contoh Penggunaan
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Jarak edit byte biaya satuan (paralel-bit Myers).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Panjang awalan dan akhiran bersama SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Jarak edit string Unicode UTF-8.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Jarak Levenshtein berbobot yang menyamakan semantik PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Menolak bobot negatif.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Deskripsi Antarmuka
+qgQ_15340ILnZInoaZeItQ `Cost`: struktur bobot operasi nonnegatif, berisi field `ins`, `del`, `sub` serta `UNIT`, `new`, `try_new`, `is_unit`.
+nIEnxrQg5C_Yd9unkcCEdA `Error`: enumerasi kesalahan yang mencakup `NegativeCost`, `InputTooLong`, `Overflow`; mengimplementasikan `Display` dan `core::error::Error`.
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: jarak edit irisan byte biaya satuan (memerlukan fitur `alloc` diaktifkan).
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: jarak edit biaya satuan yang dapat mengembalikan kesalahan, mendukung pemanggilan `no_std` tanpa alokasi.
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: jarak edit berbobot presisi untuk bobot nonnegatif apa pun.
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: jarak edit berbobot dengan pemotongan ambang batas, mengembalikan `min(distance, max_d + 1)`.
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: menghitung panjang awalan dan akhiran byte bersama terpanjang berdasarkan instruksi vektor.
+@README.md/kn/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg `no_std` ಅನ್ನು ಬೆಂಬಲಿಸುವ Myers ಬಿಟ್-ಸಮಾನಾಂತರ ಎಡಿಟಿಂಗ್ ದೂರ ಮತ್ತು Ukkonen ಪಟ್ಟಿ-ಆಧಾರಿತ ತೂಕಿತ Levenshtein ದೂರ ಲೈಬ್ರರಿ; [fearless_simd](https://crates.io/crates/fearless_simd) ಆಧಾರಿತ ಹಂಚಿಕೆ ಪೂರ್ವಪ್ರತ್ಯಯ ಮತ್ತು ಪ್ರತ್ಯಯ ತೆಗೆದುಹಾಕುವಿಕೆ ಅಂತರ್ನಿರ್ಮಿತವಾಗಿದೆ.
+1vz4KD6pTFovqKSN1Giung ಏಕ-ಖರ್ಚು ಸಂದರ್ಭಗಳಲ್ಲಿ Myers ಬಿಟ್-ಸಮಾನಾಂತರ ಮಾರ್ಗವನ್ನು ಬಳಸಲಾಗುತ್ತದೆ; ಋಣೇತರ ಕಸ್ಟಮ್ ತೂಕಗಳು ಮತ್ತು ಥ್ರೆಶೋಲ್ಡ್ ಕಟ್‌ಆಫ್ ಸಂದರ್ಭಗಳಲ್ಲಿ Ukkonen ಅಸಮಮಿತ ಪಟ್ಟಿ-ಆಧಾರಿತ ಡೈನಾಮಿಕ್ ಪ್ರೋಗ್ರಾಮಿಂಗ್ ಅನ್ನು ಬಳಸಲಾಗುತ್ತದೆ. ಅರ್ಥವು PostgreSQLನ `levenshtein` ಮತ್ತು `levenshtein_less_equal` ಅನ್ನು ಅನುಸರಿಸುತ್ತದೆ.
+hSPAURM6WzjoR7hZLeSyMA # ಕಾರ್ಯಕ್ಷಮತಾ ಮೌಲ್ಯಮಾಪನ
+uSZNRs0DoaK0MBfMR6Pfcg ಮೌಲ್ಯಮಾಪನ ಪರಿಸರವು Apple M2 Max ಆಗಿದ್ದು, `bench` ಕಾನ್ಫಿಗರೇಶನ್ ಫೈಲ್‌ನ್ನು ಬಳಸಿ (ಪೂರ್ಣ ಲಿಂಕಿಂಗ್ ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ ಅನುಕೂಲಕರಗೊಳಿಸಲಾಗಿದೆ) ನೇರ ಪರೀಕ್ಷೆ ನಡೆಸಲಾಗಿದೆ; ಎಲ್ಲ ಮಾರ್ಗಗಳ ಫಿಂಗರ್‌ಪ್ರಿಂಟ್‌ಗಳು ಒಂದೇ ಆಗಿವೆ.
+oignXavkiElLteQmacbNMw ASCII ಉದ್ದ 16: Myers 63.12 ns, ಸ್ಕೇಲರ್ ಡೈನಾಮಿಕ್ ಪ್ರೋಗ್ರಾಮಿಂಗ್ 250.68 ns (3.97 ಪಟ್ಟು ವೇಗವರ್ಧನೆ)
+X9pvSvHBolBCHBOpUGVqvQ ASCII ಉದ್ದ 64: Myers 277.41 ns, ಸ್ಕೇಲರ್ ಡೈನಾಮಿಕ್ ಪ್ರೋಗ್ರಾಮಿಂಗ್ 3581.13 ns (12.91 ಪಟ್ಟು ವೇಗವರ್ಧನೆ)
+f1OnNSezDMN7ju_oerTTCw ASCII ಉದ್ದ 128: Myers 857.79 ns, ಸ್ಕೇಲರ್ ಡೈನಾಮಿಕ್ ಪ್ರೋಗ್ರಾಮಿಂಗ್ 18604.90 ns (21.69 ಪಟ್ಟು ವೇಗವರ್ಧನೆ)
+phY_bjTurRG1pPh1mc7FPQ ASCII ಉದ್ದ 255: Myers 2176.60 ns, ಸ್ಕೇಲರ್ ಡೈನಾಮಿಕ್ ಪ್ರೋಗ್ರಾಮಿಂಗ್ 69448.55 ns (31.91 ಪಟ್ಟು ವೇಗವರ್ಧನೆ)
+NA24USErAqTO8huZEYaxyg Unicode ಉದ್ದ 16: ಅಕ್ಷರ ಸ್ಲೈಸ್ 80.02 ns, ಸ್ಟ್ರಿಂಗ್ 122.71 ns, ಸ್ಕೇಲರ್ ಡೈನಾಮಿಕ್ ಪ್ರೋಗ್ರಾಮಿಂಗ್ 337.07 ns (4.21 ಪಟ್ಟು ವೇಗವರ್ಧನೆ)
+L8zjXGHNW8lsDUlpB00lcQ Unicode ಉದ್ದ 64: ಅಕ್ಷರ ಸ್ಲೈಸ್ 369.12 ns, ಸ್ಟ್ರಿಂಗ್ 650.58 ns, ಸ್ಕೇಲರ್ ಡೈನಾಮಿಕ್ ಪ್ರೋಗ್ರಾಮಿಂಗ್ 4393.22 ns (11.90 ಪಟ್ಟು ವೇಗವರ್ಧನೆ)
+7eUPMVK9n3OC-XJal2BDPQ Unicode ಉದ್ದ 128: ಅಕ್ಷರ ಸ್ಲೈಸ್ 1620.96 ns, ಸ್ಟ್ರಿಂಗ್ 1163.87 ns, ಸ್ಕೇಲರ್ ಡೈನಾಮಿಕ್ ಪ್ರೋಗ್ರಾಮಿಂಗ್ 18795.30 ns (11.60 ಪಟ್ಟು ವೇಗವರ್ಧನೆ)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode ಉದ್ದ 255: ಅಕ್ಷರ ಸ್ಲೈಸ್ 3309.11 ns, ಸ್ಟ್ರಿಂಗ್ 4949.59 ns, ಸ್ಕೇಲರ್ ಡೈನಾಮಿಕ್ ಪ್ರೋಗ್ರಾಮಿಂಗ್ 72872.69 ns (22.02 ಪಟ್ಟು ವೇಗವರ್ಧನೆ)
+Zxn2JGyzURmsqq3cRF19dA ಹಂಚಿಕೆ ಪೂರ್ವಪ್ರತ್ಯಯ 256 ಬೈಟ್‌ಗಳು (ಸ್ಥಾನ 240ರಲ್ಲಿ ಅಸಂಗತಿ): ವೆಕ್ಟರ್ ಮಾರ್ಗ 6.69 ns, ಸ್ಕೇಲರ್ ಮಾರ್ಗ 95.93 ns (14.33 ಪಟ್ಟು ವೇಗವರ್ಧನೆ)
+_GojbSemJblchqyzfyB9cg # ವೈಶಿಷ್ಟ್ಯಗಳು
+pYHIpbkmjYm_W7STssqI8Q ಹಂಚಿಕೆ ಪೂರ್ವಪ್ರತ್ಯಯ ಮತ್ತು ಹಂಚಿಕೆ ಪ್ರತ್ಯಯಗಳನ್ನು ಮೊದಲು SIMD ಮೂಲಕ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ; UTF-8 ಸ್ಟ್ರಿಂಗ್‌ಗಳನ್ನು ಅಕ್ಷರ ಗಡಿಗಳಲ್ಲಿ ಸಂಯೋಜಿಸಿ, ಮುಖ್ಯ ಗಣನೆಯ ಉದ್ದವನ್ನು ಕಡಿಮೆ ಮಾಡಲಾಗುತ್ತದೆ
+gQLbBjFER19ap-HzKythfA ಏಕ-ಖರ್ಚು ಸಂದರ್ಭಗಳಲ್ಲಿ Myers ಬಿಟ್-ಸಮಾನಾಂತರ ಅಲ್ಗಾರಿದಮ್ ಅನ್ನು ಬಳಸಲಾಗುತ್ತದೆ: ಲಘು ಇನ್‌ಪುಟ್‌ಗಳು ಏಕ-ವರ್ಡ್ ಮಾರ್ಗವನ್ನು ತೆಗೆದುಕೊಳ್ಳುತ್ತವೆ, ಮಧ್ಯಮ ಇನ್‌ಪುಟ್‌ಗಳು ಸ್ಟ್ಯಾಕ್‌ ಮಹಾ-ವರ್ಡ್ ಬ್ಲಾಕ್‌ಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳುತ್ತವೆ, ಅತಿ ದೀರ್ಘ ಇನ್‌ಪುಟ್‌ಗಳು `alloc` ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ ಹೀಪ್ ಅಲೋಕೇಶನ್‌ಗೆ ಹಿಂಜರಿಕೆ ಮಾಡಿಕೊಳ್ಳುತ್ತವೆ
+zfZ1J0T6GXAO2Rfy4c6uRg ಯಾವುದೇ ಋಣೇತರ ಸೇರಿಸುವಿಕೆ, ಅಳಿಸುವಿಕೆ ಮತ್ತು ಬದಲಾಯಿಸುವಿಕೆ ತೂಕಗಳು ಹಾಗೂ ಥ್ರೆಶೋಲ್ಡ್ ಕಟ್‌ಆಫ್ ಅನ್ನು ಬೆಂಬಲಿಸುತ್ತದೆ; ವಾಸ್ತವದ ವಿಕರ್ಣ ಸರಿತದ ಆಧಾರದಲ್ಲಿ ಬ್ಯಾಂಡ್‌ವಿಡ್ತ್ ಅನ್ನು ನಿಯಂತ್ರಿಸಿ, ಶೂನ್ಯ-ಖರ್ಚು ಮತ್ತು ಅಸಮಮಿತ ತೂಕಗಳನ್ನು ಸರಿಯಾಗಿ ನಿರ್ವಹಿಸುತ್ತದೆ
+9zoYO1cE9Sh8qL-p4IQdrQ ಪೂರ್ಣ ಸುರಕ್ಷಿತ Rust ಅನುಷ್ಠಾನ; ಯಾವುದೇ `unsafe` ಇಲ್ಲ. `alloc` ಅನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿದರೂ ಸ್ಟ್ಯಾಕ್ ಸಾಮರ್ಥ್ಯದೊಳಗೆ ಯಾವುದೇ ಅಲೋಕೇಶನ್ ಇಲ್ಲದೆ ಚಲಿಸಬಲ್ಲದು
+d43qQInY_dId-WEfcYtS-g # ಬಳಕೆ ಪ್ರದರ್ಶನ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // ಏಕ-ಖರ್ಚು ಬೈಟ್ ಎಡಿಟಿಂಗ್ ದೂರ (Myers ಬಿಟ್-ಸಮಾನಾಂತರ).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD ಹಂಚಿಕೆ ಪೂರ್ವಪ್ರತ್ಯಯ ಮತ್ತು ಹಂಚಿಕೆ ಪ್ರತ್ಯಯದ ಉದ್ದ.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 ಸ್ಟ್ರಿಂಗ್‌ನ Unicode ಎಡಿಟಿಂಗ್ ದೂರ.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // PostgreSQL ಅರ್ಥವಿಧಾನಕ್ಕೆ ಹೊಂದುವ ತೂಕಿತ Levenshtein ದೂರ.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // ಋಣಾತ್ಮಕ ತೂಕಗಳನ್ನು ನಿರಾಕರಿಸುತ್ತದೆ.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ಇಂಟರ್‌ಫೇಸ್ ವಿವರಣೆ
+qgQ_15340ILnZInoaZeItQ `Cost`: ಋಣೇತರ ಕಾರ್ಯಾಚರಣೆ ತೂಕಗಳ ರಚನೆ; `ins`, `del`, `sub` ಫೀಲ್ಡ್‌ಗಳು ಹಾಗೂ `UNIT`, `new`, `try_new`, `is_unit` ಅನ್ನು ಒಳಗೊಂಡಿದೆ
+nIEnxrQg5C_Yd9unkcCEdA `Error`: ದೋಷ ಎನ್ಯುಮರೇಷನ್; `NegativeCost`, `InputTooLong`, `Overflow` ಅನ್ನು ಒಳಗೊಂಡಿದ್ದು, `Display` ಮತ್ತು `core::error::Error` ಅನ್ನು ಅನುಷ್ಠಾನಗೊಳಿಸುತ್ತದೆ
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: ಏಕ-ಖರ್ಚು ಬೈಟ್ ಸ್ಲೈಸ್ ಎಡಿಟಿಂಗ್ ದೂರ (`alloc` ವೈಶಿಷ್ಟ್ಯವನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಬೇಕು)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: ದೋಷವನ್ನು ಹಿಂತಿರುಗಿಸಬಲ್ಲ ಏಕ-ಖರ್ಚು ಎಡಿಟಿಂಗ್ ದೂರಗಳು; ಅಲೋಕೇಶನ್ ಇಲ್ಲದ `no_std` ಕರೆಗಳನ್ನು ಬೆಂಬಲಿಸುತ್ತವೆ
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: ಯಾವುದೇ ಋಣೇತರ ತೂಕಗಳ ಅಡಿಯಲ್ಲಿ ನಿಖರ ತೂಕಿತ ಎಡಿಟಿಂಗ್ ದೂರಗಳು
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: ಥ್ರೆಶೋಲ್ಡ್ ಕಟ್‌ಆಫ್ ಹೊಂದಿರುವ ತೂಕಿತ ಎಡಿಟಿಂಗ್ ದೂರಗಳು; `min(distance, max_d + 1)` ಅನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತವೆ
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: ವೆಕ್ಟರ್ ಸೂಚನೆಗಳ ಆಧಾರದಲ್ಲಿ ಅತಿ ದೀರ್ಘ ಹಂಚಿಕೆ ಬೈಟ್ ಪೂರ್ವಪ್ರತ್ಯಯ ಮತ್ತು ಪ್ರತ್ಯಯದ ಉದ್ದಗಳನ್ನು ಲೆಕ್ಕಹಾಕುತ್ತವೆ
+@README.md/gu/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg `no_std` ને સપોર્ટ કરતી Myers બિટ-પેરેલેલ એડિટિંગ ડિસ્ટન્સ અને Ukkonen બેન્ડ-આધારિત વેઇટેડ Levenshtein ડિસ્ટન્સ લાઇબ્રેરી, જેમાં [fearless_simd](https://crates.io/crates/fearless_simd) પર આધારિત શેર્ડ પ્રીફિક્સ-સફિક્સ સ્ટ્રિપિંગ અંતર્નિર્મિત છે.
+1vz4KD6pTFovqKSN1Giung યુનિટ-કોસ્ટ સ્થિતિઓમાં Myers બિટ-પેરેલેલ પાથ અપનાવવામાં આવે છે, બિન-નેગેટિવ કસ્ટમ વેઇટ્સ અને થ્રેશોલ્ડ ટ્રંકેશનની સ્થિતિઓમાં Ukkonen અસમમિત બેન્ડ ડાયનેમિક પ્રોગ્રામિંગ વપરાય છે; સેમેન્ટિક્સ PostgreSQL ના `levenshtein` અને `levenshtein_less_equal` સાથે સુસંગત છે.
+hSPAURM6WzjoR7hZLeSyMA # પ્રદર્શન મૂલ્યાંકન
+uSZNRs0DoaK0MBfMR6Pfcg મૂલ્યાંકન વાતાવરણ Apple M2 Max છે; `bench` કૉન્ફિગરેશન ફાઇલનો ઉપયોગ કરીને (સંપૂર્ણ લિંકિંગ સક્ષમ કરતી વખતે ઑપ્ટિમાઇઝેશન સાથે) વાસ્તવિક પરીક્ષણ કરવામાં આવ્યું છે, તમામ પાથના વેરિફિકેશન ફિંગરપ્રિન્ટ્સ સુસંગત છે.
+oignXavkiElLteQmacbNMw ASCII લંબાઈ 16: Myers 63.12 ns, સ્કેલર ડાયનેમિક પ્રોગ્રામિંગ 250.68 ns (3.97 ગણો વેગવધારો)
+X9pvSvHBolBCHBOpUGVqvQ ASCII લંબાઈ 64: Myers 277.41 ns, સ્કેલર ડાયનેમિક પ્રોગ્રામિંગ 3581.13 ns (12.91 ગણો વેગવધારો)
+f1OnNSezDMN7ju_oerTTCw ASCII લંબાઈ 128: Myers 857.79 ns, સ્કેલર ડાયનેમિક પ્રોગ્રામિંગ 18604.90 ns (21.69 ગણો વેગવધારો)
+phY_bjTurRG1pPh1mc7FPQ ASCII લંબાઈ 255: Myers 2176.60 ns, સ્કેલર ડાયનેમિક પ્રોગ્રામિંગ 69448.55 ns (31.91 ગણો વેગવધારો)
+NA24USErAqTO8huZEYaxyg Unicode લંબાઈ 16: કેરેક્ટર સ્લાઇસ 80.02 ns, સ્ટ્રિંગ 122.71 ns, સ્કેલર ડાયનેમિક પ્રોગ્રામિંગ 337.07 ns (4.21 ગણો વેગવધારો)
+L8zjXGHNW8lsDUlpB00lcQ Unicode લંબાઈ 64: કેરેક્ટર સ્લાઇસ 369.12 ns, સ્ટ્રિંગ 650.58 ns, સ્કેલર ડાયનેમિક પ્રોગ્રામિંગ 4393.22 ns (11.90 ગણો વેગવધારો)
+7eUPMVK9n3OC-XJal2BDPQ Unicode લંબાઈ 128: કેરેક્ટર સ્લાઇસ 1620.96 ns, સ્ટ્રિંગ 1163.87 ns, સ્કેલર ડાયનેમિક પ્રોગ્રામિંગ 18795.30 ns (11.60 ગણો વેગવધારો)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode લંબાઈ 255: કેરેક્ટર સ્લાઇસ 3309.11 ns, સ્ટ્રિંગ 4949.59 ns, સ્કેલર ડાયનેમિક પ્રોગ્રામિંગ 72872.69 ns (22.02 ગણો વેગવધારો)
+Zxn2JGyzURmsqq3cRF19dA શેર્ડ પ્રીફિક્સ 256 બાઇટ (સ્થાન 240 પર અમેચ): વેક્ટર પાથ 6.69 ns, સ્કેલર પાથ 95.93 ns (14.33 ગણો વેગવધારો)
+_GojbSemJblchqyzfyB9cg # સુવિધાઓ
+pYHIpbkmjYm_W7STssqI8Q શેર્ડ પ્રીફિક્સ અને શેર્ડ સફિક્સ પહેલાં SIMD દ્વારા સ્ટ્રિપ કરવામાં આવે છે, UTF-8 સ્ટ્રિંગ્સને કેરેક્ટર બાઉન્ડ્રી પર કન્વર્જ કરવામાં આવે છે, જેથી મુખ્ય ગણતરીની લંબાઈ ઘટે છે
+gQLbBjFER19ap-HzKythfA યુનિટ-કોસ્ટ માટે Myers બિટ-પેરેલેલ એલ્ગોરિધમ વપરાય છે: ટૂંકા ઇનપુટ માટે સિંગલ-વર્ડ પાથ, મધ્યમ ઇનપુટ માટે સ્ટેક પરના મલ્ટિવર્ડ બ્લોક્સ, અતિ-લાંબા ઇનપુટ માટે `alloc` સક્ષમ હોય ત્યારે હીપ-એલોકેશન તરફ રિગ્રેડ
+zfZ1J0T6GXAO2Rfy4c6uRg કોઈપણ બિન-નેગેટિવ ઇન્સર્શન, ડિલીશન અને સબ્સ્ટિટ્યુશન વેઇટ્સ તથા થ્રેશોલ્ડ ટ્રંકેશનને સપોર્ટ કરે છે; વાસ્તવિક ડાયેગોનલ ઑફસેટ અનુસાર બેન્ડવિડ્થ મર્યાદિત કરે છે, શૂન્ય-કોસ્ટ અને અસમમિત વેઇટ્સને યોગ્ય રીતે સંભાળે છે
+9zoYO1cE9Sh8qL-p4IQdrQ પૂર્ણપણે સલામત Rust અમલીકરણ, કોઈ `unsafe` નથી; `alloc` અક્ષમ હોય ત્યારે પણ સ્ટેક ક્ષમતાની અંદર બિન-એલોકેશન પ્રક્રિયા ચાલી શકે છે
+d43qQInY_dId-WEfcYtS-g # ઉપયોગનું પ્રદર્શન
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // યુનિટ-કોસ્ટ બાઇટ એડિટિંગ ડિસ્ટન્સ (Myers બિટ-પેરેલેલ).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD શેર્ડ પ્રીફિક્સ અને શેર્ડ સફિક્સની લંબાઈ.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 સ્ટ્રિંગનું Unicode એડિટિંગ ડિસ્ટન્સ.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("ચાઇનિઝ_ટેસ્ટ_પ્રીફિક્સ_અ_બ_ક_સફિક્સ", "ચાઇનિઝ_ટેસ્ટ_પ્રીફિક્સ_અ_દ_ક_એ_સફિક્સ").expect("વૈધ");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // PostgreSQL સેમેન્ટિક્સ સાથે સુસંગત વેઇટેડ Levenshtein ડિસ્ટન્સ.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // નેગેટિવ વેઇટ્સને નકારી નાખે છે.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ઇન્ટરફેસ વિવરણ
+qgQ_15340ILnZInoaZeItQ `Cost`: બિન-નેગેટિવ ઓપરેશન વેઇટ્સ સ્ટ્રક્ચર, જેમાં `ins`, `del`, `sub` ફિલ્ડ્સ તથા `UNIT`, `new`, `try_new`, `is_unit` સામેલ છે
+nIEnxrQg5C_Yd9unkcCEdA `Error`: એરર એન્યુમરેશન, જે `NegativeCost`, `InputTooLong`, `Overflow`ને આવરી લે છે; `Display` અને `core::error::Error` અમલીકૃત કરે છે
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: યુનિટ-કોસ્ટ બાઇટ સ્લાઇસ એડિટિંગ ડિસ્ટન્સ (`alloc` ફીચર સક્ષમ કરવું જરૂરી છે)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: એરર પાછું આપી શકતી યુનિટ-કોસ્ટ એડિટિંગ ડિસ્ટન્સ; બિન-એલોકેશન `no_std` કૉલ્સને સપોર્ટ કરે છે
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: કોઈપણ બિન-નેગેટિવ વેઇટ્સ હેઠળનું ચોક્કસ વેઇટેડ એડિટિંગ ડિસ્ટન્સ
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: થ્રેશોલ્ડ ટ્રંકેશન સાથેનું વેઇટેડ એડિટિંગ ડિસ્ટન્સ, જે `min(distance, max_d + 1)` પાછું આપે છે
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: વેક્ટર ઇન્સ્ટ્રક્શન આધારિત સૌથી લાંબા શેર્ડ બાઇટ પ્રીફિક્સ અને સફિક્સની લંબાઈની ગણતરી
+@README.md/ko/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg `no_std`를 지원하는 Myers 비트 병렬 편집 거리 및 Ukkonen 밴드 기반 가중 Levenshtein 거리 라이브러리로, [fearless_simd](https://crates.io/crates/fearless_simd) 기반의 공유 접두사/접미사 제거를 내장합니다.
+1vz4KD6pTFovqKSN1Giung 단일 비용 시나리오에서는 Myers 비트 병렬 경로를, 음이 아닌 사용자 정의 가중치 및 임계값 절단 시나리오에서는 Ukkonen 비대칭 밴드 동적 계획법을 사용합니다. 의미론은 PostgreSQL의 `levenshtein` 및 `levenshtein_less_equal`과 일치합니다.
+hSPAURM6WzjoR7hZLeSyMA # 성능 평가
+uSZNRs0DoaK0MBfMR6Pfcg 평가 환경은 Apple M2 Max이며, `bench` 구성 파일(전체 링크 시 최적화)을 사용하여 실측했으며, 모든 경로 검증 지문이 일치합니다.
+oignXavkiElLteQmacbNMw ASCII 길이 16: Myers 63.12 ns, 스칼라 동적 계획법 250.68 ns（3.97배 가속）
+X9pvSvHBolBCHBOpUGVqvQ ASCII 길이 64: Myers 277.41 ns, 스칼라 동적 계획법 3581.13 ns（12.91배 가속）
+f1OnNSezDMN7ju_oerTTCw ASCII 길이 128: Myers 857.79 ns, 스칼라 동적 계획법 18604.90 ns（21.69배 가속）
+phY_bjTurRG1pPh1mc7FPQ ASCII 길이 255: Myers 2176.60 ns, 스칼라 동적 계획법 69448.55 ns（31.91배 가속）
+NA24USErAqTO8huZEYaxyg Unicode 길이 16: 문자 슬라이스 80.02 ns, 문자열 122.71 ns, 스칼라 동적 계획법 337.07 ns（4.21배 가속）
+L8zjXGHNW8lsDUlpB00lcQ Unicode 길이 64: 문자 슬라이스 369.12 ns, 문자열 650.58 ns, 스칼라 동적 계획법 4393.22 ns（11.90배 가속）
+7eUPMVK9n3OC-XJal2BDPQ Unicode 길이 128: 문자 슬라이스 1620.96 ns, 문자열 1163.87 ns, 스칼라 동적 계획법 18795.30 ns（11.60배 가속）
+-tDOmL2a_dYDr4u4Q4SYDw Unicode 길이 255: 문자 슬라이스 3309.11 ns, 문자열 4949.59 ns, 스칼라 동적 계획법 72872.69 ns（22.02배 가속）
+Zxn2JGyzURmsqq3cRF19dA 공유 접두사 256바이트（240번째 위치에서 불일치）: 벡터 경로 6.69 ns, 스칼라 경로 95.93 ns（14.33배 가속）
+_GojbSemJblchqyzfyB9cg # 기능
+pYHIpbkmjYm_W7STssqI8Q 공유 접두사 및 공유 접미사는 먼저 SIMD로 제거하고, UTF-8 문자열은 문자 경계에 맞춰 수렴하여 핵심 계산 길이를 줄입니다
+gQLbBjFER19ap-HzKythfA 단일 비용에는 Myers 비트 병렬 알고리즘을 사용합니다. 짧은 입력은 단일 바이트 경로를, 중간 길이의 입력은 스택 기반 다중 바이트 블록을, 매우 긴 입력은 `alloc`이 활성화된 경우 힙 할당으로 회귀합니다
+zfZ1J0T6GXAO2Rfy4c6uRg 임의의 음이 아닌 삽입/삭제/치환 가중치 및 임계값 절단을 지원하며, 실제 대각선 오프셋에 따라 대역폭을 제한하고 0 비용 및 비대칭 가중치를 올바르게 처리합니다
+9zoYO1cE9Sh8qL-p4IQdrQ 순수한 안전 Rust 구현으로 `unsafe`를 전혀 사용하지 않으며, `alloc`을 비활성화해도 스택 용량 내에서 할당 없이 실행할 수 있습니다
+d43qQInY_dId-WEfcYtS-g # 사용 예시
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // 단일 비용 바이트 편집 거리（Myers 비트 병렬）.
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD 공유 접두사 및 공유 접미사 길이.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 문자열 Unicode 편집 거리.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("중문 테스트 접두사_갑을병_접미사", "중문 테스트 접두사_갑정병무_접미사").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // PostgreSQL 의미론과 정렬된 가중 Levenshtein 거리.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // 음수 가중치 거부.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # 인터페이스 설명
+qgQ_15340ILnZInoaZeItQ `Cost`: 음이 아닌 연산 가중치 구조체로, `ins`, `del`, `sub` 필드 및 `UNIT`, `new`, `try_new`, `is_unit`을 포함합니다
+nIEnxrQg5C_Yd9unkcCEdA `Error`: 오류 열거형으로, `NegativeCost`, `InputTooLong`, `Overflow`를 포함하며 `Display` 및 `core::error::Error`를 구현합니다
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: 단일 비용 바이트 슬라이스 편집 거리（`alloc` 기능 활성화 필요）
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: 오류를 반환할 수 있는 단일 비용 편집 거리로, 할당 없는 `no_std` 호출을 지원합니다
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: 임의의 음이 아닌 가중치 하의 정확한 가중 편집 거리
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: 임계값 절단이 적용된 가중 편집 거리로, `min(distance, max_d + 1)`을 반환합니다
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: 벡터 명령어를 기반으로 최장 공유 바이트 접두사 및 접미사 길이를 계산합니다
+@README.md/pa/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg `no_std` ਦਾ ਸਮਰਥਨ ਕਰਨ ਵਾਲੀ Myers ਬਿਟ-ਸਮਾਂਤਰ ਸੰਪਾਦਨ-ਦੂਰੀ ਅਤੇ Ukkonen ਪੱਟ-ਆਧਾਰਿਤ ਭਾਰਿਤ Levenshtein ਦੂਰੀ ਲਾਇਬ੍ਰੇਰੀ, [fearless_simd](https://crates.io/crates/fearless_simd) ਉੱਤੇ ਆਧਾਰਿਤ ਸਾਂਝੇ ਉਪਸਰਗ-ਪ੍ਰਤਿਸਰਗ ਹਟਾਉਣ ਦੀ ਸਹੂਲਤ ਅੰਦਰੂਨੀ ਤੌਰ 'ਤੇ ਸ਼ਾਮਲ ਹੈ।
+1vz4KD6pTFovqKSN1Giung ਇਕਾਈ-ਲਾਗਤ ਸਥਿਤੀਆਂ ਵਿੱਚ Myers ਬਿਟ-ਸਮਾਂਤਰ ਪਥ ਅਪਣਾਇਆ ਜਾਂਦਾ ਹੈ, ਗੈਰ-ਨਕਾਰਾਤਮਕ ਕਸਟਮ ਭਾਰ ਅਤੇ ਥ੍ਰੈਸ਼ਹੋਲਡ ਕਟਆਫ਼ ਵਾਲੀਆਂ ਸਥਿਤੀਆਂ ਵਿੱਚ Ukkonen ਅਸਮਮਿਤ ਪੱਟ-ਆਧਾਰਿਤ ਡਾਇਨਾਮਿਕ ਪ੍ਰੋਗਰਾਮਿੰਗ ਅਪਣਾਇਆ ਜਾਂਦਾ ਹੈ; ਅਰਥ PostgreSQL ਦੇ `levenshtein` ਅਤੇ `levenshtein_less_equal` ਨਾਲ ਮੇਲ ਖਾਂਦੇ ਹਨ।
+hSPAURM6WzjoR7hZLeSyMA # ਪ੍ਰਦਰਸ਼ਨ ਮੁਲਾਂਕਣ
+uSZNRs0DoaK0MBfMR6Pfcg ਮੁਲਾਂਕਣ ਵਾਤਾਵਰਣ Apple M2 Max ਹੈ, `bench` ਪ੍ਰੋਫਾਈਲ (ਪੂਰੀ ਲਿੰਕਿੰਗ ਨਾਲ ਆਪਟੀਮਾਈਜ਼ੇਸ਼ਨ) ਵਰਤ ਕੇ ਅਸਲ ਮਾਪ ਕੀਤੇ ਗਏ, ਸਾਰੇ ਪਥਾਂ ਦੀਆਂ ਜਾਂਚ ਫਿੰਗਰਪ੍ਰਿੰਟ ਇੱਕੋ ਜਿਹੀਆਂ ਹਨ।
+oignXavkiElLteQmacbNMw ASCII ਲੰਬਾਈ 16: Myers 63.12 ns, ਸਕੇਲਰ ਡਾਇਨਾਮਿਕ ਪ੍ਰੋਗਰਾਮਿੰਗ 250.68 ns (3.97 ਗੁਣਾ ਤੇਜ਼)
+X9pvSvHBolBCHBOpUGVqvQ ASCII ਲੰਬਾਈ 64: Myers 277.41 ns, ਸਕੇਲਰ ਡਾਇਨਾਮਿਕ ਪ੍ਰੋਗਰਾਮਿੰਗ 3581.13 ns (12.91 ਗੁਣਾ ਤੇਜ਼)
+f1OnNSezDMN7ju_oerTTCw ASCII ਲੰਬਾਈ 128: Myers 857.79 ns, ਸਕੇਲਰ ਡਾਇਨਾਮਿਕ ਪ੍ਰੋਗਰਾਮਿੰਗ 18604.90 ns (21.69 ਗੁਣਾ ਤੇਜ਼)
+phY_bjTurRG1pPh1mc7FPQ ASCII ਲੰਬਾਈ 255: Myers 2176.60 ns, ਸਕੇਲਰ ਡਾਇਨਾਮਿਕ ਪ੍ਰੋਗਰਾਮਿੰਗ 69448.55 ns (31.91 ਗੁਣਾ ਤੇਜ਼)
+NA24USErAqTO8huZEYaxyg Unicode ਲੰਬਾਈ 16: ਕੈਰੈਕਟਰ ਸਲਾਈਸ 80.02 ns, ਸਟ੍ਰਿੰਗ 122.71 ns, ਸਕੇਲਰ ਡਾਇਨਾਮਿਕ ਪ੍ਰੋਗਰਾਮਿੰਗ 337.07 ns (4.21 ਗੁਣਾ ਤੇਜ਼)
+L8zjXGHNW8lsDUlpB00lcQ Unicode ਲੰਬਾਈ 64: ਕੈਰੈਕਟਰ ਸਲਾਈਸ 369.12 ns, ਸਟ੍ਰਿੰਗ 650.58 ns, ਸਕੇਲਰ ਡਾਇਨਾਮਿਕ ਪ੍ਰੋਗਰਾਮਿੰਗ 4393.22 ns (11.90 ਗੁਣਾ ਤੇਜ਼)
+7eUPMVK9n3OC-XJal2BDPQ Unicode ਲੰਬਾਈ 128: ਕੈਰੈਕਟਰ ਸਲਾਈਸ 1620.96 ns, ਸਟ੍ਰਿੰਗ 1163.87 ns, ਸਕੇਲਰ ਡਾਇਨਾਮਿਕ ਪ੍ਰੋਗਰਾਮਿੰਗ 18795.30 ns (11.60 ਗੁਣਾ ਤੇਜ਼)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode ਲੰਬਾਈ 255: ਕੈਰੈਕਟਰ ਸਲਾਈਸ 3309.11 ns, ਸਟ੍ਰਿੰਗ 4949.59 ns, ਸਕੇਲਰ ਡਾਇਨਾਮਿਕ ਪ੍ਰੋਗਰਾਮਿੰਗ 72872.69 ns (22.02 ਗੁਣਾ ਤੇਜ਼)
+Zxn2JGyzURmsqq3cRF19dA ਸਾਂਝਾ ਉਪਸਰਗ 256 ਬਾਈਟ (ਸਥਾਨ 240 'ਤੇ ਅਸੰਗਤੀ): ਵੈਕਟਰ ਪਥ 6.69 ns, ਸਕੇਲਰ ਪਥ 95.93 ns (14.33 ਗੁਣਾ ਤੇਜ਼)
+_GojbSemJblchqyzfyB9cg # ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ
+pYHIpbkmjYm_W7STssqI8Q ਸਾਂਝੇ ਉਪਸਰਗ ਅਤੇ ਸਾਂਝੇ ਪ੍ਰਤਿਸਰਗ ਪਹਿਲਾਂ SIMD ਰਾਹੀਂ ਹਟਾਏ ਜਾਂਦੇ ਹਨ, UTF-8 ਸਟ੍ਰਿੰਗਾਂ ਕੈਰੈਕਟਰ ਸੀਮਾਵਾਂ 'ਤੇ ਸੰਗਤ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ, ਜਿਸ ਨਾਲ ਮੁੱਖ ਗਣਨਾ ਦੀ ਲੰਬਾਈ ਘਟਦੀ ਹੈ
+gQLbBjFER19ap-HzKythfA ਇਕਾਈ-ਲਾਗਤ ਲਈ Myers ਬਿਟ-ਸਮਾਂਤਰ ਐਲਗੋਰਿਦਮ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ: ਛੋਟੇ ਇਨਪੁੱਟ ਲਈ ਇੱਕ-ਵਰਡ ਪਥ, ਮੱਧਮ ਇਨਪੁੱਟ ਲਈ ਸਟੈਕ ਉੱਤੇ ਬਹੁ-ਵਰਡ ਬਲਾਕ, ਬਹੁਤ ਲੰਬੇ ਇਨਪੁੱਟ ਲਈ `alloc` ਚਾਲੂ ਹੋਣ 'ਤੇ ਹੀਪ ਐਲੋਕੇਸ਼ਨ 'ਤੇ ਵਾਪਸੀ
+zfZ1J0T6GXAO2Rfy4c6uRg ਕਿਸੇ ਵੀ ਗੈਰ-ਨਕਾਰਾਤਮਕ ਇਨਸਰਸ਼ਨ, ਡਿਲੀਸ਼ਨ ਅਤੇ ਸਬਸਟੀਟਿਊਸ਼ਨ ਭਾਰਾਂ ਅਤੇ ਥ੍ਰੈਸ਼ਹੋਲਡ ਕਟਆਫ਼ ਨੂੰ ਸਮਰਥਨ ਦਿੰਦਾ ਹੈ; ਅਸਲ ਡਾਇਗਨਲ ਆਫਸੈੱਟ ਅਨੁਸਾਰ ਬੈਂਡਵਿਡਥ ਨੂੰ ਸੀਮਿਤ ਕਰਦਾ ਹੈ ਅਤੇ ਸਿਫ਼ਰ-ਲਾਗਤ ਤੇ ਅਸਮਮਿਤ ਭਾਰਾਂ ਨੂੰ ਸਹੀ ਢੰਗ ਨਾਲ ਸੰਭਾਲਦਾ ਹੈ
+9zoYO1cE9Sh8qL-p4IQdrQ ਪੂਰੀ ਤਰ੍ਹਾਂ ਸੁਰੱਖਿਅਤ Rust ਕਾਰਜਾਨਵਿਏਂਟ, ਬਿਨਾਂ ਕਿਸੇ `unsafe` ਦੇ; `alloc` ਨੂੰ ਅਕਾਰਜ ਕਰਨ 'ਤੇ ਵੀ ਸਟੈਕ ਸਮਰੱਥਾ ਦੇ ਅੰਦਰ ਬਿਨਾਂ ਐਲੋਕੇਸ਼ਨ ਚੱਲ ਸਕਦਾ ਹੈ
+d43qQInY_dId-WEfcYtS-g # ਵਰਤੋਂ ਦੀ ਨਮੂਨਾ-ਦਰਸ਼ਨਾ
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // ਇਕਾਈ-ਲਾਗਤ ਬਾਈਟ ਸੰਪਾਦਨ-ਦੂਰੀ (Myers ਬਿਟ-ਸਮਾਂਤਰ)।
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD ਦੁਆਰਾ ਸਾਂਝੇ ਉਪਸਰਗ ਅਤੇ ਸਾਂਝੇ ਪ੍ਰਤਿਸਰਗ ਦੀ ਲੰਬਾਈ।
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 ਸਟ੍ਰਿੰਗ ਦੀ Unicode ਸੰਪਾਦਨ-ਦੂਰੀ।
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // PostgreSQL ਦੇ ਅਰਥਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦੀ ਭਾਰਿਤ Levenshtein ਦੂਰੀ।
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // ਨਕਾਰਾਤਮਕ ਭਾਰਾਂ ਨੂੰ ਅਸਵੀਕਾਰ ਕਰਦਾ ਹੈ।
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ਇੰਟਰਫੇਸ ਵਿਵਰਣ
+qgQ_15340ILnZInoaZeItQ `Cost`: ਗੈਰ-ਨਕਾਰਾਤਮਕ ਓਪਰੇਸ਼ਨ ਭਾਰਾਂ ਵਾਲੀ ਸਟ੍ਰਕਚਰ, ਜਿਸ ਵਿੱਚ `ins`, `del`, `sub` ਫੀਲਡ ਅਤੇ `UNIT`, `new`, `try_new`, `is_unit` ਸ਼ਾਮਲ ਹਨ
+nIEnxrQg5C_Yd9unkcCEdA `Error`: ਤਰੁੱਟੀ ਐਨਿਊਮ, ਜਿਸ ਵਿੱਚ `NegativeCost`, `InputTooLong`, `Overflow` ਸ਼ਾਮਲ ਹਨ ਅਤੇ ਜੋ `Display` ਤੇ `core::error::Error` ਨੂੰ ਲਾਗੂ ਕਰਦਾ ਹੈ
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: ਇਕਾਈ-ਲਾਗਤ ਬਾਈਟ ਸਲਾਈਸ ਸੰਪਾਦਨ-ਦੂਰੀ (`alloc` ਵਿਸ਼ੇਸ਼ਤਾ ਚਾਲੂ ਕਰਨੀ ਲਾਜ਼ਮੀ ਹੈ)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: ਤਰੁੱਟੀ ਵਾਪਸ ਕਰ ਸਕਣ ਵਾਲੀਆਂ ਇਕਾਈ-ਲਾਗਤ ਸੰਪਾਦਨ-ਦੂਰੀਆਂ, ਜੋ ਬਿਨਾਂ ਐਲੋਕੇਸ਼ਨ ਵਾਲੇ `no_std` ਕਾਲਾਂ ਨੂੰ ਸਮਰਥਨ ਦਿੰਦੀਆਂ ਹਨ
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: ਕਿਸੇ ਵੀ ਗੈਰ-ਨਕਾਰਾਤਮਕ ਭਾਰ ਹੇਠ ਸਟੀਕ ਭਾਰਿਤ ਸੰਪਾਦਨ-ਦੂਰੀਆਂ
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: ਥ੍ਰੈਸ਼ਹੋਲਡ ਕਟਆਫ਼ ਵਾਲੀਆਂ ਭਾਰਿਤ ਸੰਪਾਦਨ-ਦੂਰੀਆਂ, ਜੋ `min(distance, max_d + 1)` ਵਾਪਸ ਕਰਦੀਆਂ ਹਨ
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: ਵੈਕਟਰ ਨਿਰਦੇਸ਼ਾਂ ਦੇ ਆਧਾਰ 'ਤੇ ਸਭ ਤੋਂ ਲੰਬੇ ਸਾਂਝੇ ਬਾਈਟ ਉਪਸਰਗ ਅਤੇ ਪ੍ਰਤਿਸਰਗ ਦੀ ਲੰਬਾਈ ਦੀ ਗਣਨਾ ਕਰਦੇ ਹਨ
+@README.md/no/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Bibliotek for Myers bitparallell redigeringsavstand og Ukkonen-båndvektet Levenshtein-avstand med `no_std`-støtte, med innebygd felles prefix- og suffix-stripping basert på [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung Enhetskostnadstilfeller bruker Myers bitparallel sti, mens ikke-negative brukerddefinede vekter og terskelavkapping bruker Ukkonen asymmetrisk båndbasert dynamisk programmering; semantikk er i tråd med PostgreSQL `levenshtein` og `levenshtein_less_equal`.
+hSPAURM6WzjoR7hZLeSyMA # Ytelsestesting
+uSZNRs0DoaK0MBfMR6Pfcg Testmiljø: Apple M2 Max, målt med `bench`-profil (optimalisering ved fullstendig kobling), alle stier gir konsistente valideringsfingeraftrykk.
+oignXavkiElLteQmacbNMw ASCII-lengde 16: Myers 63.12 ns, skalar dynamisk programmering 250.68 ns (3.97× raskere)
+X9pvSvHBolBCHBOpUGVqvQ ASCII-lengde 64: Myers 277.41 ns, skalar dynamisk programmering 3581.13 ns (12.91× raskere)
+f1OnNSezDMN7ju_oerTTCw ASCII-lengde 128: Myers 857.79 ns, skalar dynamisk programmering 18604.90 ns (21.69× raskere)
+phY_bjTurRG1pPh1mc7FPQ ASCII-lengde 255: Myers 2176.60 ns, skalar dynamisk programmering 69448.55 ns (31.91× raskere)
+NA24USErAqTO8huZEYaxyg Unicode-lengde 16: karakter-slicing 80.02 ns, streng 122.71 ns, skalar dynamisk programmering 337.07 ns (4.21× raskere)
+L8zjXGHNW8lsDUlpB00lcQ Unicode-lengde 64: karakter-slicing 369.12 ns, streng 650.58 ns, skalar dynamisk programmering 4393.22 ns (11.90× raskere)
+7eUPMVK9n3OC-XJal2BDPQ Unicode-lengde 128: karakter-slicing 1620.96 ns, streng 1163.87 ns, skalar dynamisk programmering 18795.30 ns (11.60× raskere)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode-lengde 255: karakter-slicing 3309.11 ns, streng 4949.59 ns, skalar dynamisk programmering 72872.69 ns (22.02× raskere)
+Zxn2JGyzURmsqq3cRF19dA Felles prefiks 256 byte (mismatch ved posisjon 240): vektorsti 6.69 ns, skalar sti 95.93 ns (14.33× raskere)
+_GojbSemJblchqyzfyB9cg # Egenskaper
+pYHIpbkmjYm_W7STssqI8Q Felles prefiks og suffiks strippes først med SIMD, UTF-8-strenge konvergeres ved karaktergrenser, noe som reduserer lengden på kjerneberegningsdelen
+gQLbBjFER19ap-HzKythfA Enhetskostnad bruker Myers bitparallell algoritme: korte innganger bruker enkeltordssti, mellomstore innganger bruker stakkbaserte flerordsblokker, ekstra lange innganger faller tilbake til heap-allokering når `alloc` er aktivert
+zfZ1J0T6GXAO2Rfy4c6uRg Støtter vilkårlige ikke-negative insetting-, sletting- og substitutionsvekter og terskelavkapping, båndbredde begrenses av faktisk diagonalforflytning, korrekt håndtering av nullkostnad og asymmetriske vekter
+9zoYO1cE9Sh8qL-p4IQdrQ Rent, sikker Rust-implementasjon, null `unsafe`, kjører uten allokering innenfor stakkens kapasitet når `alloc` er deaktivert
+d43qQInY_dId-WEfcYtS-g # Bruksdemo
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Enhetskostnads byte-redigeringsavstand (Myers bitparallell).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD-felles prefiks- og sufficklengde.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8-strengs Unicode-redigeringsavstand.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("kinesisk_testprefiks_甲乙丙_suffiks", "kinesisk_testprefiks_甲丁丙戊_suffiks").expect("gyldig");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Vektet Levenshtein-avstand i tråd med PostgreSQL-semantikk.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Negative vekter avvises.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Grensesnittbeskrivelse
+qgQ_15340ILnZInoaZeItQ `Cost`: struktur for ikke-negative operasjonsvekter, inneholder feltene `ins`, `del`, `sub` samt `UNIT`, `new`, `try_new`, `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: feil-enum som dekker `NegativeCost`, `InputTooLong`, `Overflow`, implementerer `Display` og `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: enhetskostnads byte-slicing redigeringsavstand (krever at `alloc`-feature er aktivert)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: enhetskostnads redigeringsavstand som kan returnere feil, støtter allokering-fri `no_std`-kalling
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: presis vektet redigeringsavstand for vilkårlige ikke-negative vekter
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: vektet redigeringsavstand med terskelavkapping, returnerer `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: beregner lengden på lengst felles byte-prefiks og suffiks basert på vektorinstruksjoner
+@README.md/ja/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg `no_std` 対応の Myers ビット並列編集距離および Ukkonen 帯状重み付き Levenshtein 距離ライブラリ。[fearless_simd](https://crates.io/crates/fearless_simd) ベースの共有接頭辞・接尾辞除去を内蔵。
+1vz4KD6pTFovqKSN1Giung 単位コストのシナリオでは Myers のビット並列パスを、非負のカスタム重みおよび閾値打ち切りのシナリオでは Ukkonen の非対称帯状動的計画法を使用。セマンティクスは PostgreSQL の `levenshtein` および `levenshtein_less_equal` と一致。
+hSPAURM6WzjoR7hZLeSyMA # パフォーマンス評価
+uSZNRs0DoaK0MBfMR6Pfcg 評価環境は Apple M2 Max。`bench` 設定ファイル（フルリンク時に最適化を有効）で実測し、全パスの検証指紋が一致。
+oignXavkiElLteQmacbNMw ASCII 長さ 16：Myers 63.12 ns、スカラー動的計画法 250.68 ns（3.97 倍高速化）
+X9pvSvHBolBCHBOpUGVqvQ ASCII 長さ 64：Myers 277.41 ns、スカラー動的計画法 3581.13 ns（12.91 倍高速化）
+f1OnNSezDMN7ju_oerTTCw ASCII 長さ 128：Myers 857.79 ns、スカラー動的計画法 18604.90 ns（21.69 倍高速化）
+phY_bjTurRG1pPh1mc7FPQ ASCII 長さ 255：Myers 2176.60 ns、スカラー動的計画法 69448.55 ns（31.91 倍高速化）
+NA24USErAqTO8huZEYaxyg Unicode 長さ 16：文字スライス 80.02 ns、文字列 122.71 ns、スカラー動的計画法 337.07 ns（4.21 倍高速化）
+L8zjXGHNW8lsDUlpB00lcQ Unicode 長さ 64：文字スライス 369.12 ns、文字列 650.58 ns、スカラー動的計画法 4393.22 ns（11.90 倍高速化）
+7eUPMVK9n3OC-XJal2BDPQ Unicode 長さ 128：文字スライス 1620.96 ns、文字列 1163.87 ns、スカラー動的計画法 18795.30 ns（11.60 倍高速化）
+-tDOmL2a_dYDr4u4Q4SYDw Unicode 長さ 255：文字スライス 3309.11 ns、文字列 4949.59 ns、スカラー動的計画法 72872.69 ns（22.02 倍高速化）
+Zxn2JGyzURmsqq3cRF19dA 共有接頭辞 256 バイト（位置 240 で不一致）：ベクトルパス 6.69 ns、スカラーパス 95.93 ns（14.33 倍高速化）
+_GojbSemJblchqyzfyB9cg # 機能
+pYHIpbkmjYm_W7STssqI8Q 共有接頭辞と共有接尾辞を SIMD で先行除去し、UTF-8 文字列は文字境界で収束させることでコア計算の長さを短縮
+gQLbBjFER19ap-HzKythfA 単位コストでは Myers ビット並列アルゴリズムを使用：短い入力は単一語パス、中程度入力はスタック上の複数語ブロック、超长入力は `alloc` 有効時にヒープ割当へフォールバック
+zfZ1J0T6GXAO2Rfy4c6uRg 任意の非負な挿入・削除・置換重みと閾値打ち切りに対応。実際の対角線オフセットに基づき帯域幅を制約し、ゼロコストおよび非対称重みを正しく処理
+9zoYO1cE9Sh8qL-p4IQdrQ 完全なセーフ Rust 実装で `unsafe` はゼロ。`alloc` を無効にしてもスタック容量内であれば割り当てなしで実行可能
+d43qQInY_dId-WEfcYtS-g # 使用例
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // 単位コストのバイト編集距離（Myers ビット並列）。
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD による共有接頭辞・接尾辞の長さ。
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 文字列の Unicode 編集距離。
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // PostgreSQL のセマンティクスに合わせた重み付き Levenshtein 距離。
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // 負の重みを拒否。
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # インターフェース説明
+qgQ_15340ILnZInoaZeItQ `Cost`：非負の操作重みを表す構造体。`ins`、`del`、`sub` フィールドおよび `UNIT`、`new`、`try_new`、`is_unit` を含む
+nIEnxrQg5C_Yd9unkcCEdA `Error`：エラー列挙型。`NegativeCost`、`InputTooLong`、`Overflow` をカバーし、`Display` と `core::error::Error` を実装
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`：単位コストのバイトスライス編集距離（`alloc` 機能の有効化が必要）
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`、`try_edit_chars`、`try_edit_str`：エラーを返す可能性のある単位コスト編集距離。割り当てなしの `no_std` 呼び出しに対応
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`、`try_distance_chars`、`try_distance_str`：任意の非負重みにおける正確な重み付き編集距離
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`、`try_distance_chars_less_equal`、`try_distance_str_less_equal`：閾値打ち切り付きの重み付き編集距離。`min(distance, max_d + 1)` を返す
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`、`common_suffix_len`：ベクトル命令に基づき最長の共有バイト接頭辞・接尾辞の長さを計算
+@README.md/ga/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Taisce atá ag tacú le `no_std` le haghaidh dháileadh eagarthóireachta bit-pharaleal Myers agus dháileadh Levenshtein mheáite ribeach Ukkonen, le baint roghainneach chomhchéannaí agus comhshuíomh ionsuite bunaithe ar [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung I gcásanna a bhfuil costas aonaid i gceist, roghnaítear conair bit-pharaleal Myers; i gcásanna a bhfuil meáin shaincheaptha neamhdhiúltacha agus gearradh le tairseach i gceist, roghnaítear claochlú dinimiciúil ribeach neamhshiméadrach Ukkonen. Tá an t-semantraíocht comhsheasmhach le `levenshtein` agus `levenshtein_less_equal` in PostgreSQL.
+hSPAURM6WzjoR7hZLeSyMA # Meastóireacht ar fheidhmíocht
+uSZNRs0DoaK0MBfMR6Pfcg Rinneadh an mheastóireacht ar Apple M2 Max, ag úsáid an chomhad cumraíochta `bench` (le feabhsúchán nuair a bhíonn nascadh iomlán cumasaithe). Bhí méadrachtaí comhsheasmhacha ag gach conair.
+oignXavkiElLteQmacbNMw Fad ASCII 16: Myers 63.12 ns, claochlú dinimiciúil scálaithe 250.68 ns (méadú 3.97 uair)
+X9pvSvHBolBCHBOpUGVqvQ Fad ASCII 64: Myers 277.41 ns, claochlú dinimiciúil scálaithe 3581.13 ns (méadú 12.91 uair)
+f1OnNSezDMN7ju_oerTTCw Fad ASCII 128: Myers 857.79 ns, claochlú dinimiciúil scálaithe 18604.90 ns (méadú 21.69 uair)
+phY_bjTurRG1pPh1mc7FPQ Fad ASCII 255: Myers 2176.60 ns, claochlú dinimiciúil scálaithe 69448.55 ns (méadú 31.91 uair)
+NA24USErAqTO8huZEYaxyg Fad Unicode 16: sleamhnán carachtar 80.02 ns, string 122.71 ns, claochlú dinimiciúil scálaithe 337.07 ns (méadú 4.21 uair)
+L8zjXGHNW8lsDUlpB00lcQ Fad Unicode 64: sleamhnán carachtar 369.12 ns, string 650.58 ns, claochlú dinimiciúil scálaithe 4393.22 ns (méadú 11.90 uair)
+7eUPMVK9n3OC-XJal2BDPQ Fad Unicode 128: sleamhnán carachtar 1620.96 ns, string 1163.87 ns, claochlú dinimiciúil scálaithe 18795.30 ns (méadú 11.60 uair)
+-tDOmL2a_dYDr4u4Q4SYDw Fad Unicode 255: sleamhnán carachtar 3309.11 ns, string 4949.59 ns, claochlú dinimiciúil scálaithe 72872.69 ns (méadú 22.02 uair)
+Zxn2JGyzURmsqq3cRF19dA Comhchéannaí 256 bait (mí-oiriúnú ag suíomh 240): conair veicteora 6.69 ns, conair scálaithe 95.93 ns (méadú 14.33 uair)
+_GojbSemJblchqyzfyB9cg # Gnéithe
+pYHIpbkmjYm_W7STssqI8Q Baintear comhchéannaí agus comhshuíomh ar dtús le SIMD; comhaontaítear stringeanna UTF-8 ag teorainneacha carachtar chun fad na ríomhanna lárnacha a laghdú.
+gQLbBjFER19ap-HzKythfA Úsáidtear algartam bit-pharaleal Myers le haghaidh costais aonaid: roghnaítear conair aonfhocail do theaghmaí ghearra, bloic ilfhocail ar an stack do theaghmaí mheánfhaid, agus téann teaghmaí thar fhóir ar ais go n-aisíocadh ar an gcarn nuair a bhíonn `alloc` cumasaithe.
+zfZ1J0T6GXAO2Rfy4c6uRg Tacaítear le meáin neamhdhiúltacha aonchineála le haghaidh ionsáite, scriosta agus ionadaithe, chomh maith le gearradh le tairseach; srianar an leathainbhanda de réir an tsochair fíor-dhiagonal agus déantar cóireáil cheart ar chostais nialasacha agus ar mheáin neamhshiméadracha.
+9zoYO1cE9Sh8qL-p4IQdrQ Cur síos Rust glanshábháilte, gan aon `unsafe`; fiú nuair a bhíonn `alloc` díchumasaithe, féadfar é a rith gan aon aisíocadh laistigh de chomhéadan an stac.
+d43qQInY_dId-WEfcYtS-g # Léirithe úsáide
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Dáileadh eagarthóireachta bait le costas aonaid (Myers bit-pharaleal).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Fad comhchéannaí agus comhshuíomhanna SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Dáileadh eagarthóireachta Unicode do stringeanna UTF-8.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Dáileadh Levenshtein meáite a chomhchuibhíonn le semantraí PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Diúltaítear do mheáin dhiúltacha.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Míniú ar na comhéadain
+qgQ_15340ILnZInoaZeItQ `Cost`: struchtúr meán neamhdhiúltach don oibríocht, lena n-áirítear na réimsí `ins`, `del`, `sub`, chomh maith le `UNIT`, `new`, `try_new`, `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: eilímint earráide, lena n-áirítear `NegativeCost`, `InputTooLong`, `Overflow`; léiríonn sí `Display` agus `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: dáileadh eagarthóireachta sleamhnán bait le costas aonaid (teastaíonn gné `alloc` a bheith cumasaithe)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: dáileadh eagarthóireachta le costas aonaid a d'fhéadfadh earráid a thabhairt ar ais; tacaíonn siad le glaoiteachtaí `no_std` gan aisíocadh
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: dáileadh eagarthóireachta mheáite beacht faoi mheáin neamhdhiúltacha aonchineála
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: dáileadh eagarthóireachta mheáite le gearradh le tairseach; tugann siad ar ais `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: fad an chomhchéannaí agus an chomhshuímh is faide (bait), ríofa le horduithe veicteora
+@README.md/it/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Libreria per la distanza di editing bit-parallel di Myers e la distanza di Levenshtein pesata a striscia di Ukkonen, compatibile con `no_std`, con rimozione integrata di prefissi e suffissi condivisi basata su [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung Negli scenari a costo unitario viene utilizzato il percorso bit-parallel di Myers; per pesi personalizzati non negativi e troncamento tramite soglia, viene impiegata la programmazione dinamica asimmetrica a striscia di Ukkonen. La semantica è coerente con `levenshtein` e `levenshtein_less_equal` di PostgreSQL.
+hSPAURM6WzjoR7hZLeSyMA # Valutazione delle prestazioni
+uSZNRs0DoaK0MBfMR6Pfcg L'ambiente di test è un Apple M2 Max, con misurazioni effettuate tramite il file di configurazione `bench` (ottimizzato quando è abilitato il linking completo). I fingerprint di verifica di tutti i percorsi risultano coerenti.
+oignXavkiElLteQmacbNMw Lunghezza ASCII 16: Myers 63.12 ns, programmazione dinamica scalare 250.68 ns (accelerazione 3.97x)
+X9pvSvHBolBCHBOpUGVqvQ Lunghezza ASCII 64: Myers 277.41 ns, programmazione dinamica scalare 3581.13 ns (accelerazione 12.91x)
+f1OnNSezDMN7ju_oerTTCw Lunghezza ASCII 128: Myers 857.79 ns, programmazione dinamica scalare 18604.90 ns (accelerazione 21.69x)
+phY_bjTurRG1pPh1mc7FPQ Lunghezza ASCII 255: Myers 2176.60 ns, programmazione dinamica scalare 69448.55 ns (accelerazione 31.91x)
+NA24USErAqTO8huZEYaxyg Lunghezza Unicode 16: slice di caratteri 80.02 ns, stringa 122.71 ns, programmazione dinamica scalare 337.07 ns (accelerazione 4.21x)
+L8zjXGHNW8lsDUlpB00lcQ Lunghezza Unicode 64: slice di caratteri 369.12 ns, stringa 650.58 ns, programmazione dinamica scalare 4393.22 ns (accelerazione 11.90x)
+7eUPMVK9n3OC-XJal2BDPQ Lunghezza Unicode 128: slice di caratteri 1620.96 ns, stringa 1163.87 ns, programmazione dinamica scalare 18795.30 ns (accelerazione 11.60x)
+-tDOmL2a_dYDr4u4Q4SYDw Lunghezza Unicode 255: slice di caratteri 3309.11 ns, stringa 4949.59 ns, programmazione dinamica scalare 72872.69 ns (accelerazione 22.02x)
+Zxn2JGyzURmsqq3cRF19dA Prefisso condiviso di 256 byte (disaccordo in posizione 240): percorso vettoriale 6.69 ns, percorso scalare 95.93 ns (accelerazione 14.33x)
+_GojbSemJblchqyzfyB9cg # Funzionalità
+pYHIpbkmjYm_W7STssqI8Q Prefissi e suffissi condivisi vengono rimossi tramite SIMD; le stringhe UTF-8 vengono allineate ai confini dei caratteri, riducendo la lunghezza del calcolo principale
+gQLbBjFER19ap-HzKythfA Per i costi unitari viene utilizzato l'algoritmo bit-parallel di Myers: input brevi seguono il percorso a parola singola, input di medie dimensioni blocchi multipli sullo stack, input molto lunghi ricorrono all'allocazione sull'heap quando `alloc` è abilitato
+zfZ1J0T6GXAO2Rfy4c6uRg Supporta pesi arbitrari non negativi per inserimento, cancellazione e sostituzione, nonché il troncamento tramite soglia. La larghezza di banda è limitata in base all'effettivo scostamento dalla diagonale, gestendo correttamente costi nulli e pesi asimmetrici
+9zoYO1cE9Sh8qL-p4IQdrQ Implementazione Rust puramente sicura, zero `unsafe`. Anche con `alloc` disabilitato, può operare senza allocazioni entro i limiti della capacità dello stack
+d43qQInY_dId-WEfcYtS-g # Esempio d'uso
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Distanza di editing a livello di byte con costo unitario (Myers bit-parallel).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Lunghezza del prefisso e del suffisso condivisi tramite SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Distanza di editing Unicode per stringhe UTF-8.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Distanza di Levenshtein pesata, coerente con la semantica di PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // I pesi negativi non sono ammessi.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Descrizione delle interfacce
+qgQ_15340ILnZInoaZeItQ `Cost`: struttura per i pesi non negativi delle operazioni, contenente i campi `ins`, `del` e `sub`, oltre a `UNIT`, `new`, `try_new` e `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: enum per gli errori, che include `NegativeCost`, `InputTooLong` e `Overflow`. Implementa `Display` e `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: calcola la distanza di editing a livello di byte con costo unitario (richiede l'abilitazione della feature `alloc`)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: calcolano la distanza di editing a costo unitario e possono restituire un errore; supportano chiamate `no_std` senza allocazioni
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: calcolano la distanza di editing pesata esatta con pesi non negativi arbitrari
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: calcolano la distanza di editing pesata con troncamento tramite soglia, restituendo `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: calcolano, tramite istruzioni vettoriali, la lunghezza del prefisso e del suffisso di byte condivisi più lunghi
+@README.md/ky/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg `no_std` колдогон Myers'тин биттик параллел редакциялык аралыгы жана Ukkonen'дин тасмалык салмакталган Levenshtein аралыгы китепканасы, ичине салынган [fearless_simd](https://crates.io/crates/fearless_simd) негизиндеги жалгy префикс жана суффиксти ажыратуу механизми бар.
+1vz4KD6pTFovqKSN1Giung Бирдиктик чыгым учурунда Myers'тин биттик параллел жолу, терс эмес ылайыкташтырылган салмактар жана босого чектөө учурунда Ukkonen'дин асимметриялуу тасмалык динамикалык программалоо жолу колдонулат; семантикасы PostgreSQL'дөгү `levenshtein` жана `levenshtein_less_equal` функцияларына дал келет.
+hSPAURM6WzjoR7hZLeSyMA # Өндүрүмдүүлүк сынагы
+uSZNRs0DoaK0MBfMR6Pfcg Сынак чөйрөсү Apple M2 Max; `bench` конфигурациясы (толук байланыштыруу кезде оптималдаштырылган) колдонулуп иш жүзүндө өлчөндү, бардык жолдордун текшерүү издери дал келди.
+oignXavkiElLteQmacbNMw ASCII узундугу 16: Myers 63.12 ns, скалярдык динамикалык программалоо 250.68 ns (3.97 эсе ылдам)
+X9pvSvHBolBCHBOpUGVqvQ ASCII узундугу 64: Myers 277.41 ns, скалярдык динамикалык программалоо 3581.13 ns (12.91 эсе ылдам)
+f1OnNSezDMN7ju_oerTTCw ASCII узундугу 128: Myers 857.79 ns, скалярдык динамикалык программалоо 18604.90 ns (21.69 эсе ылдам)
+phY_bjTurRG1pPh1mc7FPQ ASCII узундугу 255: Myers 2176.60 ns, скалярдык динамикалык программалоо 69448.55 ns (31.91 эсе ылдам)
+NA24USErAqTO8huZEYaxyg Unicode узундугу 16: символдук слайс 80.02 ns, сап 122.71 ns, скалярдык динамикалык программалоо 337.07 ns (4.21 эсе ылдам)
+L8zjXGHNW8lsDUlpB00lcQ Unicode узундугу 64: символдук слайс 369.12 ns, сап 650.58 ns, скалярдык динамикалык программалоо 4393.22 ns (11.90 эсе ылдам)
+7eUPMVK9n3OC-XJal2BDPQ Unicode узундугу 128: символдук слайс 1620.96 ns, сап 1163.87 ns, скалярдык динамикалык программалоо 18795.30 ns (11.60 эсе ылдам)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode узундугу 255: символдук слайс 3309.11 ns, сап 4949.59 ns, скалярдык динамикалык программалоо 72872.69 ns (22.02 эсе ылдам)
+Zxn2JGyzURmsqq3cRF19dA Жалгy префикс 256 байт (240-позицияда дал келбөө): вектордук жол 6.69 ns, скалярдык жол 95.93 ns (14.33 эсе ылдам)
+_GojbSemJblchqyzfyB9cg # Өзгөчөлүктөр
+pYHIpbkmjYm_W7STssqI8Q Жалгy префикс жана суффикс адегенде SIMD аркылуу ажыратылат, UTF-8 саптары символ чек аралары боюнча чогултулуп, негизги эсептөө узундугу кыскартылат
+gQLbBjFER19ap-HzKythfA Бирдиктик чыгым үчүн Myers'тин биттик параллел алгоритми колдонулат: кыска киргизүүдө бир сөз жолу, орточо киргизүүдө стектеги көп сөздүү блоктор, өтө узун киргизүүдө `alloc` активдештирилсе жупкандык бөлүштүрүүгө өтөт
+zfZ1J0T6GXAO2Rfy4c6uRg Терс эмес каалаган киргизүү, өчүрүү жана алмаштыруу салмактарын жана босого чектөөнү колдойт; чыныгы диагоналдык жылыш боюнча тасма туурасын чектеп, нөлдүк чыгымды жана асимметриялуу салмактарды туура иштетет
+9zoYO1cE9Sh8qL-p4IQdrQ Таза коопсуз Rust ишке ашырылышы, `unsafe` жок, `alloc` өчүрүлгөндө да стек сыйымдуулугу чегинде бөлүштүрүүсүз иштейт
+d43qQInY_dId-WEfcYtS-g # Колдонуу мисалы
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Бирдиктик чыгымдагы байттык редакциялык аралык (Myers'тин биттик параллели).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD аркылуу жалгy префикс жана суффикстин узундугу.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 сабынын Unicode редакциялык аралыгы.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // PostgreSQL семантикасына дал келген салмакталган Levenshtein аралыгы.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Терс салмактарды кабыл албайт.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Интерфейс түшүндүрмөсү
+qgQ_15340ILnZInoaZeItQ `Cost`: терс эмес операциялык салмактардын түзүмү, `ins`, `del`, `sub` талааларын жана `UNIT`, `new`, `try_new`, `is_unit` функцияларын камтыйт
+nIEnxrQg5C_Yd9unkcCEdA `Error`: ката тизмеги, `NegativeCost`, `InputTooLong`, `Overflow` варианттарын камтыйт, `Display` жана `core::error::Error` ишке ашырылган
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: бирдиктик чыгымдагы байттык слайстын редакциялык аралыгы (`alloc` өзгөчөлүгүн активдештирүү талап кылынат)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: ката кайтара алган бирдиктик чыгымдагы редакциялык аралыктар, бөлүштүрүүсүз `no_std` чакырууларын колдойт
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: каалаган терс эмес салмактардагы так салмакталган редакциялык аралык
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: босого чектөөлүү салмакталган редакциялык аралык, `min(distance, max_d + 1)` кайтарат
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: вектордук командалар аркылуу эсептелген эң узун жалгy байттык префикс жана суффикстин узундугу
+@README.md/el/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Βιβλιοθήκη αποστάσεων επεξεργασίας με bit-parallel Myers και ζωνική σταθμισμένη απόσταση Levenshtein Ukkonen, με υποστήριξη `no_std` και ενσωματωμένη απογύμνωση κοινών προθηκών και επιθηκών μέσω [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung Σε σενάρια ενιαίου κόστους ακολουθείται η bit-parallel διαδρομή Myers, σε σενάρια μη αρνητικών προσαρμόσιμων βαρών και περικοπής κατωφλίου ακολουθείται ο ασύμμετρος ζωνικός δυναμικός προγραμματισμός Ukkonen, με σημασιολογία συμβατή με `levenshtein` και `levenshtein_less_equal` του PostgreSQL.
+hSPAURM6WzjoR7hZLeSyMA # Αξιολόγηση επιδόσεων
+uSZNRs0DoaK0MBfMR6Pfcg Περιβάλλον: Apple M2 Max, μετρήσεις με το αρχείο διαμόρφωσης `bench` (βελτιστοποίηση για πλήρη σύνδεση), με ενιαίο αποτύπωμα επαλήθευσης σε όλα τα μονοπάτια.
+oignXavkiElLteQmacbNMw ASCII μήκους 16: Myers 63.12 ns, σκαλαρικός δυναμικός προγραμματισμός 250.68 ns (επιτάχυνση 3.97×)
+X9pvSvHBolBCHBOpUGVqvQ ASCII μήκους 64: Myers 277.41 ns, σκαλαρικός δυναμικός προγραμματισμός 3581.13 ns (επιτάχυνση 12.91×)
+f1OnNSezDMN7ju_oerTTCw ASCII μήκους 128: Myers 857.79 ns, σκαλαρικός δυναμικός προγραμματισμός 18604.90 ns (επιτάχυνση 21.69×)
+phY_bjTurRG1pPh1mc7FPQ ASCII μήκους 255: Myers 2176.60 ns, σκαλαρικός δυναμικός προγραμματισμός 69448.55 ns (επιτάχυνση 31.91×)
+NA24USErAqTO8huZEYaxyg Unicode μήκους 16: φέτη char 80.02 ns, String 122.71 ns, σκαλαρικός δυναμικός προγραμματισμός 337.07 ns (επιτάχυνση 4.21×)
+L8zjXGHNW8lsDUlpB00lcQ Unicode μήκους 64: φέτη char 369.12 ns, String 650.58 ns, σκαλαρικός δυναμικός προγραμματισμός 4393.22 ns (επιτάχυνση 11.90×)
+7eUPMVK9n3OC-XJal2BDPQ Unicode μήκους 128: φέτη char 1620.96 ns, String 1163.87 ns, σκαλαρικός δυναμικός προγραμματισμός 18795.30 ns (επιτάχυνση 11.60×)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode μήκους 255: φέτη char 3309.11 ns, String 4949.59 ns, σκαλαρικός δυναμικός προγραμματισμός 72872.69 ns (επιτάχυνση 22.02×)
+Zxn2JGyzURmsqq3cRF19dA Κοινή πρόθεση 256 byte (ασυμφωνία στη θέση 240): διαδρομή SIMD 6.69 ns, σκαλαρική διαδρομή 95.93 ns (επιτάχυνση 14.33×)
+_GojbSemJblchqyzfyB9cg # Χαρακτηριστικά
+pYHIpbkmjYm_W7STssqI8Q Κοινές προθήκες και επιθήκες απογυμνώνονται πρώτα μέσω SIMD, οι συμβολοσειρές UTF-8 συγκλίνουν στα όρια χαρακτήρων, μειώνοντας το μήκος του βασικού υπολογισμού
+gQLbBjFER19ap-HzKythfA Για ενιαίο κόστος, ο bit-parallel αλγόριθμος Myers: σύντομες εισόδους με διαδρομή ενός word, μεσαίες με πολυ-word μπλοκ στο στοίβα, υπερβολικά μεγάλες με επαναφορά σε κατανομή σωρού όταν είναι ενεργό το `alloc`
+zfZ1J0T6GXAO2Rfy4c6uRg Υποστηρίζει οποιαδήποτε μη αρνητικά βάρη εισαγωγής/διαγραφής/αντικατάστασης και περικοπή κατωφλίου, περιορίζει το εύρος ζώνης βάσει της πραγματικής διαγνωμιακής μετατόπισης και χειρίζεται σωστά μηδενικό κόστος και ασύμμετρα βάρη
+9zoYO1cE9Sh8qL-p4IQdrQ Καθαρή υλοποίηση ασφαλείας σε Rust, χωρίς `unsafe`, χωρίς κατανομή εντός χωρητικότητας στοίβα ακόμα και με απενεργοποιημένο το `alloc`
+d43qQInY_dId-WEfcYtS-g # Παράδειγμα χρήσης
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Απόσταση επεξεργασίας byte με ενιαίο κόστος (Myers bit-parallel).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Μήκη κοινής πρόθεσης και κοινής επιθήκης μέσω SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Unicode απόσταση επεξεργασίας για συμβολοσειρές UTF-8.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("δοκιμαστική πρόθεση_αβγ_επίθεμα", "δοκιμαστική πρόθεση_αδγε_επίθεμα").expect("έγκυρο");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Σταθμισμένη απόσταση Levenshtein συμβατή με τη σημασιολογία PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Απόρριψη αρνητικών βαρών.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Περιγραφή διεπαφής
+qgQ_15340ILnZInoaZeItQ `Cost`: δομή βαρών μη αρνητικών πράξεων, με πεδία `ins`, `del`, `sub` και `UNIT`, `new`, `try_new`, `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: απαρίθμηση σφαλμάτων, καλύπτει `NegativeCost`, `InputTooLong`, `Overflow`, υλοποιεί `Display` και `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: απόσταση επεξεργασίας φέτης byte με ενιαίο κόστος (απαιτεί το χαρακτηριστικό `alloc`)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: αποστάσεις επεξεργασίας με ενιαίο κόστος που αποδίδουν σφάλμα, υποστηρίζουν κλήσεις χωρίς κατανομή `no_std`
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: ακριβείς σταθμισμένες αποστάσεις επεξεργασίας με οποιαδήποτε μη αρνητικά βάρη
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: σταθμισμένες αποστάσεις επεξεργασίας με περικοπή κατωφλίου, αποδίδουν `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: υπολογισμός μήκους μεγαλύτερης κοινής byte-πρόθεσης και byte-επίθεσης μέσω εντολών SIMD
+@README.md/sq/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Librari i largësisë së redaktimit me Myers paralel me bitë dhe i largësisë së peshuar Levenshtein me shirit të Ukkonen-it, i cili mbështet `no_std`; përfshin heqjen e paraprakut dhe pasprapashtesës së përbashkëta të bazuar në [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung Skenarët me kosto njësi ndjekin rrugën paralele me bitë të Myers-it; skenarët me pesha të personalizuara jo-negative dhe prerje me prag ndjekin programimin dinamik asimetrik me shirit të Ukkonen-it, me semantikë të njëjtë me `levenshtein` dhe `levenshtein_less_equal` të PostgreSQL-it.
+hSPAURM6WzjoR7hZLeSyMA # Vlerësimi i performancës
+uSZNRs0DoaK0MBfMR6Pfcg Mjedisi i vlerësimit është Apple M2 Max, me përdorim të skedarit të konfigurimit `bench` (me optimizim kur aktivizohet lidhja e plotë), të gjitha rrugët kanë gjurmë kontrolli identike.
+oignXavkiElLteQmacbNMw Gjatësi ASCII 16: Myers 63.12 ns, programim dinamik skalar 250.68 ns (shpejtim 3.97-fish)
+X9pvSvHBolBCHBOpUGVqvQ Gjatësi ASCII 64: Myers 277.41 ns, programim dinamik skalar 3581.13 ns (shpejtim 12.91-fish)
+f1OnNSezDMN7ju_oerTTCw Gjatësi ASCII 128: Myers 857.79 ns, programim dinamik skalar 18604.90 ns (shpejtim 21.69-fish)
+phY_bjTurRG1pPh1mc7FPQ Gjatësi ASCII 255: Myers 2176.60 ns, programim dinamik skalar 69448.55 ns (shpejtim 31.91-fish)
+NA24USErAqTO8huZEYaxyg Gjatësi Unicode 16: prerje karakteresh 80.02 ns, varg 122.71 ns, programim dinamik skalar 337.07 ns (shpejtim 4.21-fish)
+L8zjXGHNW8lsDUlpB00lcQ Gjatësi Unicode 64: prerje karakteresh 369.12 ns, varg 650.58 ns, programim dinamik skalar 4393.22 ns (shpejtim 11.90-fish)
+7eUPMVK9n3OC-XJal2BDPQ Gjatësi Unicode 128: prerje karakteresh 1620.96 ns, varg 1163.87 ns, programim dinamik skalar 18795.30 ns (shpejtim 11.60-fish)
+-tDOmL2a_dYDr4u4Q4SYDw Gjatësi Unicode 255: prerje karakteresh 3309.11 ns, varg 4949.59 ns, programim dinamik skalar 72872.69 ns (shpejtim 22.02-fish)
+Zxn2JGyzURmsqq3cRF19dA Paraprak i përbashkët 256 bajtë (mungesë në pozicionin 240): rruga vektoriale 6.69 ns, rruga skalar 95.93 ns (shpejtim 14.33-fish)
+_GojbSemJblchqyzfyB9cg # Karakteristikat
+pYHIpbkmjYm_W7STssqI8Q Parapraket dhe pasprapashtesat e përbashkëta hiqen fillimisht me SIMD; vargut UTF-8 u përshtaten kufijtë e karaktereve, duke zvogëluar gjatësinë e llogaritjes kryesore.
+gQLbBjFER19ap-HzKythfA Kostot njësi përdorin algoritmin paralel me bitë të Myers-it: hyrjet e shkurtra ndjekin rrugën me një fjalë, hyrjet e mesme përdorin blloqe shumëfjalëshe në stivë, hyrjet tepër të gjata kthehen te alokimi në grumbull kur `alloc` është aktivizuar.
+zfZ1J0T6GXAO2Rfy4c6uRg Mbështet pesha kërkesore jo-negative për futje, fshirje dhe zëvendësim, si dhe prerjen me prag; kufizon gjerësinë e shiritit sipas zhvendosjes reale të diagonales dhe trajton saktë kostot zero dhe peshat asimetrike.
+9zoYO1cE9Sh8qL-p4IQdrQ Zbatim i pastër Rust-i i sigurt, pa asnjë `unsafe`; edhe kur `alloc` është çaktivizuar, mund të funksionojë pa alokim brenda kapacitetit të stivës.
+d43qQInY_dId-WEfcYtS-g # Demonstrim i përdorimit
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Largësia e redaktimit të bajteve me kosto njësi (Myers paralel me bitë).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Gjatësia e paraprakut dhe pasprapashtesës së përbashkëta me SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Largësia e redaktimit Unicode për vargu UTF-8.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("prefikse_prova_kineze_甲乙丙_pasufikse", "prefikse_prova_kineze_甲丁丙戊_pasufikse").expect("vlefshme");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Largësia e peshuar Levenshtein që përputhet me semantikën e PostgreSQL-it.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Refuzon peshat negative.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Shpjegimi i ndërfaqes
+qgQ_15340ILnZInoaZeItQ `Cost`: strukturë me pesha jo-negative për veprimet, që përmban fushat `ins`, `del`, `sub` dhe `UNIT`, `new`, `try_new`, `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: enumerim gabimesh, që përfshin `NegativeCost`, `InputTooLong`, `Overflow`, zbaton `Display` dhe `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: largësia e redaktimit të prerjeve të bajteve me kosto njësi (kërkon aktivizimin e veçorës `alloc`)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: largësi redaktimi me kosto njësi që mund të kthejnë gabime, duke mbështetur thirrje `no_std` pa alokim
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: largësi të përpikta të peshuara të redaktimit me pesha jo-negative kërkesore
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: largësi të peshuara të redaktimit me prerje sipas pragut, që kthejnë `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: llogaritin gjatësinë e paraprakut dhe pasprapashtesës më të gjatë të përbashkëta në bajtë duke përdorur udhëzime vektoriale
+@README.md/nn/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Eit bibliotek for bitparallell Myers-redigeringsavstand og båndbasert vektet Ukkonen-Levenshtein-avstand som støttar `no_std`, med innebygd fjerning av felles prefiks og suffiks basert på [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung Scenarioar med einheitskostnad brukar den bitparalelle Myers-løypa; scenarioar med ikkje-negative tilpassa vekter og terskelavskjering brukar Ukkonen sin asymmetriske båndbaserte dynamiske programmering. Semantikken er i samsvar med `levenshtein` og `levenshtein_less_equal` i PostgreSQL.
+hSPAURM6WzjoR7hZLeSyMA # Prestasjonstesting
+uSZNRs0DoaK0MBfMR6Pfcg Testmiljøet er Apple M2 Max, med målingar frå `bench`-profilen (optimalisering ved full lenking). Alle løyper har vorte verifiserte med identiske fingeravtrykk.
+oignXavkiElLteQmacbNMw ASCII-lengd 16: Myers 63,12 ns, skalar dynamisk programmering 250,68 ns (3,97 gonger raskare)
+X9pvSvHBolBCHBOpUGVqvQ ASCII-lengd 64: Myers 277,41 ns, skalar dynamisk programmering 3581,13 ns (12,91 gonger raskare)
+f1OnNSezDMN7ju_oerTTCw ASCII-lengd 128: Myers 857,79 ns, skalar dynamisk programmering 18604,90 ns (21,69 gonger raskare)
+phY_bjTurRG1pPh1mc7FPQ ASCII-lengd 255: Myers 2176,60 ns, skalar dynamisk programmering 69448,55 ns (31,91 gonger raskare)
+NA24USErAqTO8huZEYaxyg Unicode-lengd 16: teiknsnitt 80,02 ns, streng 122,71 ns, skalar dynamisk programmering 337,07 ns (4,21 gonger raskare)
+L8zjXGHNW8lsDUlpB00lcQ Unicode-lengd 64: teiknsnitt 369,12 ns, streng 650,58 ns, skalar dynamisk programmering 4393,22 ns (11,90 gonger raskare)
+7eUPMVK9n3OC-XJal2BDPQ Unicode-lengd 128: teiknsnitt 1620,96 ns, streng 1163,87 ns, skalar dynamisk programmering 18795,30 ns (11,60 gonger raskare)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode-lengd 255: teiknsnitt 3309,11 ns, streng 4949,59 ns, skalar dynamisk programmering 72872,69 ns (22,02 gonger raskare)
+Zxn2JGyzURmsqq3cRF19dA Felles prefiks på 256 byte (avvik ved posisjon 240): vektorløype 6,69 ns, skalar løype 95,93 ns (14,33 gonger raskare)
+_GojbSemJblchqyzfyB9cg # Funksjonalitet
+pYHIpbkmjYm_W7STssqI8Q Felles prefiks og felles suffiks blir først fjerna med SIMD; UTF-8-strengar konvergerer ved teikngrenser, noko som reduserer lengda på den sentrale utrekninga
+gQLbBjFER19ap-HzKythfA Einheitskostnad brukar den bitparalelle Myers-algoritmen: korte inndata brukar ein enkeltordsløype, mellomstore inndata brukar fleirordsblokkar på stabelen, og svært lange inndata fell tilbake til haugallokering når `alloc` er aktivert
+zfZ1J0T6GXAO2Rfy4c6uRg Støttar vilkårlege ikkje-negative vekter for innsetting, sletting og erstatting, samt terskelavskjering; båndbreidda avgrensast ut frå den faktiske diagonalavvikelsen, og nullkostnad og asymmetriske vekter blir handsama korrekt
+9zoYO1cE9Sh8qL-p4IQdrQ Rent trygg Rust-implementering utan `unsafe`; når `alloc` er deaktivert, kan koden framleis køyre utan allokering innanfor stabelkapasiteten
+d43qQInY_dId-WEfcYtS-g # Bruksemne
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Einheitskostnad for byte-redigeringsavstand (Myers, bitparallell).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Lengd på felles prefiks og suffiks med SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Unicode-redigeringsavstand for UTF-8-strengar.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Vektet Levenshtein-avstand i samsvar med PostgreSQL-semantikken.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Avviser negative vekter.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Grensesnittskildring
+qgQ_15340ILnZInoaZeItQ `Cost`: Struktur for ikkje-negative operasjonsvekter med felta `ins`, `del` og `sub`, samt `UNIT`, `new`, `try_new` og `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: Feilenummerering som omfattar `NegativeCost`, `InputTooLong` og `Overflow`, med implementasjonar av `Display` og `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: Byte-redigeringsavstand med einheitskostnad (krev at `alloc`-funksjonaliteten er aktivert)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars` og `try_edit_str`: Einheitskostnads-redigeringsavstand som kan returnere feil, støttar allokeringsfrie `no_std`-kall
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars` og `try_distance_str`: Nøyaktig vektet redigeringsavstand med vilkårlege ikkje-negative vekter
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal` og `try_distance_str_less_equal`: Vektet redigeringsavstand med terskelavskjering, returnerer `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len` og `common_suffix_len`: Reknar ut lengda på den lengste felles byteprefiksen og -suffiksen ved hjelp av vektorinstruksjonar
+@README.md/gl/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg Biblioteca de distancia de edición paralela a nivel de bits de Myers e distancia de Levenshtein ponderada en franxa de Ukkonen compatible con `no_std`, con separación de prefixos e sufixos compartidos baseada en [fearless_simd](https://crates.io/crates/fearless_simd).
+1vz4KD6pTFovqKSN1Giung Nos escenarios de custo unitario emprégase a ruta paralela a nivel de bits de Myers; nos escenarios con pesos personalizados non negativos e truncamento por limiar, emprégase a programación dinámica asimétrica en franxa de Ukkonen, mantendo a semántica de `levenshtein` e `levenshtein_less_equal` de PostgreSQL.
+hSPAURM6WzjoR7hZLeSyMA # Avaliación de rendemento
+uSZNRs0DoaK0MBfMR6Pfcg O entorno de avaliación é un Apple M2 Max; as medicións foron realizadas con medicións reais usando o perfil de `bench` (optimizacións activadas ao habilitar a ligazón completa) e todos os trazos de verificación coinciden.
+oignXavkiElLteQmacbNMw Lonxitude ASCII 16: Myers 63.12 ns, programación dinámica escalar 250.68 ns (aceleración de 3.97 veces)
+X9pvSvHBolBCHBOpUGVqvQ Lonxitude ASCII 64: Myers 277.41 ns, programación dinámica escalar 3581.13 ns (aceleración de 12.91 veces)
+f1OnNSezDMN7ju_oerTTCw Lonxitude ASCII 128: Myers 857.79 ns, programación dinámica escalar 18604.90 ns (aceleración de 21.69 veces)
+phY_bjTurRG1pPh1mc7FPQ Lonxitude ASCII 255: Myers 2176.60 ns, programación dinámica escalar 69448.55 ns (aceleración de 31.91 veces)
+NA24USErAqTO8huZEYaxyg Lonxitude Unicode 16: segmentación de caracteres 80.02 ns, cadeas 122.71 ns, programación dinámica escalar 337.07 ns (aceleración de 4.21 veces)
+L8zjXGHNW8lsDUlpB00lcQ Lonxitude Unicode 64: segmentación de caracteres 369.12 ns, cadeas 650.58 ns, programación dinámica escalar 4393.22 ns (aceleración de 11.90 veces)
+7eUPMVK9n3OC-XJal2BDPQ Lonxitude Unicode 128: segmentación de caracteres 1620.96 ns, cadeas 1163.87 ns, programación dinámica escalar 18795.30 ns (aceleración de 11.60 veces)
+-tDOmL2a_dYDr4u4Q4SYDw Lonxitude Unicode 255: segmentación de caracteres 3309.11 ns, cadeas 4949.59 ns, programación dinámica escalar 72872.69 ns (aceleración de 22.02 veces)
+Zxn2JGyzURmsqq3cRF19dA Prefixo compartido de 256 bytes (descoincidencia na posición 240): ruta vectorial 6.69 ns, ruta escalar 95.93 ns (aceleración de 14.33 veces)
+_GojbSemJblchqyzfyB9cg # Características
+pYHIpbkmjYm_W7STssqI8Q Os prefixos e sufixos compartidos sepáranse primeiro mediante SIMD; as cadeas UTF-8 converxen nos límites dos caracteres, reducindo a lonxitude do cálculo central.
+gQLbBjFER19ap-HzKythfA Para custos unitarios emprégase o algoritmo paralelo a nivel de bits de Myers: as entradas curtas seguen a ruta dunha soa palabra, as entradas medianas seguen bloques múltiples de palabras na pila e as entradas moi longas recurren á asignación en heap cando `alloc` está habilitado.
+zfZ1J0T6GXAO2Rfy4c6uRg Admite calquera peso non negativo para inserción, eliminación e substitución, así como o truncamento por limiar; limita o ancho de banda segundo o desprazamento real da diagonal e xestiona correctamente os custos nulos e os pesos asimétricos.
+9zoYO1cE9Sh8qL-p4IQdrQ Implementación totalmente segura en Rust, sen `unsafe`; mesmo desactivando `alloc`, pode executarse sen asignacións mentres a capacidade da pila sexa suficiente.
+d43qQInY_dId-WEfcYtS-g # Exemplo de uso
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Distancia de edición de bytes con custo unitario (Myers paralelo a nivel de bits).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // Lonxitude do prefixo e sufixo compartidos mediante SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Distancia de edición Unicode para cadeas UTF-8.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // Distancia de Levenshtein ponderada que se axusta á semántica de PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Rexeita pesos negativos.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Descrición das interfaces
+qgQ_15340ILnZInoaZeItQ `Cost`: estrutura de pesos non negativos para as operacións, cos campos `ins`, `del` e `sub`, ademais de `UNIT`, `new`, `try_new` e `is_unit`.
+nIEnxrQg5C_Yd9unkcCEdA `Error`: enumeración de erros que abrangue `NegativeCost`, `InputTooLong` e `Overflow`, e que implementa `Display` e `core::error::Error`.
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: distancia de edición de fatias de bytes con custo unitario (requer que estea habilitada a característica `alloc`).
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars` e `try_edit_str`: distancias de edición con custo unitario que poden devolver un erro e admiten chamadas `no_std` sen asignacións.
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars` e `try_distance_str`: distancias de edición ponderadas exactas con calquera peso non negativo.
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal` e `try_distance_str_less_equal`: distancias de edición ponderadas con truncamento por limiar, que devolven `min(distance, max_d + 1)`.
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len` e `common_suffix_len`: calculan mediante instrucións vectoriais as lonxitudes do prefixo e do sufixo compartidos máis longos.
+@README.md/az/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg `no_std` dəstəkli Myers bit-parallel redaktə məsafəsi və Ukkonen zolaqlı çəkili Levenshtein məsafəsi kitabxanası; daxili olaraq [fearless_simd](https://crates.io/crates/fearless_simd) əsasında ortaq prefiks və suffikslərin silinməsi daxildir.
+1vz4KD6pTFovqKSN1Giung Bərabər xərc ssenariləri Myers bit-parallel yolundan, qeyri-mənfi xüsusi çəki və hədd üzrə kəsmə ssenariləri isə Ukkonen qeyri-simmetrik zolaqlı dinamik proqramlaşdırma yolundan keçir; semantika PostgreSQL-in `levenshtein` və `levenshtein_less_equal` funksiyaları ilə eynidir.
+hSPAURM6WzjoR7hZLeSyMA # Performans qiymətləndirməsi
+uSZNRs0DoaK0MBfMR6Pfcg Qiymətləndirmə Apple M2 Max mühitində aparılıb, `bench` konfiqurasiya faylı (tam link zamanı optimallaşdırma) istifadə olunub; bütün yolların yoxlama imzaları eynidir.
+oignXavkiElLteQmacbNMw ASCII uzunluğu 16: Myers 63.12 ns, skalyar dinamik proqramlaşdırma 250.68 ns (3.97 dəfə sürətlənmə)
+X9pvSvHBolBCHBOpUGVqvQ ASCII uzunluğu 64: Myers 277.41 ns, skalyar dinamik proqramlaşdırma 3581.13 ns (12.91 dəfə sürətlənmə)
+f1OnNSezDMN7ju_oerTTCw ASCII uzunluğu 128: Myers 857.79 ns, skalyar dinamik proqramlaşdırma 18604.90 ns (21.69 dəfə sürətlənmə)
+phY_bjTurRG1pPh1mc7FPQ ASCII uzunluğu 255: Myers 2176.60 ns, skalyar dinamik proqramlaşdırma 69448.55 ns (31.91 dəfə sürətlənmə)
+NA24USErAqTO8huZEYaxyg Unicode uzunluğu 16: simvol dilimləməsi 80.02 ns, string 122.71 ns, skalyar dinamik proqramlaşdırma 337.07 ns (4.21 dəfə sürətlənmə)
+L8zjXGHNW8lsDUlpB00lcQ Unicode uzunluğu 64: simvol dilimləməsi 369.12 ns, string 650.58 ns, skalyar dinamik proqramlaşdırma 4393.22 ns (11.90 dəfə sürətlənmə)
+7eUPMVK9n3OC-XJal2BDPQ Unicode uzunluğu 128: simvol dilimləməsi 1620.96 ns, string 1163.87 ns, skalyar dinamik proqramlaşdırma 18795.30 ns (11.60 dəfə sürətlənmə)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode uzunluğu 255: simvol dilimləməsi 3309.11 ns, string 4949.59 ns, skalyar dinamik proqramlaşdırma 72872.69 ns (22.02 dəfə sürətlənmə)
+Zxn2JGyzURmsqq3cRF19dA Ortaq prefiks 256 bayt (240-cı mövqedə uyğunsuzluq): vektor yolu 6.69 ns, skalyar yol 95.93 ns (14.33 dəfə sürətlənmə)
+_GojbSemJblchqyzfyB9cg # Xüsusiyyətlər
+pYHIpbkmjYm_W7STssqI8Q Ortaq prefiks və suffikslər əvvəlcə SIMD vasitəsilə silinir; UTF-8 stringləri simvol sərhədləri üzrə birləşdirilir, əsas hesablama uzunluğu azaldılır
+gQLbBjFER19ap-HzKythfA Bərabər xərc üçün Myers bit-parallel alqoritmdən istifadə olunur: qısa girişlər bir sövh yolundan, orta girişlər yığımdakı çoxsövh bloklarından, çox uzun girişlər isə `alloc` aktivləşdirildikdə yığıma ayırmaya keçir
+zfZ1J0T6GXAO2Rfy4c6uRg İstənilən qeyri-mənfi daxil etmə, silmə və əvəzetmə çəkilərini, həmçinin hədd üzrə kəsməni dəstəkləyir; real diaqonal ofsetə uyğun zolaq eni məhdudlaşdırılır, sıfır xərc və qeyri-simmetrik çəkilər düzgün işləndirilir
+9zoYO1cE9Sh8qL-p4IQdrQ Tam təhlükəsiz Rust implementasiyası, `unsafe` yoxdur; `alloc` deaktiv edildikdə belə yığın tutumu daxilində ayırmasız işləyə bilir
+d43qQInY_dId-WEfcYtS-g # İstifadə nümunəsi
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Bərabər xərcli bayt redaktə məsafəsi (Myers bit-parallel).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD ortaq prefiks və suffiks uzunluğu.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 stringinin Unicode redaktə məsafəsi.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("中文测试前缀_甲乙丙_后缀", "中文测试前缀_甲丁丙戊_后缀").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // PostgreSQL semantikasına uyğun çəkili Levenshtein məsafəsi.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Mənfi çəkilərə icazə verilmir.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Arayüz izahı
+qgQ_15340ILnZInoaZeItQ `Cost`: qeyri-mənfi əməliyyat çəkiləri strukturu; `ins`, `del`, `sub` sahələri və `UNIT`, `new`, `try_new`, `is_unit` üsulları daxildir
+nIEnxrQg5C_Yd9unkcCEdA `Error`: `NegativeCost`, `InputTooLong`, `Overflow` hallarını əhatə edən xəta enumu; `Display` və `core::error::Error` həyata keçirilir
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: bərabər xərcli bayt dilimi redaktə məsafəsi (`alloc` xüsusiyyətinin aktivləşdirilməsi tələb olunur)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: xəta qaytara bilən bərabər xərcli redaktə məsafələri; ayırmasız `no_std` çağırışlarını dəstəkləyir
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: istənilən qeyri-mənfi çəki altında dəqiq çəkili redaktə məsafəsi
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: hədd üzrə kəsməli çəkili redaktə məsafəsi; `min(distance, max_d + 1)` qaytarır
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: vektor əmrləri əsasında ən uzun ortaq bayt prefiksi və suffiks uzunluğunun hesablanması
+@README.md/lo/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg ໂຮງຄິດໄລ່ Myers ຂະບວນການ bit-parallel ແກ້ໄລ່ໄລຍະຫ່າງການແກ້ໄຂ ແລະ Levenshtein ຂະບວນການແບ່ງຊຸດ Ukkonen ທີ່ມີປະສົບການ, ຮອງຮັບ `no_std`, ມີການຕັດ prefix ແລະ suffix ທີ່ໃຊ້ຄົບກັນ ເຊິ່ງແນໃສ່ [fearless_simd](https://crates.io/crates/fearless_simd) ພ້ອມໃສ່.
+1vz4KD6pTFovqKSN1Giung ສະຖານະການປະສົບການຫົວໜ່ວຍ ເດີນທາງ Myers ຂະບວນການ bit-parallel, ສະຖານະການປະສົບການຖືກສະກຸນບໍ່ແມ່ນລົບ ແລະ ການຕັດເຂດປະຕິບັດ ເດີນທາງ Ukkonen ຂະບວນການແປກແກ່ງຕົກແຕ່ງແບ່ງຊຸດບໍ່ສະຫມາທິກ, ຄວາມໝາຍກົງກັນຂ້າມກັບ `levenshtein` ແລະ `levenshtein_less_equal` ຂອງ PostgreSQL.
+hSPAURM6WzjoR7hZLeSyMA # ການທົດສອບປະສັບທາງ
+uSZNRs0DoaK0MBfMR6Pfcg ສະພາບການທົດສອບແມ່ນ Apple M2 Max, ໃຊ້ໂຄງການ `bench` (ເປີດການເຊັນບໍລິສັດທັງໝົດເພື່ອການປັບປຸງ) ທົດສອບຕົວຈິງ, ຖ້ວຍທາງກວດກາລາງມືຄືກັນ.
+oignXavkiElLteQmacbNMw ASCII ຕົວໜ່ວຍ 16: Myers 63.12 ns, ຂະບວນການແປກແກ່ງຕົກແຕ່ງ scalar 250.68 ns (ເລັ່ງ 3.97 ເທື່ອ)
+X9pvSvHBolBCHBOpUGVqvQ ASCII ຕົວໜ່ວຍ 64: Myers 277.41 ns, ຂະບວນການແປກແກ່ງຕົກແຕ່ງ scalar 3581.13 ns (ເລັ່ງ 12.91 ເທື່ອ)
+f1OnNSezDMN7ju_oerTTCw ASCII ຕົວໜ່ວຍ 128: Myers 857.79 ns, ຂະບວນການແປກແກ່ງຕົກແຕ່ງ scalar 18604.90 ns (ເລັ່ງ 21.69 ເທື່ອ)
+phY_bjTurRG1pPh1mc7FPQ ASCII ຕົວໜ່ວຍ 255: Myers 2176.60 ns, ຂະບວນການແປກແກ່ງຕົກແຕ່ງ scalar 69448.55 ns (ເລັ່ງ 31.91 ເທື່ອ)
+NA24USErAqTO8huZEYaxyg Unicode ຕົວໜ່ວຍ 16: ການຕັດຕົວອັກສອນ 80.02 ns, ຮູບປະສົບ 122.71 ns, ຂະບວນການແປກແກ່ງຕົກແຕ່ງ scalar 337.07 ns (ເລັ່ງ 4.21 ເທື່ອ)
+L8zjXGHNW8lsDUlpB00lcQ Unicode ຕົວໜ່ວຍ 64: ການຕັດຕົວອັກສອນ 369.12 ns, ຮູບປະສົບ 650.58 ns, ຂະບວນການແປກແກ່ງຕົກແຕ່ງ scalar 4393.22 ns (ເລັ່ງ 11.90 ເທື່ອ)
+7eUPMVK9n3OC-XJal2BDPQ Unicode ຕົວໜ່ວຍ 128: ການຕັດຕົວອັກສອນ 1620.96 ns, ຮູບປະສົບ 1163.87 ns, ຂະບວນການແປກແກ່ງຕົກແຕ່ງ scalar 18795.30 ns (ເລັ່ງ 11.60 ເທື່ອ)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode ຕົວໜ່ວຍ 255: ການຕັດຕົວອັກສອນ 3309.11 ns, ຮູບປະສົບ 4949.59 ns, ຂະບວນການແປກແກ່ງຕົກແຕ່ງ scalar 72872.69 ns (ເລັ່ງ 22.02 ເທື່ອ)
+Zxn2JGyzURmsqq3cRF19dA prefix ທີ່ໃຊ້ຄົບກັນ 256 ໄບ (ຕີກແຕ່ໂພຊິຊັນ 240): ທາງ vector 6.69 ns, ທາງ scalar 95.93 ns (ເລັ່ງ 14.33 ເທື່ອ)
+_GojbSemJblchqyzfyB9cg # ຄຸນສົມບັດ
+pYHIpbkmjYm_W7STssqI8Q prefix ແລະ suffix ທີ່ໃຊ້ຄົບກັນ ຖືກຕັດດ້ວຍ SIMD ກ່ອນ, ຮູບປະສົບ UTF-8 ຕັດຕາມຂອບຕົວອັກສອນ, ຫຼຸດຄວາມຍາວການຄິດໄລ່ຫຼັກ
+gQLbBjFER19ap-HzKythfA ປະສົບການຫົວໜ່ວຍ ໃຊ້ຂະບວນການ Myers bit-parallel: ພິດັບສັ້ນເດີນທາງໜ່ວຍດຽວ, ພິດັບກາງເດີນທາງບໍລິສັດສັດ stack ຫຼາຍໜ່ວຍ, ພິດັບຍາວຫຼາຍເກີນ ກັບໄປໃຊ້ການບໍລິສັດເສດເມມໍລີ heap ເມື່ອເປີດ `alloc`
+zfZ1J0T6GXAO2Rfy4c6uRg ຮອງຮັບປະສົບການໃສ່/ຕັດ/ແກ້ໄຂ ທີ່ບໍ່ແມ່ນລົບ ແລະ ການຕັດເຂດປະຕິບັດ, ການຕັດຂວາງຕາມ offset ເທື່ອຈິງຂອງ diagonal, ການຄຳນວນປະສົບການສູນເສຍຖືກຕ້ອງ ແລະ ປະສົບການບໍ່ສະຫມາທິກ
+9zoYO1cE9Sh8qL-p4IQdrQ ໂຮງໂຈດ Rust ທີ່ປອດໄພຖ້ວຍ, ແຜ່ນ `unsafe` ຖືກ, ເມື່ອຖືກ `alloc` ຍັງສາມາດເຮັດວຽກໂດຍບໍ່ມີການບໍລິສັດເສດເມມໍລີ ໃນບໍລິສັດສັດ stack
+d43qQInY_dId-WEfcYtS-g # ຕົວຢ່າງການໃຊ້
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // ຄິດໄລ່ໄລຍະຫ່າງການແກ້ໄຂ byte ດ້ວຍປະສົບການຫົວໜ່ວຍ (Myers bit-parallel).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // ຄວາມຍາວ prefix ແລະ suffix ທີ່ໃຊ້ຄົບກັນ ດ້ວຍ SIMD.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // Unicode ໄລຍະຫ່າງການແກ້ໄຂ ສຳລັບຮູບປະສົບ UTF-8.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("ການທົດສອບຈີເນີ_甲乙丙_suffix", "ການທົດສອບຈີເນີ_甲丁丙戊_suffix").expect("valid");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // ຄິດໄລ່ໄລຍະຫ່າງ Levenshtein ທີ່ມີປະສົບການ ຄ່ວາມໝາຍກົງກັນຂ້າມກັບ PostgreSQL.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // ຍືດປະສົບການລົບ.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # ຄຳອະທິບາຍ interface
+qgQ_15340ILnZInoaZeItQ `Cost`: ໂຄງສ້າງປະສົບການບໍ່ແມ່ນລົບ, ປະກອບ `ins`, `del`, `sub` ແລະ `UNIT`, `new`, `try_new`, `is_unit`
+nIEnxrQg5C_Yd9unkcCEdA `Error`: ແບ່ງປັນ blunder, ລວມ `NegativeCost`, `InputTooLong`, `Overflow`, ຮັບໃຊ້ `Display` ແລະ `core::error::Error`
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: ຄິດໄລ່ໄລຍະຫ່າງການແກ້ໄຂ byte ດ້ວຍປະສົບການຫົວໜ່ວຍ (ຕ້ອງເປີດໂຄງການ `alloc`)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: ຄິດໄລ່ໄລຍະຫ່າງການແກ້ໄຂປະສົບການຫົວໜ່ວຍ ທີ່ສາມາດກັບຄ່າ blunder, ຮອງຮັບ `no_std` ທີ່ບໍ່ມີການບໍລິສັດເສດເມມໍລີ
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: ຄິດໄລ່ໄລຍະຫ່າງການແກ້ໄຂປະສົບການທີ່ຖືກຕ້ອງ ດ້ວຍປະສົບການໃສ່/ຕັດ/ແກ້ໄຂ ທີ່ບໍ່ແມ່ນລົບ
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: ຄິດໄລ່ໄລຍະຫ່າງການແກ້ໄຂ ທີ່ມີການຕັດເຂດປະຕິບັດ, ກັບຄ່າ `min(distance, max_d + 1)`
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: ຄິດໄລ່ຄວາມຍາວ prefix ແລະ suffix ທີ່ໃຊ້ຄົບກັນ ແບບຫຼາຍທີ່ສຸດ ໂດຍໃຊ້ vector instruction
+@README.md/kk/4klrzTKj7XDqkJcDBidwUQ
+L9Yeb5A57-sQFwm--aExdA # myers_dist
+y7TBZLOAo2mRXkOY5pp2Yg `no_std` режимін қолдайтын Myers биттік параллельді өңдеу қашықтығы мен Ukkonen жолақтық салмақталған Levenshtein қашықтығы кітапханасы; ішінде [fearless_simd](https://crates.io/crates/fearless_simd) негізіндегі ортақ префиксті мен суффиксті алып тастау механизмдері бар.
+1vz4KD6pTFovqKSN1Giung Бірлік шығын сценарийлерінде Myers биттік параллельді жолы қолданылады; теріс емес жеке салмақтар мен шекті мән бойынша кесу сценарийлерінде Ukkonen асимметриялық жолақтық динамикалық бағдарламалауы қолданылады; семантикасы PostgreSQL `levenshtein` және `levenshtein_less_equal` функцияларымен сәйкес.
+hSPAURM6WzjoR7hZLeSyMA # Өнімділік бағалау
+uSZNRs0DoaK0MBfMR6Pfcg Бағалау ортасы Apple M2 Max; `bench` конфигурациясы (толық байланыстыру кезіндегі оңтайландыру қосылған) арқылы іс жүзінде өлшенді, барлық жолдардың тексеру қолтаңбалары сәйкесті.
+oignXavkiElLteQmacbNMw ASCII ұзындығы 16: Myers 63.12 ns, скалярлық динамикалық бағдарламалау 250.68 ns (3.97 есе жылдамдау)
+X9pvSvHBolBCHBOpUGVqvQ ASCII ұзындығы 64: Myers 277.41 ns, скалярлық динамикалық бағдарламалау 3581.13 ns (12.91 есе жылдамдау)
+f1OnNSezDMN7ju_oerTTCw ASCII ұзындығы 128: Myers 857.79 ns, скалярлық динамикалық бағдарламалау 18604.90 ns (21.69 есе жылдамдау)
+phY_bjTurRG1pPh1mc7FPQ ASCII ұзындығы 255: Myers 2176.60 ns, скалярлық динамикалық бағдарламалау 69448.55 ns (31.91 есе жылдамдау)
+NA24USErAqTO8huZEYaxyg Unicode ұзындығы 16: таңба тізбегі 80.02 ns, жол 122.71 ns, скалярлық динамикалық бағдарламалау 337.07 ns (4.21 есе жылдамдау)
+L8zjXGHNW8lsDUlpB00lcQ Unicode ұзындығы 64: таңба тізбегі 369.12 ns, жол 650.58 ns, скалярлық динамикалық бағдарламалау 4393.22 ns (11.90 есе жылдамдау)
+7eUPMVK9n3OC-XJal2BDPQ Unicode ұзындығы 128: таңба тізбегі 1620.96 ns, жол 1163.87 ns, скалярлық динамикалық бағдарламалау 18795.30 ns (11.60 есе жылдамдау)
+-tDOmL2a_dYDr4u4Q4SYDw Unicode ұзындығы 255: таңба тізбегі 3309.11 ns, жол 4949.59 ns, скалярлық динамикалық бағдарламалау 72872.69 ns (22.02 есе жылдамдау)
+Zxn2JGyzURmsqq3cRF19dA Ортақ префикс 256 байт (240-орында сәйкессіздік): векторлық жол 6.69 ns, скалярлық жол 95.93 ns (14.33 есе жылдамдау)
+_GojbSemJblchqyzfyB9cg # Сипаттамалар
+pYHIpbkmjYm_W7STssqI8Q Ортақ префикс пен ортақ суффикс алдымен SIMD арқылы алып тасталады; UTF-8 жолдары таңба шекараларына сәйкестендіріліп, негізгі есеп ұзындығы азаяды
+gQLbBjFER19ap-HzKythfA Бірлік шығында Myers биттік параллельді алгоритмі қолданылады: қысқа кірістер бір сөзді жол арқылы өңделеді, орташа кірістер стектегі көп сөзді блоктар арқылы өңделеді, ал өте ұзын кірістер үшін `alloc` мүмкіндігі қосылған болса, хайптан бөлуге ауысады
+zfZ1J0T6GXAO2Rfy4c6uRg Кез келген теріс емес енгізу, өшіру және алмастыру салмақтарын, сонымен қатар шекті мән бойынша кесуді қолдайды; нақты диагональ ығысуына сәйкес жолақ енін шектейді, нөл шығынды және асимметриялық салмақтарды дұрыс өңдейді
+9zoYO1cE9Sh8qL-p4IQdrQ Таза қауіпсіз Rust іске асырылымы, `unsafe` қолданбайды; `alloc` мүмкіндігі өшірілген кезде де стек сыйымдылығы шегінде қосымша бөлусіз орындай алады
+d43qQInY_dId-WEfcYtS-g # Қолдану мысалы
+tcViWnnpe7GAcwOmm6dJ8g ```rust
+fYTQLl-coZERJCmPJBgWSg use myers_dist::{
+_9MVYHjLYG-O9fgPwCv1CA Cost, common_prefix_len, common_suffix_len, edit_bytes, try_distance_str,
+Or660joozrZPQAEtR1ecQw try_distance_str_less_equal, try_edit_str,
+53yoarXKcgMFjPUtlkeeYw fn main() {
+8hWAESxZIZuiXPjC0WwcBg // Бірлік шығындағы байттарға арналған өңдеу қашықтығы (Myers биттік параллельді әдіс).
+2t7y6gARB9MErtVun58CWg let d_bytes = edit_bytes(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+6h7Qp36ASN9WnKHNX2ib2Q assert_eq!(d_bytes, 3);
+GOmi9bJVRISfIXMAyXYavg // SIMD арқылы ортақ префикс пен суффикс ұзындығы.
+uNgk3qgafTyRhqQt7kpIug let prefix = common_prefix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+o1Issi1hN2SMsX-bhG2-jg let suffix = common_suffix_len(b"prefix_kitten_suffix", b"prefix_sitting_suffix");
+t_UzFiIp-IXtZ_iwXUpcAQ println!("unit_bytes={d_bytes} common_prefix={prefix} common_suffix={suffix}");
+3WzQjLWrL4_jmb0QkBTvAQ // UTF-8 жолы үшін Unicode өңдеу қашықтығы.
+DYbhrmBVjcvPWqVpwmWSjA let d_uni = try_edit_str("китайша_тест_префиксі_ә_б_в_суффиксі", "китайша_тест_префиксі_ә_д_в_е_суффиксі").expect("жарамды");
+s_ppzK_0SwiKFYqqyUH1NA assert_eq!(d_uni, 2);
+jYdfiRC5Sx34Zah2hfZCtQ println!("unit_unicode={d_uni}");
+-d42LoJplhCz9OIDk37F3w // PostgreSQL семантикасымен сәйкес салмақталған Levenshtein қашықтығы.
+cxrAVJvI6EgkmmV8X5nBMA let cost = Cost::try_new(2, 3, 5).expect("non-negative costs");
+5MjjsrvlWbmixzClj6-6nw let d_weighted = try_distance_str("kitten", "sitting", cost).expect("valid");
+W9d_hKnurw9ADn9QFj479Q let d_capped = try_distance_str_less_equal("kitten", "sitting", cost, 6).expect("valid");
+kg_SaaNrATCVH_jz2KdfCg println!("weighted={d_weighted} capped_at_6={d_capped}");
+pEFA5-1Xp5AzwOCesCx6Jg assert_eq!(d_capped, 7);
+J79zGih2FK8ZNPRyHhfHmQ // Теріс салмақтарды қолдамайды.
+wYsYHjO7UXbr8h__HgXcLg assert!(Cost::try_new(1, -1, 1).is_err());
+j9puHgaNvpb1sY_XsgqlVw ```
+W5RoG9RiPq57Km0_NDO9cQ # Интерфейс сипаттамасы
+qgQ_15340ILnZInoaZeItQ `Cost`: теріс емес операциялық салмақтар құрылымы; `ins`, `del`, `sub` өрістерін және `UNIT`, `new`, `try_new`, `is_unit` мүшелерін қамтиды
+nIEnxrQg5C_Yd9unkcCEdA `Error`: қате enum, `NegativeCost`, `InputTooLong`, `Overflow` нұсқаларын қамтиды және `Display` пен `core::error::Error` іске асырады
+qwHazCnmVE9QZ9CbTFU4QQ `edit_bytes`: бірлік шығындағы байт тізбегінің өңдеу қашықтығы (`alloc` мүмкіндігі қосылуы қажет)
+y7GwkF7sZ6xLbQyuJW-FfA `try_edit_bytes`, `try_edit_chars`, `try_edit_str`: қате қайтара алатын бірлік шығынды өңдеу қашықтықтары; қосымша бөлусіз `no_std` шақыруларын қолдайды
+S9Bk3nz58zwndcYOxlKJbg `try_distance_bytes`, `try_distance_chars`, `try_distance_str`: кез келген теріс емес салмақтарда дәл салмақталған өңдеу қашықтығын есептейді
+Ot4C4iAtbz0-TBw_OPj4eg `try_distance_bytes_less_equal`, `try_distance_chars_less_equal`, `try_distance_str_less_equal`: шекті мән бойынша кесілген салмақталған өңдеу қашықтығы; `min(distance, max_d + 1)` қайтарады
+fizrLD5wB1L4ZqF1PNyOPA `common_prefix_len`, `common_suffix_len`: векторлық нұсқаулар негізінде ең ұзын ортақ байт префиксі мен суффиксінің ұзындығын есептейді
