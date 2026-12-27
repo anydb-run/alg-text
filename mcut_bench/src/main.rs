@@ -96,7 +96,7 @@ fn exec_worker<E: BenchEngine>() -> BenchResult<()> {
   let engine = E::init()?;
   let init_ms = t0.elapsed().as_secs_f64() * 1000.0;
   let after = snapshot();
-  let rss_kb = max_rss_kb();
+  let rss_kb = max_rss_kb().map_err(|err| format!("{}: max RSS: {err}", E::NAME))?;
 
   let live_kb = after.live_byte.saturating_sub(before.live_byte) as f64 / 1024.0;
   let peak_kb = after.peak_byte.saturating_sub(before.live_byte) as f64 / 1024.0;

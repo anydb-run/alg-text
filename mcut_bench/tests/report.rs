@@ -33,6 +33,9 @@ fn require_each_supported_case_once() -> BenchResult<()> {
       writeln!(text, "CASE|{name}|{id}|1.2|3|4")?;
     }
     let result = parse_worker_output(name, case_li, &text)?;
+    assert_eq!(result.rss_kb, 5);
+    let zero = text.replacen("|4|5", "|4|0", 1);
+    assert_eq!(parse_worker_output(name, case_li, &zero)?.rss_kb, 0);
     assert!(
       result
         .case_li
@@ -86,6 +89,7 @@ fn reject_corrupt_or_misattributed_records() {
     valid.replacen("1.2", "NaN", 1),
     valid.replacen("1.2", "-1", 1),
     valid.replacen("|4|5", "|18446744073709551616|5", 1),
+    valid.replacen("|4|5", "|4|-1", 1),
     valid.lines().skip(1).collect::<Vec<_>>().join("\n"),
     format!("{valid}{valid}"),
   ] {

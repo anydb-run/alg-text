@@ -1,10 +1,13 @@
+#[cfg(unix)]
+use std::mem::MaybeUninit;
 use std::{
   alloc::{GlobalAlloc, Layout, System},
-  mem::MaybeUninit,
+  io,
   sync::atomic::{AtomicUsize, Ordering},
 };
 
-use libc::{RUSAGE_SELF, getrusage, rusage};
+#[cfg(unix)]
+use libc::{RUSAGE_SELF, c_int, c_long, getrusage, rusage};
 
 /// Counting global allocator tracking live heap, peak heap, allocation count and total bytes.
 pub struct CountAlloc;
@@ -78,19 +81,39 @@ pub fn reset_peak() {
 }
 
 /// Returns OS resident set high-water mark (Max RSS) in kibibytes.
-pub fn max_rss_kb() -> usize {
+#[cfg(unix)]
+pub fn max_rss_kb() -> io::Result<usize> {
+  rss_kb(read_rss(RUSAGE_SELF)?)
+}
+
+#[cfg(unix)]
+fn read_rss(who: c_int) -> io::Result<c_long> {
   let mut ru = MaybeUninit::<rusage>::zeroed();
-  // SAFETY: `ru` points to a valid `rusage` struct and `RUSAGE_SELF` is valid.
-  let rc = unsafe { getrusage(RUSAGE_SELF, ru.as_mut_ptr()) };
+  // SAFETY: The output buffer is writable. The OS validates the selector.
+  let rc = unsafe { getrusage(who, ru.as_mut_ptr()) };
   if rc != 0 {
-    return 0;
+    return Err(io::Error::last_os_error());
   }
   // SAFETY: `getrusage` succeeded and initialized `ru`.
-  let ru = unsafe { ru.assume_init() };
-  let raw = ru.ru_maxrss.max(0) as usize;
-  if cfg!(target_os = "macos") {
-    raw / 1024
+  Ok(unsafe { ru.assume_init() }.ru_maxrss)
+}
+
+#[cfg(unix)]
+fn rss_kb(raw: c_long) -> io::Result<usize> {
+  let value = usize::try_from(raw).map_err(|_| {
+    io::Error::new(
+      io::ErrorKind::InvalidData,
+      format!("invalid ru_maxrss: {raw}"),
+    )
+  })?;
+  Ok(if cfg!(target_vendor = "apple") {
+    value / 1024
   } else {
-    raw
-  }
+    value
+  })
+}
+
+#[cfg(not(unix))]
+pub fn max_rss_kb() -> io::Result<usize> {
+  Err(io::ErrorKind::Unsupported.into())
 }
