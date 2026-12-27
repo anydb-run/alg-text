@@ -1,6 +1,6 @@
 # mcut_bench
 
-स्वतंत्र बेचमार्क मूल्यांकन टूल, जो समान कॉर्पस और संकलन-ऑप्टिमाइज़ेशन आधाररेखा के अंतर्गत [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) और मुख्यधारा के Rust टोकनाइज़ेशन लाइब्ररी ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) की थ्रूपुट, कोल्ड-स्टार्ट हीप मेमोरी और प्रक्रिया RSS उपयोग का क्षैतिज तुलना करता है।
+समान कॉर्पस और कंपाइलेशन ऑप्टिमाइज़ेशन मानदंडों के तहत [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) की मुख्यधारा के Rust वर्ड-सेगमेंटेशन लाइब्रेरीज़ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) के साथ थ्रूपुट, कोल्ड-स्टार्ट हीप मेमोरी और प्रोसेस RSS उपयोग की तुलना करने वाला एक स्वतंत्र बेंचमार्किंग टूल।
 
 यह टूल केवल स्थानीय मूल्यांकन और डेटा संग्रहण हेतु उपयोग किया जाता है, इसे बाहर प्रकाशित नहीं किया जाता।
 

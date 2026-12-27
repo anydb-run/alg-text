@@ -1,6 +1,6 @@
 # mcut_bench
 
-Ҷузъи мустақили санҷиши меъёрӣ, ки дар шартҳои якхелаи корпус ва ихтисороти компилатсия [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut)-ро бо китобхонаҳои маъмулии Rust барои тақсимкунии калимаҳо ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) муқоисаи паҳлу ба паҳлу мекунад: ҳаҷми гузашт, ҳафизаи кӯпи сардшурӯъ ва ишғоли RSS-и раванд.
+Абзори мустақили санҷиши меъёрӣ, ки дар шароити якхелаи маҷмӯаи матн ва оптимизатсияи тарҷумаи ҳол барои муқоисаи ҳамаҷонибаи ҳаҷми коркард, хотираи ибтидоии холӣ ва сарфи RSS-и раванди [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) бо китобхонаҳои маъмулии ҷудокунии калимаҳои Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) истифода мешавад.
 
 Ин ҷузъ танҳо барои санҷиши маҳаллӣ ва ҷамъоварии маълумот истифода мешавад ва ба берун нашр намешавад.
 

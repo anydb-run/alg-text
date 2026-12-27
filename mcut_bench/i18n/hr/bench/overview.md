@@ -1,6 +1,6 @@
 ![Usporedba memorijskog zauzeća i višejezične propusnosti mcut-a s glavnim Rust bibliotekama za segmentaciju riječi](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Platforma za mjerenje: **Apple M2 Max** (`darwin · arm64 · lokalno mjerenje · bench profil (LTO=fat)`), podaci za svaki pokretač prikupljeni su izolirano u odvojenom podprocesu ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Testna platforma: **Apple M2 Max** (`darwin · arm64 · lokalno testiranje · bench profile (LTO=fat)`), pri čemu se svaki mehanizam prikuplja izolirano u zasebnom podprocesu ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Pokretač | Hladni pokret (ms) | Stalni Live heap (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Dodjele u stacionarnom stanju |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Platforma za mjerenje: **Apple M2 Max** (`darwin · arm64 · lokalno mjerenje ·
 
 - **Nula stalnog heap-a i iznimno nizak RSS**: `mcut-stream` / `mcut-sm` koriste isključivo `&'static [u8]` samo-čitaj mapiranje s naknadnim učitavanjem stranica (fault-on-demand), `Init Heap = 0.0 KB`, čime uštedjavaju približno jedan red veličine fizičke memorije u odnosu na `jieba-rs` (32.5 MB heap) i `charabia` (44.7 MB heap).
 - **Nula heap dodjela na vrućem putu**: strimsko sučelje `cut_each` obavlja `0` heap dodjela po svakoj podjeli dokumenta; `jieba-rs` i `charabia` po iteraciji generiraju odnosa `1` i tisuće heap dodjela.
-- **Potpuna pokrivenost pojednostavljenim i tradicionalnim kineskim te više jezika**: `mcut-stream` i `mcut-sm` nativno podržavaju pojednostavljeni kineski, tradicionalni kineski, japanski, tajlandski i mješovite tekstove sedam jezika; `charabia` u podrazumijevanim offline značajkama ne sadrži japanski, vidjeti [puni detalji benchmarka](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Potpuna pokrivenost pojednostavljenim i tradicionalnim kineskim te više jezika**: `mcut-stream` i `mcut-sm` izvorno podržavaju pojednostavljeni kineski, tradicionalni kineski, japanski, tajlandski te miješane tekstove na sedam jezika; `charabia` u zadanoj izvanmrežnoj konfiguraciji ne uključuje japanski jezik. Više pojedinosti u [detaljan pregled testiranja](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

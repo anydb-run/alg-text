@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Cleachdadh agus Modhan Sgeadachaidh Fhaclan
 
-Tha an eisimplear gu h-ìosal a' leantainn an aon loighc ris an [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Tha an eisimpleir gu h-ìosal co-chòrdail ann an loidsig ri [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

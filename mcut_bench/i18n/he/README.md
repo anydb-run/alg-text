@@ -1,6 +1,6 @@
 # mcut_bench
 
-כלי בדיקת בסיס עצמאי, המשווה באופן אופקי את [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) מול ספריות פירוק למילים עיקריות ב-Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) – בהיבטי throughput, זיכרון heap בהתחלה קרה, ונפח RSS של התהליך.
+כלי בדיקת ביצועים עצמאי, המשווה בהשוואה אופקית תחת אותו קורפוס ופרמטרי מיטוב של המcompילator את [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) מול ספריות פילוח מילים נפוצות ב-Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) מבחינת יבול, זיכרון הערימה בעת הפעלה קרה וצריכת RSS של התהליך.
 
 הכלי מיועד אך ורק לבדיקות מקומיות ואיסוף נתונים, ואינו מפורסם כלפי חוץ.
 

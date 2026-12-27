@@ -1,6 +1,6 @@
 ![ການປຽບທຽບການໃຊ້ຫນ່ວຍຄວາມຈຳ ແລະ ປະລິມານການປະມວນຜົນຫຼາຍພາສາ ຂອງ mcut ກັບຫ້ອງສະໝຸດແບ່ງຄຳ Rust ທີ່ນິຍົມ](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-ຕຳແໜ່ງທົດສອບຈິງ：**Apple M2 Max**（`darwin · arm64 · ທົດສອບຈິງເທື່ອດຽວ · bench profile (LTO=fat)`），ຕາງໜ້າອັ່ງແຕ່ລະໜ່ວຍກະທຳດຳເນີນໃນເຫຼັກຍ່ອຍແຍກອອກ（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）：
+ແພລດຟອມທີ່ທົດສອບຈິງ: **Apple M2 Max** (`darwin · arm64 · ທົດສອບຈິງເທິງເຄື່ອງ · bench profile (LTO=fat)`), ເອັນຈິນແຕ່ລະໂຕຖືກເກັບຂໍ້ມູນແບບແຍກກັນໃນໂປຣເຊສຍ່ອຍ ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | ເຫຼັກ | ຂາດຫຼັງ (ms) | Live Heap ທັດໄວ້ (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | ສະດວັດການຄັດສ່ວນແຕ່ລະຄັ້ງ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@
 
 - **Heap ທັດໄວ້ສູນ ແລະ RSS ມີນ້ອຍຫຼາຍ**：`mcut-stream` / `mcut-sm` ໃຊ້ແຕ່ການມາດເຊີແຜນພິຊິກເພື່ອອ່ານເທົ່ານັ້ນຂອງ `&'static [u8]`, `Init Heap = 0.0 KB`, ຫຼຸດແຖບບັນຍັດຕາມຈິງປະມານໜຶ່ງຄັ້ວທຽບກັບ `jieba-rs`（32.5 MB Heap）ແລະ `charabia`（44.7 MB Heap）.
 - **ເສັ້ນເສັ້ນຮູ້ສຸດ ການແຕ່ງ Heap ສູນ**：`cut_each` ໜ້າສ່ວນແຕ່ງການສະຕຼີມໃນແຕ່ລະຄັ້ງຄັດສ່ວນໂດກຸເມນດຈັດການ `0` ຄັ້ງ Heap ແຕ່ງ; `jieba-rs` ແລະ `charabia` ແຕ່ລະຄັ້ງແຕ່ກັດສ່ວນ Heap `1` ຄັ້ງ ແລະ ຫຼາຍກວ່ານັ້ນຫຼາຍຄັ້ງ.
-- **ການໃຫ້ຮັບຮອງໂທ້ກງາມ ແລະ ຫຼາຍພາສາສູນ**：`mcut-stream` ແລະ `mcut-sm` ຮັບຮອງໂທ້ກງາມຈີນ, ຟ່ານຈີນ, ຈ້າປັນຍາ, ທາມ ແລະ ຂໍ້ຄວາມປັກປ້ອນຂອງພາສາ 7 ສຳຄານ; `charabia` ໃນຊຸດພຶດສີເລີຍ offline ບໍ່ມີພາສາຈ້າປັນຍາ, ເບິ່ງ[ລາຍລະອຽດທົດສອບເຕັມ](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **ຄອບຄຸມຄົບຖ້ວນທັງຈີນຕົວສັ້ນ, ຈີນຕົວເຕັມ ແລະ ຫຼາຍພາສາ**: `mcut-stream` ແລະ `mcut-sm` ຮອງຮັບຂໍ້ຄວາມພາສາຈີນຕົວສັ້ນ, ຈີນຕົວເຕັມ, ຍີ່ປຸ່ນ, ໄທ ແລະ ຂໍ້ຄວາມປະສົມເຈັດພາສາໂດຍກົງ; `charabia` ບໍ່ມີພາສາຍີ່ປຸ່ນໃນການຕັ້ງຄ່າພື້ນຖານແບບອອບລາຍ, ລາຍລະອຽດເບິ່ງ [ລາຍງານການທົດສອບຄົບຖ້ວນ](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

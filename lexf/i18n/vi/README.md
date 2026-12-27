@@ -8,7 +8,7 @@ Lập chỉ mục và truy vấn dùng cùng một bộ quy tắc để mở r�
 
 Tất cả quy tắc đều dựa trên thuật toán và bảng mã tích hợp sẵn, không nạp từ điển hay mô hình, không phụ thuộc bên ngoài, không chứa `unsafe`.
 
-Về thiết kế, phối hợp với kết quả phân từ `CutMode::Search` của [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), đầu ra có thể ghi trực tiếp vào chỉ mục toàn văn tương thích PostgreSQL.
+Về mặt thiết kế, kết quả phân từ của `CutMode::Search` trong [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) có thể được sử dụng trực tiếp, và đầu ra có thể ghi vào chỉ mục toàn văn tương thích với PostgreSQL.
 
 ## Sử dụng
 

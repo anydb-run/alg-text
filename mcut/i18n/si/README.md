@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## භාවිතය සහ ටොකනයාසන ආකෘති
 
-පහත උදාහරණ [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) තර්ක සමඟ සමානයි:
+පහත නිදර්ශනය [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) හි තර්කයට අනුකූල වේ:
 
 ```rust
 use mcut::{

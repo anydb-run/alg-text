@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Bruk og tokeniseringsmoduser
 
-Følgende eksempel er logisk identisk med [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Eksempelet nedenfor følger samme logikk som [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

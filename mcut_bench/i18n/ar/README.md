@@ -1,6 +1,6 @@
 # mcut_bench
 
-أداة تقييم مرجعي مستقلة، تُقارن أفقيًا بين [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ومكتبات تقسيم الكلمات Rust الشائعة ([jieba-rs](https://docs.rs/jieba-rs)، [charabia](https://docs.rs/charabia)، [unicode-segmentation](https://docs.rs/unicode-segmentation)) من حيث الإنتاجية وذاكرة كومة الإقلاع البارد واستهلاك RSS للعملية، على نفس المصطلحات وأوضاع تحسين التجميع.
+أداة تقييم مرجعية مستقلة، تقارن أفقيًا بين [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ومكتبات تقسيم الكلمات الشائعة في Rust (مثل [jieba-rs](https://docs.rs/jieba-rs) و[charabia](https://docs.rs/charabia) و[unicode-segmentation](https://docs.rs/unicode-segmentation)) من حيث الإنتاجية، واستهلاك ذاكرة الكومة عند التشغيل البارد، واستهلاك RSS للعملية، وذلك باستخدام نفس مجموعة النصوص ومعايير التحسين أثناء الترجمة.
 
 تُستخدم هذه الأداة للتقييم المحلي وجمع البيانات فقط، ولا تُنشر خارجيًا.
 

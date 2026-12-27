@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## ব্যবহার ও শব্দবিভাজন মোড
 
-নিম্নোক্ত উদাহরণের লজিক [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs)-এর সাথে সামঞ্জস্যপূর্ণ:
+নিচের উদাহরণটি [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs)-এর লজিকের সঙ্গে সামঞ্জস্যপূর্ণ:
 
 ```rust
 use mcut::{

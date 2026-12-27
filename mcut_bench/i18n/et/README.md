@@ -1,6 +1,6 @@
 # mcut_bench
 
-Sõltumatu benchmarki hindamistööriist, mis samade korpusete ja koostamisoptimeerimise kriteeriumite korral võrdleb [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ja peamiste Rusti tokenizeerimiskirjastike ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) läbilaskevõimet, külmkäivituse haldusmälukasutust ja protsessi RSS mälukasutust.
+Iseseisev võrdleva jõudluse testimise tööriist, mis võrdleb ühe ja sama tekstikorpuse ning samade kompilaatori optimeerimisseadistuste tingimustes [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ning populaarseimate Rusti sõnade jaotamise teekide ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) läbilaskevõimet, külmkäivituse hunniku mälu- ja protsessi RSS-mälukasutust.
 
 Seda tööriista kasutatakse ainult kohaliku hindamise ja andmekogumise jaoks; sellest ei tehta avalikku versiooni.
 

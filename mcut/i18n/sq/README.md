@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Përdorimi dhe mënyrat e ndarjes
 
-Shembujt më poshtë përputhen me logjikën e [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Shembulli më poshtë ka të njëjtën logjikë me [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

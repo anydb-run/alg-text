@@ -1,6 +1,6 @@
 # mcut_bench
 
-Անկախ բենչմարկ վալիդացման գործիք, որը նույն կորպուսի և կոմպիլացիայի օպտիմիզացիայի պայմաններում հարթ համեմատում է [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut)-ը հիմնական Rust բառաբաշխման գրադարարանների հետ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation))՝ ըստ անցման արագության, սառը մեկնարկի խմբի հիշողության և գործընթացի RSS զբաղեցման։
+Անկախ հենանիշային չափման գործիք՝ նույն տեքստային հավաքածուի և կոմպիլյացիոն օպտիմալացման պայմաններում հորիզոնականորեն համեմատելու համար [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut)-ի և Rust-ի բառերի բաժանման հիմնական գրադարանների ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) արտադրողականությունը, սառը մեկնարկի կուտակային հիշողությունն ու պրոցեսի RSS զբաղվածությունը։
 
 Այս գործիքը նախատեսված է միայն տեղական վալիդացման և տվյալների ժողովածուի համար, արտաքին թողարկում չի կատարվում։
 

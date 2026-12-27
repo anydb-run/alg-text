@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Defnydd a dulliau segmentu
 
-Mae'r enghraifft ganlynol yn gyson â rhesymeg [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Yr enghraifft isod sy'n gyson â logeg [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

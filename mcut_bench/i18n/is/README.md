@@ -1,6 +1,6 @@
 # mcut_bench
 
-Sjálfstætt staðlaðurmæliskjali, sem miðað við sömu textagrunn og samþjöppunarstillingar ber [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) saman við helstu orðaskiptikerfi í Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) og mælir gagnafar, þotuhólfis við kald ræsingu og RSS-notkun ferlis.
+Sjálfstætt viðmiðunar- og grundvallarmatstæki sem borar saman [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) og helstu orðaskiptibækur í Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) í gægnastreymi, hleðsluminni við kalda ræsingu og RSS-álagi ferlis, undir sömu skilyrðum varðandi textasafn og flutningshæfingu.
 
 Verkfærið er aðeins notað til innri staðlaðurmælinga og gögnasöfnunar og er ekki gefið út ytri.
 

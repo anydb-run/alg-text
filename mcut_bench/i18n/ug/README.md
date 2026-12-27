@@ -1,6 +1,6 @@
 # mcut_bench
 
-مۇستەقىل ئاساسىي سىناق قورالى، ئوخشاش مەتونى ۋە تەرىپ ئىپتىمىزلاش ئۇسۇلىدا [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) بىلەن ئاساسلىق Rust سۆز ئايرىش كۈتۈپخانىلىرىنى ([jieba-rs](https://docs.rs/jieba-rs)، [charabia](https://docs.rs/charabia)، [unicode-segmentation](https://docs.rs/unicode-segmentation)) نىڭ ئاقىم مىقدارى، سوغۇق قوزغىتىشتا يېقىملىق مەمورىيا ۋە جەريان RSS ئىشلىتىش دەرىجىسىنى يان-يان سېلىشتۇرىدۇ.
+مۇستەقىل ئۆلچەملىك سېلىشتۇرۇش قورالى، ئوخشاش ماتېرىيال ۋە تەرجىمە-ئوپتىمىلازلاشتۇرۇش شەرتلىرى ئاستىدا [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) بىلەن ئاساسلىق Rust سۆز بۆلۈش كىتابخانىلىرىنىڭ ([jieba-rs](https://docs.rs/jieba-rs)، [charabia](https://docs.rs/charabia)، [unicode-segmentation](https://docs.rs/unicode-segmentation)) يۆتكەش مىقدارى، سوغۇق قوزغىتىشتىكى يادرو ئىچكى ساقلىغۇچى ئىشلىتىلىشى ۋە جەريان RSS ئىگىلىمىنى سېلىشتۇرىدۇ.
 
 بۇ قورال پەقەت يەرلىك سىناق ۋە سانلىق مەلۇمات توپلاشقا ئىشلىتىلىدۇ، سىرتقا تارقىتىلمايدۇ.
 

@@ -1,6 +1,6 @@
 # mcut_bench
 
-독립형 벤치마크 평가 도구로, 동일한 코퍼스와 컴파일 최적화 기준 하에서 [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut)과 주요 Rust 단어 분할 라이브러리([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation))의 처리량, 콜드 스타트 힙 메모리 및 프로세스 RSS 점유를 횡단 비교합니다.
+독립적인 벤치마크 툴로, 동일한 코퍼스와 컴파일 최적화 조건 하에서 [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut)과 주요 Rust 분사 라이브러리([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation))의 처리량, 콜드 스타트 시 힙 메모리 및 프로세스 RSS 점유량을 비교합니다.
 
 이 도구는 로컬 평가 및 데이터 수집에 전용으로 사용되며, 외부에 공개하지 않습니다.
 

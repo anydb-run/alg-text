@@ -8,7 +8,7 @@ Az indexelés és a lekérdezés ugyanazon szabályrendszerrel bontja ki a form�
 
 Minden szabály algoritmuson és beépített karaktertáblázaton alapul, nem tölt be szótárat vagy modellt, nincs külső függősége, és nem tartalmaz `unsafe` kódot.
 
-A tervezés az [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) `CutMode::Search` szegmentálási kimenetével való használatra épül; az eredmény közvetlenül PostgreSQL-kompatibilis teljes szöveges indexbe írható.
+A tervezés során a [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) `CutMode::Search` funkciójának szótagolási eredményeivel együtt használható, a kimenet pedig közvetlenül beolvasható egy PostgreSQL-kompatibilis teljes szöveges indexbe.
 
 ## Használat
 

@@ -1,6 +1,6 @@
 # mcut_bench
 
-Аўтаномны інструмент базавых ацэнак, які пры аднолькавым аркушыку і крытэрыях аптымізацыі кампіляцыі гарызантальна параўноўвае прапускную здольнасць, кучу памяці пры халодным старце і занятасць RSS працэсу [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) і галоўных Rust-бібліятэк сэгментацыі ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
+Незалежны інструмент эталоннага тэсціравання для гарызантальнага параўнання пры аднолькавым корпусе даных і падыходзе да кампіляцыі і аптымізацыі прадукцыйнасці, аб’ёму памяці пры халодным запуску і спажыванні RSS працэсамі [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) і папулярных бібліятэк сегментацыі слоў для Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
 
 Гэты інструмент выкарыстоўваецца толькі для лакальных ацэнак і збору дадзеных, не публікуецца на знешнім узроўні.
 

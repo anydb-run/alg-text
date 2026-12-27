@@ -8,7 +8,7 @@ Izgradnja indeksa i upit koriste isti skup pravila za proširenje, pa se obje st
 
 Sva pravila temelje se na algoritmima i ugrađenim tablicama kôda, bez učitavanja rječnika ili modela, bez vanjskih ovisnosti i bez `unsafe`.
 
-U dizajnu je predviđena upotreba uz rezultate segmentacije `CutMode::Search` iz [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), a izlaz se može izravno upisati u PostgreSQL kompatibilni indeks punog teksta.
+U svrhu integracije s rezultatima segmentacije riječi iz `CutMode::Search` alata [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), izlaz se može izravno zapisati u indeks za puni tekst kompatibilan s PostgreSQLom.
 
 ## Uporaba
 

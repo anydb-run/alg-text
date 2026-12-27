@@ -8,7 +8,7 @@
 
 規則全部基於演算法和內建碼表，不載入詞典或模型，無外部依賴，不含 `unsafe`。
 
-設計上搭配 [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) 的 `CutMode::Search` 分詞結果使用，輸出可直接寫入 PostgreSQL 相容的全文索引。
+設計上配合 [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) 的 `CutMode::Search` 分詞結果使用，輸出可直接寫入 PostgreSQL 相容的全文索引。
 
 ## 使用
 

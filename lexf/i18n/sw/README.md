@@ -8,7 +8,7 @@ Kufunga indexi na utafutaji hutumia seti ya kanuni moja za kupanua; mabegwi yote
 
 Kanuni zote zimeshusika kwa algoriti na jedwali la ndani; halitumii kamusi au modeli, hakuna mtegemeo wa nje, hakiwani na `unsafe`.
 
-Imundwa ili kutumika pamoja na matokeo ya kutenganisha maneno ya `CutMode::Search` kutoka [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); toleo linaweza kuandikwa moja kwa moja katika indexi ya utafutaji kamili inayolingana na PostgreSQL.
+Kwa upande wa usanifu, inafaa kutumia pamoja na matokeo ya ugawaji wa maneno ya `CutMode::Search` ya [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), na tokeo lake linaweza kuandikwa moja kwa moja kwenye fahirisi ya maandishi kamili inayolingana na PostgreSQL.
 
 ## Matumizi
 

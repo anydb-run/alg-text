@@ -1,6 +1,6 @@
 ![Comparação do uso de memória e do throughput multilíngue entre mcut e bibliotecas principais de tokenização em Rust](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Plataforma de teste: **Apple M2 Max** (`darwin · arm64 · teste local · bench profile (LTO=fat)`), cada engine foi coletado em isolamento em subprocessos independentes ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Plataforma de medição real: **Apple M2 Max** (`darwin · arm64 · medição local · bench profile (LTO=fat)`), com cada motor isolado e medido em subprocessos independentes ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Engine | Início frio (ms) | Live heap residente (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Alocação por operação em regime estacionário |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Plataforma de teste: **Apple M2 Max** (`darwin · arm64 · teste local · bench 
 
 - **Zero heap residente e RSS extremamente baixo**: `mcut-stream` / `mcut-sm` utilizam apenas mapeamento somente leitura de páginas de falha via `&'static [u8]`, com `Init Heap = 0.0 KB`, economizando aproximadamente uma ordem de grandeza de memória física em relação a `jieba-rs` (heap de 32,5 MB) e `charabia` (heap de 44,7 MB).
 - **Zero alocação de heap no caminho crítico**: a interface em fluxo `cut_each` executa `0` alocações de heap por segmentação de documento; `jieba-rs` e `charabia` geram, respectivamente, `1` e milhares de alocações de heap a cada operação.
-- **Cobertura completa de chinês simplificado/tradicional e multilíngue**: `mcut-stream` e `mcut-sm` suportam nativamente chinês simplificado, chinês tradicional, japonês, tailandês e texto misto em sete idiomas; `charabia` não inclui japonês nas características padrão offline, consulte os [detalhes completos da avaliação](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Cobertura completa de chinês simplificado/tradicional e multilíngue**: `mcut-stream` e `mcut-sm` suportam nativamente chinês simplificado, chinês tradicional, japonês, tailandês e textos mistos em sete idiomas; `charabia` não inclui japonês nas funcionalidades padrão offline. Consulte os [detalhes completos da avaliação](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

@@ -1,6 +1,6 @@
 # mcut_bench
 
-آزاد بنچ مارک تجزیاتی ٹول، جو یکساں کورس اور کمپائل آپٹیمائزیشن معیار میں [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) اور معروف Rust ٹوکنائزیشن لائبریریوں ([jieba-rs](https://docs.rs/jieba-rs)، [charabia](https://docs.rs/charabia)، [unicode-segmentation](https://docs.rs/unicode-segmentation)) کا افقی موازنہ کرتا ہے — تھروٹ پُٹ، کول اسٹارٹ ہِپ میموری اور پروسیس RSS کے استعمال کی بنیاد پر۔
+ایک آزاد بینچ مارکنگ ٹول، جو یکساں کورپس اور کمپائلر آپٹیمائزیشن پیرامیٹرز کے تحت [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) اور معروف Rust ورڈ سپلٹنگ لائبریریوں ([jieba-rs](https://docs.rs/jieba-rs)، [charabia](https://docs.rs/charabia)، [unicode-segmentation](https://docs.rs/unicode-segmentation)) کی تھروپٹ، کول اسٹارٹ ہیپ میموری اور پروسیس RSS استعمال کا موازنہ کرتا ہے۔
 
 یہ ٹول صرف مقامی تجزیے اور ڈیٹا جمع کرنے کے لیے ہے؛ خارجاً شائع نہیں کیا جاتا۔
 

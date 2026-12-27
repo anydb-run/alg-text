@@ -8,7 +8,7 @@
 
 כל החוקים מבוססים על אלגוריתמים ושדות קוד פנימיים, ללא טעינת מילון או דגם, ללא תלויות חיצוניות, ללא `unsafe`.
 
-בתוכנו מיועד לשימוש עם תוצאות פיצול `CutMode::Search` של [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), והפלט ניתן לכתיבה ישירה לאינדקס טקסט מלא תואם PostgreSQL.
+במסגרת התכנון, יש להשתמש בתוצאות החלוקה למילים של [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) במצב `CutMode::Search`, וניתן לכתוב את הפלט ישירות לאינדקס טקסט מלא התואם ל-PostgreSQL.
 
 ## שימוש
 

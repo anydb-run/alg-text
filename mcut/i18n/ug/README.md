@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## ئىشلىتىش ۋە سۆز بۆلۈش ھالىتى
 
-تۆۋەندىكى مىسال [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) بىلەن لۇقىق جەھەتتىن ماس كېلىدۇ:
+تۆۋەندىكى مىسال [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) نىڭ لوگىكىسى بىلەن بىردەك:
 
 ```rust
 use mcut::{

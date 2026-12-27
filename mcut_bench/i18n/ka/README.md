@@ -1,6 +1,6 @@
 # mcut_bench
 
-დამოუკიდებელი ბენჩმარკის ინსტრუმენტი, რომელიც იდენტური კორპუსისა და კომპილაციის ოპტიმიზაციის პირობებში ჰორიზონტალურად შეადარებს [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut)-ს და მთავარ Rust ტოკენიზაციის ბიბლიოთეკებს ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) — გადატანის სიჩქარის, ცივი გაშლის ჰიპის სავალებისა და პროცესის RSS დატვირთვის მიხედვით.
+დამოუკიდებელი საბაზისო შედარებითი ტესტირების ინსტრუმენტი, რომელიც ერთი და იმავე კორპუსისა და კომპილაციის ოპტიმიზაციის პირობებში შეადარებს [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut)-ისა და Rust-ის მთავარი ტექსტის დანაწილების ბიბლიოთეკების ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) გამტარუნარიანობას, ცივი გაშვების დროს დასჭირებულ დაგროვილ მეხსიერებასა და პროცესის RSS-ის მოხმარებას。
 
 ინსტრუმენტი მხოლოდ ლოკალური შეფასებისა და მონაცემთა შეგროვებისთვისაა განკუთვნილი და საჯაროდ არ გამოქვეყნდება.
 

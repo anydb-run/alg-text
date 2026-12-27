@@ -8,7 +8,7 @@ Ndërtimi i indeksit dhe pyetjet përdorin të njëjtat rregulla zhvillimi, pra 
 
 Të gjitha rregullat bazohen në algoritme dhe tabela të integruara, nuk ngarkohet fjalor apo model, nuk ka varësi të jashtme dhe nuk përmban `unsafe`.
 
-Projektuar për t'u përdorur në bashkëpunim me rezultatin e ndarjes në fjalë `CutMode::Search` të [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); dalja mund të shkruhet direkt në një indeks të plotë teksti të bashkueshëm me PostgreSQL.
+Në aspektin e dizajnit, përdoret bashkërisht me rezultatet e ndarjes në fjalë të `CutMode::Search` të [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), dhe dalja mund të shkruhet drejtpërdrejt në një indeks të plotë teksti në përputhje me PostgreSQL.
 
 ## Përdorim
 

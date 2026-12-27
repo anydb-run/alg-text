@@ -8,7 +8,7 @@ La indexación y la consulta usan el mismo conjunto de reglas de expansión, de 
 
 Todas las reglas se basan en algoritmos y tablas de códigos integradas; no se cargan diccionarios ni modelos, no hay dependencias externas y no contiene `unsafe`.
 
-Por diseño, se usa junto con los resultados de tokenización de [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) en `CutMode::Search`; la salida puede escribirse directamente en un índice de texto completo compatible con PostgreSQL.
+Está diseñado para usarse en conjunto con los resultados de tokenización de `CutMode::Search` de [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); la salida puede escribirse directamente en un índice de texto completo compatible con PostgreSQL.
 
 ## Uso
 

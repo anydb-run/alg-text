@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## İstifadə və tokenləşdirmə rejimləri
 
-Aşağıdakı nümunə [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) logikasına uyğundur:
+Aşağıdakı nümunənin məntiqi [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) ilə eynidir:
 
 ```rust
 use mcut::{

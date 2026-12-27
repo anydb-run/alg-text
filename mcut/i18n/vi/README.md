@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Sử dụng và chế độ phân từ
 
-Ví dụ bên dưới có logic nhất quán với [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Ví dụ dưới đây có logic tương đồng với [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

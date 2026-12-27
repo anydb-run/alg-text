@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## ઉપયોગ અને ટોકનરાઇઝેશન મોડ
 
-નીચેનો ઉદાહરણ [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) ના લોજિક સાથે મધ્યસ્થ છે:
+નીચેનું ઉદાહરણ [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) ની તર્કસંગત રીત સાથે સુસંગત છે:
 
 ```rust
 use mcut::{

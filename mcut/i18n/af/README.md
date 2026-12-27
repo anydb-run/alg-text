@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Gebruik en segmentasie-modusse
 
-Die voorbeeld hieronder is logies ooreenstemmend met [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Die onderstaande voorbeeld stem logies ooreen met [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

@@ -1,6 +1,6 @@
 # mcut_bench
 
-ឧបករណ៍វាយតម្លៃ benchmark ឯករាជ្យ ដែលធ្វើការប្រៀបធៀបរវាង [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) និងទីផ្សារ Rust ពាក្យបំបែកដ៏ពេញនិយម ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) ខាង throughput, cold start heap memory និងការប្រើប្រាស់ RSS របស់ process ក្រោមលក្ខខណ្ឌ corpus និង compile optimization ដូចគ្នា។
+ឧបករណ៍វាយតម្លៃស្តង់ដារដោយឯករាជ្យ ដើម្បីប្រៀបធៀបបែបបញ្ឈរនូវប្រសិទ្ធភាពដឹកជញ្ជូន ការប្រើប្រាស់អង្គចងចាំ heap ពេលចាប់ផ្តើមត្រជាក់ និងការប្រើប្រាស់ RSS របស់ដំណើរការ រវាង [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) និងបណ្តាញវិភាគពាក្យ Rust ដែលពេញនិយម ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) ក្រោមស្ថានភាពស្រដៀងគ្នានៃស្ទួនអត្ថបទ និងការបង្កើនប្រសិទ្ធភាពការកុំប៊ីល។
 
 ឧបករណ៍នេះប្រើសម្រាប់វាយតម្លៃ និងការប្រមូលទិន្នន័យក្នុងមុខាតប្រើប្រាស់ប៉ុណ្ណោះ មិនបោះផ្សាយចេញក្រៅទេ។
 

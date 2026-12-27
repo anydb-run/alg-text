@@ -8,7 +8,7 @@ Indizeak sortzeko eta kontsultak egiteko arau-batura bera erabiltzen da bi aldee
 
 Arau guztiak algoritmoen eta kode-taula barnekoen oinarrian daude; ez da hiztegi edo modelurik kargatzen, ez du kanpoko menpekerik, ez du `unsafe`.
 
-Diseinu aldetik, [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) ren `CutMode::Search` tokenizazio-emaitzekin lan egiteko asmatua dago; irteera PostgreSQL-kompatibileko testu-osoko indizera zuzenean idaz daiteke.
+Diseinuan, [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) tresnaren `CutMode::Search` aukerak emandako hitz-banaketa-emaitzekin batera erabiltzeko da; irteera zuzenean idatz daiteke PostgreSQL-rekin bateragarria den testu-osoko indize batean.
 
 ## Erabilera
 

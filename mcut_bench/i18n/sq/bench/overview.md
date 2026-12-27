@@ -1,6 +1,6 @@
 ![mcut dhe bibliotekat kryesore të tokenizimit në Rust: krahasimi i përdorimit të memories dhe xhiros shumëgjuhëshe](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Platforma e matur: **Apple M2 Max** (`darwin · arm64 · matje lokale · bench profile (LTO=fat)`), çdo motor izolohet në nën-proces të pavarur ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Platforma e testuar: **Apple M2 Max** (`darwin · arm64 · test lokal · profil benchmark (LTO=fat)`), çdo motor u mbledh i izoluar në një nën-proces të veçantë ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Motor | Nisje e ftohtë (ms) | Live Heap e qëndrueshme (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Ndarje në gjendje të qëndrueshme (për iteracion) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Platforma e matur: **Apple M2 Max** (`darwin · arm64 · matje lokale · bench p
 
 - **Bazë e kujteses nulle dhe RSS shumë i ulët**: `mcut-stream` / `mcut-sm` përdorin vetëm hartim vetëm-për-lexim të faqeve statike `&'static [u8]`, `Init Heap = 0.0 KB`, duke kursyer rreth një rend madhësie kujtesë fizike krahasuar me `jieba-rs` (32.5 MB heap) dhe `charabia` (44.7 MB heap).
 - **Zero allocations në shtegun e nxehtë**: interfaqsi e rrjedhshme `cut_each` kryen `0` ndarje kujtese për çdo dokumente; `jieba-rs` dhe `charabia` prodhojnë përkatësisht `1` dhe mijëra ndarje kujtese për çdo dokumente.
-- **Mbulesë e plotë për kinezishten e thjeshtë, tradicionale dhe shumëgjuhësh**: `mcut-stream` dhe `mcut-sm` mbështesin natyrshëm kinezishten e thjeshtë, kinezishten tradicionale, japonishten, thajlandishten dhe tekste me përzierje shtatë gjuhësh; `charabia` në mënyrën default offline nuk përfshin japonishten, shih [detajet e plota të vlerësimit](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Mbulojë e plotë për kinezishten e thjeshtuar, tradicionale dhe gjuhë të shumta**: `mcut-stream` dhe `mcut-sm` mbështesin në mënyrë native tekstin në kinezishten e thjeshtuar, kinezishten tradicionale, japonisht, tajlandisht dhe shtatë gjuhë të përziera; `charabia` në konfigurimin e saj parazgjedhor offline nuk përfshin japonishten, shih [detajet e plota të vlerësimit](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

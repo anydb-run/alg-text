@@ -3,8 +3,6 @@
 //! Run: `cargo run --profile bench -p mcut_bench`
 
 mod alloc;
-mod corpus;
-mod engine;
 
 use alloc::{CountAlloc, max_rss_kb, reset_peak, snapshot};
 use std::{
@@ -17,39 +15,26 @@ use std::{
   fs::{create_dir_all, rename, write},
   hint::black_box,
   path::Path,
-  process::{Command, ExitCode},
+  process::Command,
   time::{Duration, Instant},
 };
 
-use corpus::SAMPLE_SENTENCE_LI;
-use engine::{
-  BenchEngine, CaseKind, CharabiaEngine, JiebaEngine, McutSm, McutStream, McutVec, McutZh,
-  UnicodeSegEngine,
-};
 use ihash::hash64;
 use mcut::{Cut, CutMode, MCUT};
+use mcut_bench::{
+  BenchResult, CaseResult, EngineResult,
+  corpus::SAMPLE_SENTENCE_LI,
+  engine::{
+    BenchEngine, CaseKind, CharabiaEngine, JiebaEngine, McutSm, McutStream, McutVec, McutZh,
+    UnicodeSegEngine,
+  },
+  parse_worker_output,
+};
 
 #[global_allocator]
 static GLOBAL: CountAlloc = CountAlloc;
 
 const TARGET_BENCH_TIME: Duration = Duration::from_millis(350);
-
-struct EngineResult {
-  name: &'static str,
-  init_ms: f64,
-  live_kb: f64,
-  peak_kb: f64,
-  init_alloc_count: usize,
-  rss_kb: usize,
-  case_li: Vec<CaseResult>,
-}
-
-struct CaseResult {
-  case: &'static str,
-  mb_per_sec: f64,
-  call_alloc_count: usize,
-  call_alloc_byte: usize,
-}
 
 struct ParityItem {
   case: &'static str,
@@ -59,44 +44,39 @@ struct ParityItem {
   matched: bool,
 }
 
-fn main() -> ExitCode {
+fn main() -> BenchResult<()> {
   let arg_li: Vec<String> = args().skip(1).collect();
   match arg_li.first().map(String::as_str) {
     Some("--worker") => {
       let Some(name) = arg_li.get(1).map(String::as_str) else {
-        eprintln!("missing worker engine name");
-        return ExitCode::FAILURE;
+        return Err("missing worker engine name".into());
       };
-      run_worker(name);
-      ExitCode::SUCCESS
+      run_worker(name)?;
+      Ok(())
     }
     Some("--sample") => {
       print_sample_li();
-      ExitCode::SUCCESS
+      Ok(())
     }
     Some("--json") => {
       let Some(out_path) = arg_li.get(1).map(String::as_str) else {
-        eprintln!("missing json output path");
-        return ExitCode::FAILURE;
+        return Err("missing json output path".into());
       };
-      let res_li = collect_all();
-      let parity_li = collect_parity_li();
-      write_json(Path::new(out_path), &res_li, &parity_li);
-      ExitCode::SUCCESS
+      let res_li = collect_all()?;
+      let parity_li = collect_parity_li()?;
+      write_json(Path::new(out_path), &res_li, &parity_li)?;
+      Ok(())
     }
     None => {
-      let res_li = collect_all();
+      let res_li = collect_all()?;
       print_report(&res_li);
-      ExitCode::SUCCESS
+      Ok(())
     }
-    Some(other) => {
-      eprintln!("unknown argument: {other}");
-      ExitCode::FAILURE
-    }
+    Some(other) => Err(format!("unknown argument: {other}").into()),
   }
 }
 
-fn run_worker(name: &str) {
+fn run_worker(name: &str) -> BenchResult<()> {
   match name {
     McutStream::NAME => exec_worker::<McutStream>(),
     McutSm::NAME => exec_worker::<McutSm>(),
@@ -105,15 +85,15 @@ fn run_worker(name: &str) {
     JiebaEngine::NAME => exec_worker::<JiebaEngine>(),
     CharabiaEngine::NAME => exec_worker::<CharabiaEngine>(),
     UnicodeSegEngine::NAME => exec_worker::<UnicodeSegEngine>(),
-    other => panic!("unknown worker: {other}"),
+    other => Err(format!("unknown worker: {other}").into()),
   }
 }
 
-fn exec_worker<E: BenchEngine>() {
+fn exec_worker<E: BenchEngine>() -> BenchResult<()> {
   reset_peak();
   let before = snapshot();
   let t0 = Instant::now();
-  let engine = E::init();
+  let engine = E::init()?;
   let init_ms = t0.elapsed().as_secs_f64() * 1000.0;
   let after = snapshot();
   let rss_kb = max_rss_kb();
@@ -127,9 +107,9 @@ fn exec_worker<E: BenchEngine>() {
     E::NAME
   );
 
-  for &case in CaseKind::ALL {
+  for &case in E::CASE_LI {
     let Some(_) = engine.run_case(case) else {
-      continue;
+      return Err(format!("missing case {} for {}", case.id(), E::NAME).into());
     };
     let res = measure_case(&engine, case);
     println!(
@@ -141,6 +121,7 @@ fn exec_worker<E: BenchEngine>() {
       res.call_alloc_byte
     );
   }
+  Ok(())
 }
 
 fn measure_case<E: BenchEngine>(engine: &E, case: CaseKind) -> CaseResult {
@@ -193,37 +174,37 @@ fn measure_case<E: BenchEngine>(engine: &E, case: CaseKind) -> CaseResult {
   }
 }
 
-fn collect_all() -> Vec<EngineResult> {
-  let exe = current_exe().expect("current_exe");
+fn collect_all() -> BenchResult<Vec<EngineResult>> {
+  let exe = current_exe()?;
   let engine_li = [
-    McutStream::NAME,
-    McutSm::NAME,
-    McutVec::NAME,
-    McutZh::NAME,
-    JiebaEngine::NAME,
-    CharabiaEngine::NAME,
-    UnicodeSegEngine::NAME,
+    McutStream::SPEC,
+    McutSm::SPEC,
+    McutVec::SPEC,
+    McutZh::SPEC,
+    JiebaEngine::SPEC,
+    CharabiaEngine::SPEC,
+    UnicodeSegEngine::SPEC,
   ];
 
   let mut res_li = Vec::new();
-  for name in engine_li {
-    let out = Command::new(&exe)
-      .args(["--worker", name])
-      .output()
-      .expect("spawn worker");
+  for (name, case_li) in engine_li {
+    let out = Command::new(&exe).args(["--worker", name]).output()?;
     if !out.status.success() {
-      panic!(
-        "worker {name} failed: {}",
-        String::from_utf8_lossy(&out.stderr)
+      return Err(
+        format!(
+          "worker {name} failed: {}",
+          String::from_utf8_lossy(&out.stderr)
+        )
+        .into(),
       );
     }
-    let text = String::from_utf8_lossy(&out.stdout);
-    res_li.push(parse_worker_output(name, &text));
+    let text = String::from_utf8(out.stdout)?;
+    res_li.push(parse_worker_output(name, case_li, &text)?);
   }
-  res_li
+  Ok(res_li)
 }
 
-fn collect_parity_li() -> Vec<ParityItem> {
+fn collect_parity_li() -> BenchResult<Vec<ParityItem>> {
   let mut out = Vec::with_capacity(CaseKind::ALL.len());
   for &case in CaseKind::ALL {
     let mode = if case == CaseKind::ZhSearch {
@@ -250,7 +231,9 @@ fn collect_parity_li() -> Vec<ParityItem> {
     let sh = hash64(&stream_byte);
     let vh = hash64(&vec_byte);
     let matched = sh == vh && stream_count == vec_tok.len();
-    assert!(matched, "parity mismatch in {}", case.id());
+    if !matched {
+      return Err(format!("parity mismatch in {}", case.id()).into());
+    }
     out.push(ParityItem {
       case: case.id(),
       token_count: stream_count,
@@ -259,10 +242,14 @@ fn collect_parity_li() -> Vec<ParityItem> {
       matched,
     });
   }
-  out
+  Ok(out)
 }
 
-fn write_json(out_path: &Path, res_li: &[EngineResult], parity_li: &[ParityItem]) {
+fn write_json(
+  out_path: &Path,
+  res_li: &[EngineResult],
+  parity_li: &[ParityItem],
+) -> BenchResult<()> {
   let mut json = String::with_capacity(4096);
   json.push_str("{\n  \"meta\": {\n");
   let _ = writeln!(json, "    \"os\": \"{OS}\",");
@@ -320,55 +307,12 @@ fn write_json(out_path: &Path, res_li: &[EngineResult], parity_li: &[ParityItem]
   if let Some(parent) = out_path.parent()
     && !parent.as_os_str().is_empty()
   {
-    create_dir_all(parent).expect("create json parent dir");
+    create_dir_all(parent)?;
   }
   let tmp = out_path.with_extension("json.tmp");
-  write(&tmp, json.as_bytes()).expect("write tmp json");
-  rename(&tmp, out_path).expect("rename json");
-}
-
-fn parse_worker_output(expected_name: &'static str, text: &str) -> EngineResult {
-  let mut res = EngineResult {
-    name: expected_name,
-    init_ms: 0.0,
-    live_kb: 0.0,
-    peak_kb: 0.0,
-    init_alloc_count: 0,
-    rss_kb: 0,
-    case_li: Vec::new(),
-  };
-
-  for line in text.lines() {
-    let part_li: Vec<&str> = line.split('|').collect();
-    match part_li.as_slice() {
-      ["INIT", _, init_ms, live_kb, peak_kb, alloc_cnt, rss_kb] => {
-        res.init_ms = init_ms.parse().expect("init_ms");
-        res.live_kb = live_kb.parse().expect("live_kb");
-        res.peak_kb = peak_kb.parse().expect("peak_kb");
-        res.init_alloc_count = alloc_cnt.parse().expect("init_alloc_count");
-        res.rss_kb = rss_kb.parse().expect("rss_kb");
-      }
-      ["CASE", _, case_name, mb_s, call_cnt, call_byte] => {
-        res.case_li.push(CaseResult {
-          case: match *case_name {
-            "zh_short" => "zh_short",
-            "zh_doc" => "zh_doc",
-            "zht_doc" => "zht_doc",
-            "zh_search" => "zh_search",
-            "ja_doc" => "ja_doc",
-            "th_doc" => "th_doc",
-            "mixed_doc" => "mixed_doc",
-            other => panic!("unexpected case: {other}"),
-          },
-          mb_per_sec: mb_s.parse().expect("mb_s"),
-          call_alloc_count: call_cnt.parse().expect("call_cnt"),
-          call_alloc_byte: call_byte.parse().expect("call_byte"),
-        });
-      }
-      _ => {}
-    }
-  }
-  res
+  write(&tmp, json.as_bytes())?;
+  rename(&tmp, out_path)?;
+  Ok(())
 }
 
 fn print_report(res_li: &[EngineResult]) {

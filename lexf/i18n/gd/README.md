@@ -8,7 +8,7 @@ Bidh togail a' chlàr-innse is luirg a' cleachdadh aon sheata riaghailtean airso
 
 Tha gach riaghailt stèidhichte air algairim agus clàran-còd a-staigh, gun dearbhachar no modail, gun eis-ghhabhail, gun `unsafe`.
 
-Ann an dealbhadh, tha e ag obair còmhla ris a' thoradh sgaraidh `CutMode::Search` bho [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), agus faodar an t-achadh a sgrìobhadh gu dìreach do chlàr-innse teacsa-iomlan co-chòrdail ri PostgreSQL.
+Air a dhealbhadh gus a bhith a' co-obrachadh le toraidhean tokenachaidh `CutMode::Search` bho [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), faodar an t-às-chur a sgrìobhadh gu dìreach gu innleagair teacsa-iomlan co-chosnaileach ri PostgreSQL.
 
 ## Cleachdadh
 

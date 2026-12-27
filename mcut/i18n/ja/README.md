@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## 使用法と分詞モード
 
-以下の例は [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) とロジックが一致する：
+以下の例は [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) と同じロジックです：
 
 ```rust
 use mcut::{

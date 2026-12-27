@@ -1,6 +1,6 @@
 ![Perbandingan penggunaan memori dan throughput multibahasa antara mcut dan pustaka tokenisasi Rust populer](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Platform pengujian: **Apple M2 Max** (`darwin · arm64 · pengujian lokal · profil bench (LTO=fat)`), setiap mesin diisolasi dalam proses anak terpisah ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Platform pengujian aktual: **Apple M2 Max** (`darwin · arm64 · uji lokal · bench profile (LTO=fat)`), setiap mesin dikumpulkan secara terisolasi dalam sub-proses terpisah ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Mesin | Startup Dingin (ms) | Live Heap Permanen (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Alokasi per Iterasi State Steady |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Platform pengujian: **Apple M2 Max** (`darwin · arm64 · pengujian lokal · pro
 
 - **Heap permanen nol dan RSS sangat rendah**: `mcut-stream` / `mcut-sm` hanya menggunakan pemetaan halaman hanya-baca `&'static [u8]`, `Init Heap = 0.0 KB`, menghemat sekitar satu orde besaran memori fisik dibanding `jieba-rs` (heap 32.5 MB) dan `charabia` (heap 44.7 MB).
 - **Nol alokasi heap di jalur panas**: antarmuka streaming `cut_each` melakukan `0` alokasi heap per pemotongan dokumen; `jieba-rs` dan `charabia` masing-masing menghasilkan `1` dan ribuan alokasi heap per pemotongan.
-- **Cakupan penuh Sederhana, Tradisional, dan multibahasa**: `mcut-stream` dan `mcut-sm` secara native mendukung teks Mandarin Sederhana, Mandarin Tradisional, Jepang, Thai, serta campuran tujuh bahasa; `charabia` pada fitur default offline tidak mencakup bahasa Jepang, lihat [detail evaluasi lengkap](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Cakupan lengkap Tionghoa Sederhana & Tradisional serta multibahasa**: `mcut-stream` dan `mcut-sm` secara native mendukung teks Tionghoa Sederhana, Tionghoa Tradisional, Jepang, Thailand, dan teks campuran tujuh bahasa; `charabia` tidak menyertakan bahasa Jepang pada fitur default offline, lihat [detail evaluasi lengkap](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

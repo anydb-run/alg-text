@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Kasutamine ja sõnakasandiku režiimid
 
-Järgmised näited on loogikalt kooskõlas [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Järgnev näide järgib sama logikat kui [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

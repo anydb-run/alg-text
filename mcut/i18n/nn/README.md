@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Bruk og ordsplittingmodus
 
-Under døme har same logikk som [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Følgjande døme følgjer same logikk som [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

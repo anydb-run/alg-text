@@ -1,6 +1,6 @@
 # mcut_bench
 
-Önálló referenciamérőeszköz, amely azonos korpusz és fordítási optimalizálási feltételek mellett hasonlítja össze a [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) és a vezető Rust szövegbontó-könyvtárak ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) átfutási teljesítményét, hidegindítási halommemória-használatát és a folyamat RSS-terhelését.
+Önálló benchmarking-eszközzel, azonos szöveganyagon és azonos fordítási optimalizálási beállítások mellett vetjük össze párhuzamosan a [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) teljesítményét a Rust nyelv népszerű szótöredező könyvtáraival ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) a terhelésbírás, a hidegindítási halommemória-igény és a folyamat RSS-felhasználása szempontjából.
 
 Ez az eszköz kizárólag helyi méréshez és adatgyűjtéshez szolgál; nem nyilvános kiadásra készül.
 

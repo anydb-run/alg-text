@@ -8,7 +8,7 @@ Indeksowanie i zapytania używają tych samych zasad rozwijania — obie strony 
 
 Zasady są w całości oparte na algorytmach i wbudowanych tabelach kodów; nie ładują słowników ani modeli, nie mają zewnętrznych zależności i nie zawierają `unsafe`.
 
-Zaprojektowany do pracy z wynikami segmentacji `CutMode::Search` z [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); wynik może zostać bezpośrednio zapisany do pełnoksłaczowego indeksu zgodnego z PostgreSQL.
+Zaprojektowany do użycia z wynikami segmentacji `CutMode::Search` z [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); wynik może być bezpośrednio zapisywany w pełnotekstowym indeksie zgodnym z PostgreSQL.
 
 ## Użycie
 

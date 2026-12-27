@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## الاستخدام وأنماط التقطيع
 
-المثال أدناه يتطابق في المنطق مع [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+المثال التالي يتوافق منطقيًا مع [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

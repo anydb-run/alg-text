@@ -1,6 +1,6 @@
 # mcut_bench
 
-Itsenäinen vertailumittausohjelma, joka vertaa saman korpuksen ja käännösoptimointitason ehdoilla [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) -n ja suosittujen Rust-sananjakokirjastojen ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) läpäisyä, kylmän käynnistyksen kumulimuistia ja prosessin RSS-muistinkäyttöä.
+Riippumaton vertailuarviointityökalu, joka vertailee samalla kielikorpuksella ja samoin kompilaation optimointiperiaattein [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) -työkalun sekä yleisimpien Rustin sanajako kirjastojen ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) suorituskykyä, käynnistysajan muistinkäyttöä ja prosessin RSS-muistin määrää.
 
 Tämä työkalu on tarkoitettu vain paikalliseen mittaukseen ja tietojen keräämiseen; sitä ei julkaista julkisesti.
 

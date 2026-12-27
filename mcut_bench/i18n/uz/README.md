@@ -1,6 +1,6 @@
 # mcut_bench
 
-Mustaqil bazalik baholash asbobi. Bir xil korpus va kompilyatsiya optimallashtirish shartlarida [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) va asosiy Rust so'z taqsimlash kutubxonalarini ([jieba-rs](https://docs.rs/jieba-rs)、[charabia](https://docs.rs/charabia)、[unicode-segmentation](https://docs.rs/unicode-segmentation)) o'rtasida oqim tezligi, sovuq yoqilishdagi dinamik xotira va jarayon RSS bandligi bo'yicha o'zaro solishtirish o'tkaziladi.
+Mostaqil benchmark baholash vositasi — bir xil korpus va kompilyatsiya optimallashtirish mezonlari asosida [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) va ommabop Rust so'zlarga ajratish kutubxonalarini ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) unumdorlik, sovuq ishga tushirishdagi dastak xotirasi hamda jarayon RSS iste'moli bo'yicha taqqoslaydi.
 
 Ushbu asbob faqat mahalliy baholash va ma'lumotlarni yig'ish uchun mo'ljallangan bo'lib, tashqariga chop etilmaydi.
 

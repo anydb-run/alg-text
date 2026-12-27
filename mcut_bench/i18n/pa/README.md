@@ -1,6 +1,6 @@
 # mcut_bench
 
-ਸਵੈਸਭਾਵਿਕ ਬੈਂਚਮਾਰਕ ਏਕਰਨ ਟੂਲ, ਜੋ ਸਮਾਨ ਕਾਰਪਸ ਅਤੇ ਕੰਪਾਇਲਿੰਗ ਔਪਟਿਮਾਈਜ਼ੇਸ਼ਨ ਮਾਪਦੰਡ ਹੇਠ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ਨੂੰ ਮੁੱਖ Rust ਟੋਕਨਾਈਜ਼ੇਸ਼ਨ ਲਾਇਬ੍ਰੇਰੀਆਂ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) ਨਾਲ ਥ੍ਰੁ-ਪੁੱਟ, ਕੋਲਡ ਸਟਾਰਟ ਹੀਅਪ ਮੈਮੋਰੀ ਅਤੇ ਪ੍ਰੋਸਸ RSS ਉਪਭੋਗ ਦੀ ਪਾਸੇ-ੋ-ਪਾਸੇ ਤੁਲਨਾ ਕਰਦਾ ਹੈ।
+ਸੁਤੰਤਰ ਬੈਂਚਮਾਰਕ ਟੂਲ, ਇੱਕੋ ਕਾਰਪਸ ਅਤੇ ਕੰਪਾਈਲੇਸ਼ਨ ਆਪਟੀਮਾਈਜ਼ੇਸ਼ਨ ਮਾਪਦੰਡਾਂ ਅਧੀਨ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ਅਤੇ ਮੁੱਖਧਾਰਾ ਦੀਆਂ Rust ਸ਼ਬਦ-ਵਿਭਾਜਨ ਲਾਇਬ੍ਰੇਰੀਆਂ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) ਦੇ ਥ੍ਰੁਪੁੱਟ, ਕੋਲਡ-ਸਟਾਰਟ ਹੀਪ ਮੈਮੋਰੀ ਅਤੇ ਪ੍ਰੋਸੈਸ RSS ਵਰਤੋਂ ਦੀ ਪਾਰਸ਼ਵਿਕ ਤੁਲਨਾ ਕਰਦਾ ਹੈ।
 
 ਇਹ ਟੂਲ ਸਿਰਫ਼ ਸਥਾਨਕ ਏਕਰਨ ਅਤੇ ਡਾਟਾ ਇਕੱਠੀ ਕਰਨ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ, ਬਾਹਰ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਹੁੰਦਾ।
 

@@ -1,6 +1,6 @@
 # mcut_bench
 
-Sendependa bazlinia pritestilo, kiu sub samaj korpusoj kaj kompilaj optimizaj kriterioj kompare mezuras la trafluon, stakmemoron ĉe malvarma komenco kaj RSS-uzon de procezo de [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) kaj ĉefaj Rust-vortsegmentaj bibliotekoj ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
+Sendependa benchmarka ilo, kiu sub la sama korpuso kaj kompila optimumiga agordo kompare flanke kun flanke [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) kaj ĉeffluajn Rustajn vortumajn bibliotekojn ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) pri ilia traktokapablo, malvarma-starta staka memoro kaj RSS-memora okupo de la procezo.
 
 Tiu ilio servas nur por loka pritestado kaj datumakirado; ĝi ne estas publikigita eksteren.
 

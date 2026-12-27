@@ -1,6 +1,6 @@
 # mcut_bench
 
-Eit sjølvstendig referansesvurderingsverktøy som, ved same korpus og kompileringsoptimeringskriteriar, samanliknar [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) med hovudstrøymande Rust-orddelingsbibliotek ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) med omsyn til gjennomstrøyming, haugsminne ved kald start og prosess-RSS-bruk.
+Eit frittståande benchmarkverktøy som, under same korpus og kompileringsoptimaliseringar, samanliknar gjennomstrøyming, minnebruk ved kaldstart og RSS-ressursbruk for [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) og dei vanlege Rust-baserte orddelingsbiblioteka ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
 
 Verktøyet er berre til for lokal vurdering og datainnsamling, og vert ikkje publisert eksternt.
 

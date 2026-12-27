@@ -1,6 +1,6 @@
 # mcut_bench
 
-ئامانەکی سەربەخۆی ڕەفرانسی، کە لەژێر هەمان کۆرپوس و ڕێکخستنی ئۆپتیمایزاسیۆنی کۆمپایلەدا، ڕێژەکردنی لاری [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) و ئامانە سەرەکییەکانی Rust بۆ پارچەکردنی وشە ([jieba-rs](https://docs.rs/jieba-rs)، [charabia](https://docs.rs/charabia)، [unicode-segmentation](https://docs.rs/unicode-segmentation)) لە لایەن throughput، بیرکەری heap لە کاتی cold-start، و بەکارهێنانی RSS-ی پرۆسێسەوە دەکات.
+ئامرازێکی سەربەخۆی هەڵسەنگاندنی بنەڕەتی، لە ژێر هەمان کۆرپەڵەی زمان و ڕێبازی باشترکردنی کۆمپایلکردندا بە شێوەی ئاسۆیی بەراوردی دەکات نێوان [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) و کتێبخانە باوەکانی وشەدابەشکردنی Rust (وەک [jieba-rs](https://docs.rs/jieba-rs)، [charabia](https://docs.rs/charabia) و [unicode-segmentation](https://docs.rs/unicode-segmentation)) لە ڕووی ڕێژەی کارکردن، بیرگەی پیلەیی لە کاتی دەستپێکردنی سارد و بەکارهێنانی RSSی پرۆسەکە.
 
 ئەم ئامانە تەنها بۆ ڕەفرنسی ناوخۆیی و کۆکردنەوەی داتا بەکاردێت، بڵاوی دەر ناکرێت.
 

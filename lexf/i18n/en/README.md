@@ -8,7 +8,7 @@ Indexing and querying use the same set of expansion rules, so both ends align na
 
 All rules are based on algorithms and built-in tables; no dictionaries or models are loaded, there are no external dependencies, and no `unsafe` is used.
 
-It is designed to work with segmentation results from [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md)'s `CutMode::Search`, and the output can be written directly into a PostgreSQL-compatible full-text index.
+Designed to work with the word segmentation results of [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md)'s `CutMode::Search`, the output can be directly written to a full-text index compatible with PostgreSQL.
 
 ## Usage
 

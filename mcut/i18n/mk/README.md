@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Користење и режими на сегментација
 
-Подолните примери се конзистентни со логиката во [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Следниве примери се во согласност со логиката од [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

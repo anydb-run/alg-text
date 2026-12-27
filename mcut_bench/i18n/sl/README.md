@@ -1,6 +1,6 @@
 # mcut_bench
 
-Samostojno merilno orodje, ki pod enakimi pogoji korpusa in optimizacije prevajanja vodoravno primerja pretok, pomnilniški sklop ob hladnem zagonu in porabo RSS procesa za [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ter vodilne Rust knjižnice za razdeljevanje besed ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
+Samostojno orodje za referenčno testiranje, ki ob enakem besedilnem korpusu in enakih nastavitvah optimizacije prevajanja primerja prenosno zmogljivost, porabo pomnilnika med hladnim zagonom ter porabo procesa (RSS) orodja [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) z vodilnimi knjižnicami za razčlenjevanje besedila v Rustu ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
 
 Orodje je namenjeno izključno lokalnemu merjenju in zbiranju podatkov; ni namenjeno javni objavi.
 

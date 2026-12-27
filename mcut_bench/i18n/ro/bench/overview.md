@@ -1,6 +1,6 @@
 ![Comparație între mcut și bibliotecile populare de tokenizare Rust privind consumul de memorie și debitul multilingv](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Platforma de testare: **Apple M2 Max** (`darwin · arm64 · testare locală · profil bench (LTO=fat)`), fiecare motor fiind izolat într-un subproces independent pentru colectare ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Platformă de testare reală: **Apple M2 Max** (`darwin · arm64 · testare locală · bench profile (LTO=fat)`), fiecare motor a fost izolat și colectat într-un subproces separat ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Motor | Pornire rece (ms) | Stivă Live rezidentă (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Alocări pe apel la regim stabil |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Platforma de testare: **Apple M2 Max** (`darwin · arm64 · testare locală · p
 
 - **Stivă rezidentă nulă și RSS extrem de scăzut**: `mcut-stream` / `mcut-sm` utilizează doar mapare pe pagini de doar citire `&'static [u8]`, `Init Heap = 0.0 KB`, economisind aproximativ un ordin de mărime de memorie fizică comparativ cu `jieba-rs` (stivă de 32.5 MB) și `charabia` (stivă de 44.7 MB).
 - **Alocare zero pe stivă în calea fierbinte**: interfața în flux `cut_each` execută `0` alocări pe stivă per segmentare de document; `jieba-rs` și `charabia` generează respectiv `1` și mii de alocări pe stivă per apel.
-- **Acoperire completă chineză simplificată/tradițională și multilingvă**: `mcut-stream` și `mcut-sm` suportă nativ chineza simplificată, chineza tradițională, japoneza, thailanda și textele mixte în șapte limbi; `charabia` nu include japoneza în modul offline cu caracteristicile implicite, vezi [detaliile complete ale evaluării](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Acoperire completă a chinezei simplificate/tradiționale și a textelor multilingve**: `mcut-stream` și `mcut-sm` suportă nativ text în chineză simplificată, chineză tradițională, japoneză, thailandeză și texte mixte în șapte limbi; `charabia` nu include japoneza în setul de funcții implicite offline, pentru detalii consultați [detaliile complete ale evaluării](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

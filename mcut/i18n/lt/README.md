@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Naudojimas ir skaidymo režimai
 
-Pateiktas pavyzdys atitinka [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) logiką:
+Žemiau pateiktas pavyzdys atitinka [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) logiką:
 
 ```rust
 use mcut::{

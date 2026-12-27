@@ -1,6 +1,6 @@
 # mcut_bench
 
-ଅଧିକାରୀକ ବେନଚ୍ମାର୍କ ପ୍ରମାଣିକରଣ ଟୁଲ୍, ଏକକ କର୍ପସ୍ ଏବଂ କମ୍ପାଇଲ୍ ଅପ୍ଟିମାଇଜେସନ୍ ନୀତି ଅଧୀନରେ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ଏବଂ ପ୍ରଧାନ Rust ଟୋକେନାଇଜେସନ୍ ଲାଇବ୍ରେରୀମାନଙ୍କ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) ମଧ୍ୟରେ ଥ୍‌ରୁଟ୍‌ପୁଟ୍, କୋଲ୍ଡ-ସ୍ଟାର୍ଟ ହିପ୍ ମେମୋରୀ ଏବଂ ପ୍ରକ୍ରିୟା RSS ବ୍ୟବହାରର ପାର୍ଶ୍ୱକୃଷ୍ଟ ତୁଳନା କରେ।
+ସମାନ କର୍ପସ୍ ଓ କମ୍ପାଇଲ୍ ଅପ୍ଟିମାଇଜେସନ୍ ମାନଦଣ୍ଡ ଅଧୀନରେ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ଏବଂ ପ୍ରଚଳିତ Rust ଶବ୍ଦ-ବିଭାଜନ ଲାଇବ୍ରେରୀଗୁଡ଼ିକ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation))ର ଥ୍ରୁପୁଟ୍, କୋଲ୍ଡ-ଷ୍ଟାର୍ଟ ହିପ୍ ମେମୋରି ଓ ପ୍ରୋସେସ୍ RSS ବ୍ୟବହାରକୁ ପାର୍ଶ୍ୱତୁଳନା କରୁଥିବା ସ୍ୱାଧୀନ ବେଞ୍ଚମାର୍କ ଟୁଲ୍।
 
 ଏହି ଟୁଲ୍ କେବଳ ସ୍ଥାନୀୟ ପ୍ରମାଣିକରଣ ଏବଂ ତଥ୍ୟ ସଂଗ୍ରହ ପାଇଁ ଅଟେ, ବାହାରକୁ ପ୍ରକାଶ ନୁହେଁ।
 

@@ -1,6 +1,6 @@
 # mcut_bench
 
-Zana ya ukaguzi wa standard ya kujitegemea, inayoangalisha kwa mtambuliko [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) na maktaba maarufu ya kusagata maneno ya Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) chini ya korpus na viwango vya ushirikishaji wa kipekee kwa uwezo wa kutoa, ramu ya stack ya mwanzo wa baridi, na matumizi ya RSS ya mzunguko.
+Zana huru ya kufanya tathmini za kulinganisha, chini ya seti ileile ya maandishi na viwango vya uboreshaji wa utafsiri, inalinganisha kwa upana [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) na maktaba maarufu za Kirusi za kugawanya maandishi ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) kwa kuzingatia kasi ya utendaji, kiasi cha kumbukumbu ya heap wakati wa kuanza kwa baridi na matumizi ya RSS ya mchakato.
 
 Zana hii hutumika kwa ukaguzi wa ndani na ukusanyaji wa data pekee; haitolewi nje.
 

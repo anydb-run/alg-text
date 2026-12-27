@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Penggunaan dan Mod Pementokan
 
-Contoh di bawah selaras dengan logik [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Contoh di bawah ini mempunyai logik yang konsisten dengan [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

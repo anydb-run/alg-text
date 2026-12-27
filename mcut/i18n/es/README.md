@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Uso y modos de tokenización
 
-El siguiente ejemplo es coherente en lógica con [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+El siguiente ejemplo es lógicamente coherente con [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

@@ -1,6 +1,6 @@
 # mcut_bench
 
-Тәуелсіз базалық бағалау құралы, бірдей корпустар мен компиляция оптимизациясы параметрлерінде [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) пен негізгі Rust сөзге бөлу кітапханаларының ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) өткізгіштігін, суық іске қосу кезіндегі жинақ жадысын және процесс RSS қолдануын көлденеңінен салыстырады.
+Тәуелсіз бейімдеу құралы, бірідей корпус пен компиляция оптимизация деңгейінде [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) пен негізгі Rust сөздік бөлу кітапханаларының ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) өткізу қабілетін, суық қосылу кезіндегі кепік жады мен процесстің RSS жады көлемін көлденең салыстырады.
 
 Бұл құрал тек жергілікті бағалау мен деректер жинау үшін қолданылады, сыртқа таратылмайды.
 

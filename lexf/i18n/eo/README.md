@@ -8,7 +8,7 @@ Indeksendigo kaj interiro uzas la saman regulo-aron por disvolvi; ambaŭ finoj n
 
 Ĉiuj regoj baziĝas sur algoritmaj kaj enmetitaj kodotabloj; vortaro aŭ modelo ne ŝargas, eksteraj dependecoj mankas, kaj `unsafe` ne enhavatas.
 
-Po desegno ĝi kombiniĝas kun la post-malpartigaj rezultoj de `CutMode::Search` de [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); la eliro skribeblas rekte en PostgreSQL-kongrua plenteksta indekso.
+Laŭ la dezajno, ĝi estas uzata kune kun la vortoseparaj rezultoj de `CutMode::Search` de [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), kaj la eligo povas esti rekte skribata en plen-tekstan indekson kongruan kun PostgreSQL.
 
 ## Uzado
 

@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## การใช้งานและโหมดตัดคำ
 
-ตัวอย่างด้านล่างมี logic ตรงกับ [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+ตัวอย่างด้านล่างมีตรรกะสอดคล้องกับ [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

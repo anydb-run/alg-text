@@ -1,6 +1,6 @@
 ![mcut ile popüler Rust tokenizasyon kütüphanelerinin bellek kullanımı ve çok dilli işlem hacmi karşılaştırması](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Ölçüm platformu: **Apple M2 Max** (`darwin · arm64 · yerel ölçüm · bench profile (LTO=fat)`), her motor bağımsız bir alt süreçte yalıtılmış olarak toplanmıştır ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Test platformu: **Apple M2 Max** (`darwin · arm64 · yerel ölçüm · bench profile (LTO=fat)`), her motorun verileri bağımsız alt süreçlerde izole edilerek toplanır ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Motor | Soğuk Başlatma (ms) | Yerleşik Live Yığın (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Kararlı Durumda Her Atama |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@
 
 - **Sıfır Yığın Kalıcılığı ve Çok Düşük RSS**: `mcut-stream` / `mcut-sm` yalnızca `&'static [u8]` salt okunur sayfa hatası eşlemesi yoluyla çalışır, `Init Heap = 0.0 KB`, `jieba-rs` (32.5 MB yığın) ve `charabia` (44.7 MB yığın) ile karşılaştırıldığında yaklaşık bir büyüklük mertebesi fiziksel bellek tasarrufu sağlar.
 - **Sıcak Yolda Sıfır Yığın Ataması**: `cut_each` akış arayüzü her belge bölmede `0` yığın ataması gerçekleştirir; `jieba-rs` ve `charabia` sırasıyla `1` ve binlerce yığın ataması üretir.
-- **Sade/Çatallı ve Çok Dilli Tam Kapsam**: `mcut-stream` ve `mcut-sm`, Sade Çince, Geleneksel Çince, Japonca, Tayca ve yedi dilli karma metni yerel olarak destekler; `charabia` çevrimdışı varsayılan özelliklerde Japonca içermez, ayrıntılar için [tam değerlendirme dökümü](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md)'e bakınız.
+- **Basitleştirilmiş/Geleneksel Çince ve çoklu dil kapsama**: `mcut-stream` ve `mcut-sm` basitleştirilmiş Çince, geleneksel Çince, Japonca, Tayca ve yedi dilin karışık metinlerini yerel olarak destekler; `charabia` çevrimdışı varsayılan özelliklerinde Japonca içermez, ayrıntılar için [tam değerlendirme detaylarına](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md) bakınız.

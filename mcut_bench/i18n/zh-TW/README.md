@@ -1,6 +1,6 @@
 # mcut_bench
 
-獨立基準評測工具，在相同語料與編譯優化口徑下橫向對比 [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) 與主流 Rust 分詞庫（[jieba-rs](https://docs.rs/jieba-rs)、[charabia](https://docs.rs/charabia)、[unicode-segmentation](https://docs.rs/unicode-segmentation)）的吞吐、冷啟動堆記憶體與行程 RSS 佔用。
+獨立基準評測工具，在相同語料與編譯優化口徑下橫向對比 [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) 與主流 Rust 分詞庫（[jieba-rs](https://docs.rs/jieba-rs)、[charabia](https://docs.rs/charabia)、[unicode-segmentation](https://docs.rs/unicode-segmentation)）的吞吐量、冷啟動堆記憶體與進程 RSS 佔用。
 
 該工具僅用於本地評測與資料採集，不對外發布。
 

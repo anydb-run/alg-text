@@ -1,6 +1,6 @@
 ![השוואת צריכת הזיכרון ותפוקת ריבוי השפות בין mcut לספריות טוקניזציה מובילות ב-Rust](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-פלטפורמת בדיקה: **Apple M2 Max** (`darwin · arm64 · בדיקה מקומית · bench profile (LTO=fat)`), כל מנוע נאסף בתת־תהליך מופרד ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+פלטפורמת המדידה בפועל: **Apple M2 Max** (`darwin · arm64 · מדידה מקומית · bench profile (LTO=fat)`), כל מנוע נאסף בבידוד בתהליך משנה נפרד ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | מנוע | התנעה קרה (ms) | גוש Live קבוע (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | הקצאות יציבות לכל קריאה |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@
 
 - **גוש קבוע אפסי ו־RSS דל במיוחד**: `mcut-stream` / `mcut-sm` פועלים רק באמצעות מיפוי דפי קריאה בלבד של `&'static [u8]`, `Init Heap = 0.0 KB`, חיסכון של סדר־גודל אחד בזיכרון פיזי בהשוואה ל־`jieba-rs` (גוש 32.5 MB) ול־`charabia` (גוש 44.7 MB).
 - **אפס הקצאות גוש בנתיב החם**: ממשק `cut_each` הזרם מבצע `0` הקצאות גוש בכל פילוח מסמך; `jieba-rs` ו־`charabia` יוצרים `1` ומעל אלף הקצאות גוש בהתאמה בכל קריאה.
-- **כיסוי מלא של סינית פשטנית, סינית מסורתית ורב־לשוניות**: `mcut-stream` ו־`mcut-sm` תומכים באופן מקורי בסינית פשטנית, סינית מסורתית, יפנית, תאית וטקסט מעורב של שבע שפות; `charabia` במאפייני offline ברירת־המחדל אינו כולל יפנית, ראו [פרטי בדיקה מלאים](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **כיסוי מלא של סינית פשוטה, סינית מסורתית ושפות רבות**: `mcut-stream` ו-`mcut-sm` תומכים באופן מקורי בסינית פשוטה, סינית מסורתית, יפנית, תאית ובטקסט מעורב של שבע שפות; `charabia` אינו כולל יפנית במצב לא מקוון עם מאפייני ברירת המחדל, ראו [פירוט מלא של הבדיקות](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

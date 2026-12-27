@@ -1,6 +1,6 @@
 # mcut_bench
 
-ተነጠሎ የሚሰራ የመሠረት ግምት መሣሪያ፣ በአንዩ የጽሑፍ ትምህርት እና በኮምፓይል ማሻሻያ መደብር ወደ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) እና በጣም ተወዳጅ የRust የቃላት ክፍያ ቤተ-ማህደሮችን ([jieba-rs](https://docs.rs/jieba-rs)፣ [charabia](https://docs.rs/charabia)፣ [unicode-segmentation](https://docs.rs/unicode-segmentation)) የመፈጸሻ ፍጥነት፣ የቀዝቃዛ ጅምር ዱካ ማህደር እና የፕሮሰስ RSS መጠን በጎን ጎን ለማነፃጽር።
+በተመሳሳይ የቃላት ስብስብ እና በተመሳሳይ የኮድ ማሻሻያ መስፈርቶች ሥር፣ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ከዋና ዋና የRust የቃላት ማከፋፈያ ላይብረሪዎች ([jieba-rs](https://docs.rs/jieba-rs)፣ [charabia](https://docs.rs/charabia)፣ [unicode-segmentation](https://docs.rs/unicode-segmentation)) ጋር በአፈጻጸም መጠን፣ በቀዝቃዛ ማስጀመር ጊዜ የሚጠቀምበት የሄፕ ሜሞሪ እና የፕሮሰስ RSS ጥቅም ለመነጻጸር የሚያስችል ራሱን ለቆ የሚሠራ የመደበኛነት ፈተና መሣሪያ።
 
 ይህ መሣሪያ ለአካባቢያዊ ግምት እና ለዳታ ስብስብ ብቻ ይጠቀማል፣ ለውጭ አይሰጥም።
 

@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## వాడకం మరియు సెగ్మెంటేషన్ మోడ్లు
 
-క్రింది ఉదాహరణలు [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) లాజిక్‌తో సరిపోలుతాయి:
+కింది ఉదాహరణ [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) లోని తర్కంతో సరిపోలుతుంది:
 
 ```rust
 use mcut::{

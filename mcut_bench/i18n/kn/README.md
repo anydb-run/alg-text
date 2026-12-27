@@ -1,6 +1,6 @@
 # mcut_bench
 
-ಸ್ವಾವಲಂಬನೆಯ ಬೆನ್ಚ್ಮಾರ್ಕ್ ಮೌಲ್ಯಮಾಪನ ಸಾಧನ; ಒಂದೇ korpus ಹಾಗೂ ಸಂಪಲನ-ಆಪ್ಟಿಮೈಸೇಶನ್ ನಿರ್ವಹಣೆ ಪ್ರಮಾಣದಲ್ಲಿ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ಮತ್ತು ಪ್ರಮುಖ Rust ಟೋಕನೈಸರ್ ಲೈಬ್ರೇರಿಗಳ ([jieba-rs](https://docs.rs/jieba-rs)、[charabia](https://docs.rs/charabia)、[unicode-segmentation](https://docs.rs/unicode-segmentation)) throughput, ಕಾಲ್ಡ್-ಸ್ಟಾರ್ಟ್ ಹೀಪ್ ಮೆಮೋರಿ ಹಾಗೂ ಪ್ರೊಸೆಸ್ RSS ಬಳಕೆಯನ್ನು ಪಾರ್ಶ್ವ-ಹೋಲಿಕೆ ಮಾಡುತ್ತದೆ.
+ಸ್ವತಂತ್ರ ಮಾನದಂಡ ಮೌಲ್ಯಮಾಪನ ಸಾಧನವಾಗಿ, ಒಂದೇ ಭಾಷಾಸಂಗ್ರಹ ಮತ್ತು ಕಂಪೈಲ್ ಆಪ್ಟಿಮೈಸೇಶನ್ ಮಾನದಂಡಗಳ ಅಡಿಯಲ್ಲಿ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ಮತ್ತು ಪ್ರಮುಖ Rust ಪದ-ವಿಭಜನಾ ಲೈಬ್ರರಿಗಳಾದ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) ಥ್ರೂಪುಟ್, ಕೋಲ್ಡ್-ಸ್ಟಾರ್ಟ್ ಹೀಪ್ ಮೆಮೊರಿ ಮತ್ತು ಪ್ರಕ್ರಿಯೆ RSS ಬಳಕೆಯನ್ನು ಅಡ್ಡಲಾಗಿ ಹೋಲಿಸುತ್ತದೆ.
 
 ಈ ಸಾಧನ ಸ್ಥಳೀಯ ಮೌಲ್ಯಮಾಪನ ಮತ್ತು ಡೇಟಾ ಸಂಗ್ರಹಕ್ಕೆ ಮಾತ್ರ ಬಳಕೆಯಾಗುತ್ತದೆ; ಹೊರಗಡೆ ಬಿಡುಗಡೆ ಮಾಡಲಾಗುವುದಿಲ್ಲ.
 

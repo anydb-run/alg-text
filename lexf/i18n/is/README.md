@@ -8,7 +8,7 @@ Við gerð vísitölu og fyrirspurna er sama reglusett notað til útvíkkunar, 
 
 Reglurnar byggja allar á reikniritum og innbyggðum kóðatöflum; hvorki orðabækur né líkön eru hlaðin inn, engar ytri háðir og ekkert `unsafe`.
 
-Hönnunin er ætluð til notkunar með orðskiptiniðurstöðum [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) í `CutMode::Search`, og úttakið má skrifa beint í PostgreSQL-samhæfa fulltextarvísitölu.
+Hönnunin er ætluð til að vinna saman við orðaskiptingarúrslit `CutMode::Search` úr [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) og úttakið má skrifa beint í fulltextavísanir sem eru samhæfar við PostgreSQL.
 
 ## Notkun
 

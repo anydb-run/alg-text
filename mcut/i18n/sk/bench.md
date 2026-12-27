@@ -1,6 +1,6 @@
 ![mcut v porovnaní s hlavnými Rust tokenizačnými knižnicami: spotreba pamäte a multilingválna priepustnosť](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Skutočne namerané prostredie: **Apple M2 Max** (`darwin · arm64 · lokálne meranie · bench profile (LTO=fat)`), každý engine bol izolovane meraný v samostatnom podprocese ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Testovacia platforma: **Apple M2 Max** (`darwin · arm64 · lokálne meranie · bench profile (LTO=fat)`), jednotlivé enginy sa zbierajú izolovane v samostatných podprocesoch ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Engine | Studený štart (ms) | Trvalá Live pamäť (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Alokácie v stabilnom stave |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Skutočne namerané prostredie: **Apple M2 Max** (`darwin · arm64 · lokálne m
 
 - **Nulové trvalé obsadenie heapu a extrémne nízke RSS**: `mcut-stream` / `mcut-sm` používajú výlučne read-only mapovanie strán cez `&'static [u8]`, `Init Heap = 0.0 KB`, čo ušetrí fyzickú pamäť približne o rádovú veľkosť oproti `jieba-rs` (kopa 32.5 MB) a `charabia` (kopa 44.7 MB).
 - **Nulové alokácie v horúcej ceste**: streamové rozhranie `cut_each` pri každom rozetínaní dokumentu vykoná `0` alokácií; `jieba-rs` a `charabia` pri každom volaní vytvoria `1` resp. tisíce alokácií.
-- **Úplná podpora jednoduchej aj tradičnej čínštiny a viacerých jazykov**: `mcut-stream` a `mcut-sm` natívne podporujú zjednodušené čínske, tradičné čínske, japonské, thajské aj zmiešané texty siedmich jazykov; `charabia` pri výchozích offline funkciách neobsahuje japončinu, podrobnejšie pozri [úplné detaily testovania](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Úplné pokrytie tradičnej aj zjednodušenej čínštiny a viacerých jazykov**: `mcut-stream` a `mcut-sm` natívne podporujú zjednodušenú čínštinu, tradičnú čínštinu, japončinu, thajčinu a texty zmiešané zo siedmich jazykov; `charabia` v predvolených offline funkciách neobsahuje japončinu, podrobnosti sú uvedené v [kompletnom detailnom hodnotení](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

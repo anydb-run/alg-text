@@ -8,7 +8,7 @@ Indexarea și interogarea folosesc același set de reguli de expansiune, aliniin
 
 Regulile sunt bazate exclusiv pe algoritmi și tabele de coduri încorporate, nu se încarcă dicționare sau modele, fără dependențe externe, nu conține `unsafe`.
 
-Proiectat pentru a fi utilizat împreună cu rezultatele de segmentare `CutMode::Search` din [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), ieșirea poate fi scrisă direct într-un index de text integral compatibil cu PostgreSQL.
+Proiectat pentru a fi utilizat împreună cu rezultatele segmentării textului din `CutMode::Search` al [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), iar ieșirea poate fi scrisă direct într-un index de căutare text complet compatibil cu PostgreSQL.
 
 ## Utilizare
 

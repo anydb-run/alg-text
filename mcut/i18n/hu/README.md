@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Használat és szóbontási módok
 
-Az alábbi példák logikája az [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) egyezik:
+Az alábbi példa logikája megegyezik a [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) fájléval:
 
 ```rust
 use mcut::{

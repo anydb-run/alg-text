@@ -8,7 +8,7 @@ Indexování i dotazy používají stejná pravidla rozkladu, obě strany se tak
 
 Všechna pravidla jsou založena výhradně na algoritmech a vestavěných kódových tabulkách – nenačítají se žádná slovníková soubory ani modely, nejsou žádné externí závislosti a neobsahují `unsafe`.
 
-Navrženo pro spolupráci s výsledky tokenizace z [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) v režimu `CutMode::Search`; výstup lze přímo zapsat do plnočlánkového indexu kompatibility s PostgreSQL.
+V rámci návrhu je určeno k použití s výsledky segmentace z [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) v režimu `CutMode::Search`; výstup lze přímo zapsat do plnotextového indexu kompatibilního s PostgreSQL.
 
 ## Použití
 

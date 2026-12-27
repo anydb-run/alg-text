@@ -1,6 +1,6 @@
 ![Cymhariaeth defnydd cof a thrwybyddiad amlieithog mcut â phrif lyfrgelloedd tocynnu Rust](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Platform prawf: **Apple M2 Max**（`darwin · arm64 · prawf ar y peiriant lleol · proffil bench (LTO=fat)`），crwydwyd pob injan mewn proses sub annibynnol wedi'i wanhau（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）：
+Platfform prawf gwirioneddol: **Apple M2 Max** (`darwin · arm64 · prawf gwirioneddol ar y peiriant lleol · bench profile (LTO=fat)`), casglwyd data pob injan mewn prosesau is-anedig ar wahân ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Injan | Cychwyn oer (ms) | Stwff Live parhaus (KB) | Uchafswm RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Daleu parhaus yr unwaith |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Platform prawf: **Apple M2 Max**（`darwin · arm64 · prawf ar y peiriant lleol
 
 - **Dim stwff parhaus ac RSS isel iawn**: trwy `&'static [u8]` mapio difailo'n daclus-llinellol yn unig mae `mcut-stream` / `mcut-sm` yn gweithredu, `Init Heap = 0.0 KB`, gan arbed tua drefn maint o atgof ffisegol o gymharu â `jieba-rs` (stwff 32.5 MB) a `charabia` (stwff 44.7 MB).
 - **Dim daleu stwff ar y llwybr poeth**: mae'r rhyngwyneb llwythol `cut_each` yn perfformio `0` daleu stwff yn ystod pob gwasganiad ddogfen; mae `jieba-rs` a `charabia` yn cynhyrchu `1` daleu a thrwselliad o ddaleu stwff yn ystod pob galw yn y tu.
-- **Gorweddoliaeth lawn o Sinosardd, Sinosartref a lluosieithog**: mae `mcut-stream` a `mcut-sm` yn cynnal Sinosardd, Sinosartref, Japaneg, Taidieg a testun cymysg saith ieith yn wreiddiol; nid yw `charabia` yn cynnwys Japaneg o dan y nodweddion diofflin rhagosodedig, gwybodaeth lawn yn [manylebau prawf cyflawn](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Cydymffurfiaeth lawn â Tsieinëeg syml a dinesig ac iaithau lluosog**: mae `mcut-stream` a `mcut-sm` yn cefnogi'n brodorol Tsieinëeg Syml, Tsieinëeg Ddinesig, Japaneg, Thai a thestunau cymysg saith iaith; nid yw `charabia` yn cynnwys Japaneg o dan y nodweddion rhagosodedig all-lein, gweler [manylion llawn yr adolygiad](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

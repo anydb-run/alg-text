@@ -1,6 +1,6 @@
 ![mcut ir pagrindinių Rust žodžių segmentavimo bibliotekų atminties užimtumo bei daugkalbės pralaidumo palyginimas](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Faktinio matavimo platforma: **Apple M2 Max** (`darwin · arm64 · vietinis matavimas · bench profile (LTO=fat)`), kiekviena variklio duomenys surinkti izoliuotuose paleidiuose ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Testavimo platforma: **Apple M2 Max** (`darwin · arm64 · 本机实测 · bench profile (LTO=fat)`), kiekvienas variklis duomenis renka izoliuotai atskirame subprocese ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Variklis | Šaltas paleidimas (ms) | Nuolatinis Live krovas (KB) | Maksimalus RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Stabilios būslos priskyrimas per kartą |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Faktinio matavimo platforma: **Apple M2 Max** (`darwin · arm64 · vietinis mata
 
 - **Nulinis nuolatinis krovas ir labai žemas RSS**: `mcut-stream` / `mcut-sm` naudoja tik `&'static [u8]` skaitymui skirtą puslapių mapavimą, `Init Heap = 0.0 KB`, palyginus su `jieba-rs` (32.5 MB krovas) ir `charabia` (44.7 MB krovas), sutaupoma maždaug viena eilute fizinės atminties.
 - **Karštame kelyje – nulinis krovo priskyrimas**: `cut_each` srautinė sąsaja per kiekvieną dokumento skaidymą atlieka `0` krovo priskyrimus; `jieba-rs` ir `charabia` atitinkamai sukuria `1` ir kelis šimtus krovo priskyrimų per kartą.
-- **Paprastasis, tradicinis ir daugiakalbė apimtis**: `mcut-stream` ir `mcut-sm` natūraliai palaiko paprastąjį kinų, tradicinį kinų, japonų, tailiečių bei septynių kalbų mišrinius tekstus; `charabia` numatytojo offline režimo neapima japonų kalbos, išsamiau – [pilni vertinimo detalės](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Visapusiškas paprastųjų ir tradicinių kiniškų bei kelių kalbų teksto palaikymas**: `mcut-stream` ir `mcut-sm` natyviai palaiko paprastąjį kinų, tradicinį kinų, japonų, tajų bei septynių kalbų mišrius tekstus; `charabia` offline numatytoje konfigūracijoje japonų kalbą nepalaiko. Išsamesnė informacija – [išsamioje vertinimo detalų lentelėje](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Matumizi na Hali za Kugawa Maneno
 
-Mifano zifuatazo ni sawa na mantiki ya [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Mfano ufuatao una mantiki inayolingana na [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

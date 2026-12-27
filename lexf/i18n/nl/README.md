@@ -8,7 +8,7 @@ Voor indexering en zoekopdrachten worden dezelfde uitvouwregels gebruikt, zodat 
 
 Alle regels zijn gebaseerd op algoritmen en ingebouwde codetabellen; er worden geen woordenboeken of modellen geladen, er zijn geen externe afhankelijkheden en de code bevat geen `unsafe`.
 
-Ontworpen voor gebruik met de tokenisatieresultaten van `CutMode::Search` in [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); de uitvoer kan rechtstreeks naar een PostgreSQL-compatibele fulltekstindex worden geschreven.
+Ontworpen om te worden gebruikt in combinatie met de tokeniseringsresultaten van `CutMode::Search` uit [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); de uitvoer kan rechtstreeks worden geschreven naar een full-text index die compatibel is met PostgreSQL.
 
 ## Gebruik
 

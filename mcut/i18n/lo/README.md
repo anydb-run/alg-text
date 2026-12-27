@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## ການໃຊ້ ແລະ ຮູບແບບການສັ້ນຄັດ
 
-ຕົວຢ່າງຂ້າມລຸ່ມນີ້ມີ logic ສອດຄ່ອງກັບ [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+ຕົວຢ່າງດ້ານລຸ່ມນີ້ມີເຫດຜົນສອດຄ່ອງກັບ [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

@@ -1,6 +1,6 @@
 ![mcut ve ana akım Rust sözcükleştirme kütüphanelerinin bellek kullanımı ve çok dilli throughput karşılaştırması](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Ölçüm platformu: **Apple M2 Max** (`darwin · arm64 · yerel ölçüm · bench profile (LTO=fat)`), her motor bağımsız alt süreçlerde izole olarak toplanmıştır ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Test platformu: **Apple M2 Max**（`darwin · arm64 · yerel ölçüm · bench profile (LTO=fat)`），her motorun bağımsız alt süreçlerde izole edilerek toplanır（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）：
 
 | Motor | Soğuk başlatma (ms) | Yerleşik Live Yığın (KB) | Maks. RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Kararlı durumda atama |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@
 
 - **Sıfır yığın yerleşimi ve çok düşük RSS**: `mcut-stream` / `mcut-sm` yalnızca `&'static [u8]` salt okunur sayfa hatası haritalaması üzerinden çalışır, `Init Heap = 0.0 KB`; `jieba-rs` (32.5 MB yığın) ve `charabia` (44.7 MB yığın) ile karşılaştırıldığında yaklaşık bir büyüklük mertebesi fiziksel bellek tasarrufu sağlar.
 - **Sıcak yolda sıfır yığın ataması**: `cut_each` akış arabirimi, her belge bölmesinde `0` kez yığın ataması gerçekleştirir; `jieba-rs` ve `charabia` sırasıyla `1` kez ve binlerce kez yığın ataması üretir.
-- **Sade/Geleneksel Çince ve çok dilli tam kapsama**: `mcut-stream` ve `mcut-sm`, sade Çince, geleneksel Çince, Japonca, Tayca ve yedi dilin karışık metinlerini yerel olarak destekler; `charabia` çevrimdışı varsayılan özelliklerinde Japonca içermez, ayrıntılar [tam değerlendirme ayrıntıları](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Basitleştirilmiş ve geleneksel Çince ile çoklu dilde tam kapsam**: `mcut-stream` ve `mcut-sm`, basitleştirilmiş Çince, geleneksel Çince, Japonca, Tayca ve yedi dilli karışık metinleri yerel olarak destekler; `charabia`, çevrimdışı varsayılan özelliklerinde Japonca içermez, ayrıntılar için [tam değerlendirme detaylarına](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md) bakınız.

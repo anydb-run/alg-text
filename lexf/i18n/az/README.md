@@ -8,7 +8,7 @@ Tam mətn axtarışında istifadəçi `cut` axtardıqda `cutting` nəticəsini, 
 
 Qaydalar tamamilə alqoritm və daxil kod cədvəllərinə əsaslanır; lüğət və ya model yüklənmir, xarici asılılıqlar yoxdur, `unsafe` ehtiva etmir.
 
-Dizaynda [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md)-un `CutMode::Search` segmentasiya nəticələri ilə uyğun istifadə olunur; çıxış birbaşa PostgreSQL uyğun tam mətn indeksinə yazıla bilər.
+Dizayn baxımından [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) proqramının `CutMode::Search` rejiminin sözlərə ayırma nəticələri ilə birlikdə istifadə edilmək üçün nəzərdə tutulub; çıxış birbaşa PostgreSQL ilə uyğun tamtext indeksinə yazıla bilər.
 
 ## İstifadə
 

@@ -1,6 +1,6 @@
 ![mcutと主要Rustトークナイザーライブラリのメモリ使用量と多言語スループット比較](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-実測プラットフォーム：**Apple M2 Max**（`darwin · arm64 · ローカル実測 · bench profile (LTO=fat)`）、各エンジンは独立サブプロセスで分離計測（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）：
+実測プラットフォーム：**Apple M2 Max**（`darwin · arm64 · 本機実測 · bench profile (LTO=fat)`）。各エンジンは独立したサブプロセス内で隔離して計測（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）：
 
 | エンジン | コールドスタート (ms) | 常駐 Live ヒープ (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | 定常時 1 回あたりアロケーション |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@
 
 - **ヒープゼロ常駐と極めて低い RSS**：`mcut-stream` / `mcut-sm` は `&'static [u8]` の只読フォールトマッピングのみで動作し、`Init Heap = 0.0 KB`。`jieba-rs`（ヒープ 32.5 MB）や `charabia`（ヒープ 44.7 MB）と比較して約 1 桁の物理メモリを削減。
 - **ホットパスにおけるヒープアロケーションゼロ**：`cut_each` ストリーミング API はドキュメントの各分かち書きでヒープアロケーションを `0` 回実行；`jieba-rs` と `charabia` はそれぞれ `1` 回と数千回のヒープアロケーションが発生。
-- **簡体・繁体・多言語フルカバー**：`mcut-stream` と `mcut-sm` は簡体中国語、繁体中国語、日本語、タイ語、7 言語混在テキストをネイティブサポート；`charabia` はオフラインデフォルト機能では日本語が含まれていない。詳細は[完全ベンチマーク明細](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md)を参照。
+- **簡体字・繁体字と多言語を完全カバー**：`mcut-stream` と `mcut-sm` は簡体字中国語、繁体字中国語、日本語、タイ語、および7言語混在テキストをネイティブでサポート。`charabia` はオフラインのデフォルト特性では日本語が含まれていません。詳細は[完全評価明細](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md)を参照。

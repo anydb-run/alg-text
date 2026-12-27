@@ -8,7 +8,7 @@ Indeks tuzish va so'rov bir xil qoidalar to'plami bilan kengaytiriladi, ikkala t
 
 Barcha qoidalar algoritm va ichki kod jadvallariga asoslangan; lug'at yoki model yuklanmaydi, tashqi bog'liqliklarsiz, `unsafe` o'z ichiga olmaydi.
 
-Dizayn bo'yicha [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) ning `CutMode::Search` so'z shakllantirish natijalari bilan birga ishlatiladi; chiqishni to'g'ridan-to'g'ri PostgreSQL mos to'liq matn indeksiga yozish mumkin.
+Дизайн жиҳатидан [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) нинг `CutMode::Search` усулидаги сўзларга ажратиш натижалари билан ишлатиш учун мўлжалланган; чиқариш натижасини тўғридан-тўғри PostgreSQL билан мос келадиган тўлиқ матнли индексга ёзиш мумкин.
 
 ## Ishlatish
 

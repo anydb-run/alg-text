@@ -6,8 +6,8 @@ use hipstr::LocalHipStr;
 use memchr::{memchr, memchr2, memmem};
 
 use super::{
-  Lexer, dollar_tag_len, invalid_surrogate, invalid_unicode, is_ident_start, truncate_owned,
-  truncate_str, unterminated_string, zero_ident,
+  Lexer, dollar_tag_len, invalid_surrogate, invalid_unicode, is_ident_cont, is_ident_start,
+  truncate_owned, truncate_str, unterminated_string, zero_ident,
 };
 use crate::{
   error::{Error, ErrorKind, Result},
@@ -61,11 +61,73 @@ impl<'a> Lexer<'a> {
     }
   }
 
+  /// Find the suffix before decoding: a custom escape makes backslashes literal.
+  fn unicode_escape_clause(&self, start: usize, quote: u8) -> Result<(u8, Option<usize>)> {
+    let mut pos = start + 3;
+    let tail = loop {
+      let Some(at) = memchr(quote, &self.raw[pos..]).map(|at| pos + at) else {
+        return Err(unterminated_string(self.src, start, quote));
+      };
+      if self.raw.get(at + 1) == Some(&quote) {
+        pos = at + 2;
+      } else if quote == b'\''
+        && let Some((next, true)) = self.try_string_continue(at + 1)
+        && self.raw.get(next) == Some(&quote)
+      {
+        pos = next + 1;
+      } else {
+        break at + 1;
+      }
+    };
+    let mut probe = Self::at(self.src, tail);
+    probe.skip_trivia()?;
+    if !self.raw[probe.pos..]
+      .get(..7)
+      .is_some_and(|s| s.eq_ignore_ascii_case(b"uescape"))
+      || probe.byte(7).is_some_and(is_ident_cont)
+    {
+      return Ok((b'\\', None));
+    }
+    probe.pos += 7;
+    probe.skip_trivia()?;
+    let at = probe.pos;
+    let invalid = || {
+      Error::new(
+        self.src,
+        at,
+        ErrorKind::Syntax,
+        "invalid Unicode escape character".to_owned(),
+      )
+    };
+    // Only simple string constants are legal here. Avoid recursing into another U& token.
+    let token = match probe.byte(0) {
+      Some(b'\'') => probe.scan_standard_string(at)?,
+      Some(b'e' | b'E') if probe.byte(1) == Some(b'\'') => probe.scan_escape_string(at)?,
+      Some(b'$') => probe.scan_dollar(at)?,
+      _ => return Err(invalid()),
+    };
+    let TokenKind::String { value, .. } = token else {
+      return Err(invalid());
+    };
+    let &[escape] = value.as_str().as_bytes() else {
+      return Err(invalid());
+    };
+    if escape.is_ascii_hexdigit()
+      || escape.is_ascii_whitespace()
+      || matches!(escape, 0 | 0x0b | b'+' | b'\'' | b'"')
+    {
+      return Err(invalid());
+    }
+    Ok((escape, Some(probe.pos)))
+  }
+
   /// Scans `U&"..."` with `\XXXX` and `\+XXXXXX` escapes.
   pub(super) fn scan_unicode_ident(&mut self, start: usize) -> Result<TokenKind<'a>> {
+    let (escape, end) = self.unicode_escape_clause(start, b'"')?;
     self.pos = start + 3;
     let mut name = String::new();
-    self.scan_unicode_body(start, b'"', &mut name)?;
+    self.scan_unicode_body(start, b'"', &mut name, escape)?;
+    self.pos = end.unwrap_or(self.pos);
     if name.is_empty() {
       return Err(zero_ident(self.src, start));
     }
@@ -78,15 +140,17 @@ impl<'a> Lexer<'a> {
   /// Scans `U&'...'` with Unicode escapes.
   pub(super) fn scan_unicode_string(&mut self, start: usize) -> Result<TokenKind<'a>> {
     self.pos = start + 3;
+    let (escape, end) = self.unicode_escape_clause(start, b'\'')?;
     let mut value = String::new();
     loop {
-      self.scan_unicode_body(start, b'\'', &mut value)?;
+      self.scan_unicode_body(start, b'\'', &mut value, escape)?;
       if let Some((at, true)) = self.try_string_continue(self.pos)
         && self.raw.get(at) == Some(&b'\'')
       {
         self.pos = at + 1;
         continue;
       }
+      self.pos = end.unwrap_or(self.pos);
       return Ok(TokenKind::String {
         value: LocalHipStr::from(value),
         kind: StrKind::Unicode,
@@ -95,9 +159,15 @@ impl<'a> Lexer<'a> {
   }
 
   /// Scans one segment of a `U&` string or identifier up to its closing `quote`.
-  fn scan_unicode_body(&mut self, token_start: usize, quote: u8, out: &mut String) -> Result<()> {
+  fn scan_unicode_body(
+    &mut self,
+    token_start: usize,
+    quote: u8,
+    out: &mut String,
+    escape: u8,
+  ) -> Result<()> {
     loop {
-      let Some(at) = memchr2(quote, b'\\', &self.raw[self.pos..]).map(|at| self.pos + at) else {
+      let Some(at) = memchr2(quote, escape, &self.raw[self.pos..]).map(|at| self.pos + at) else {
         return Err(unterminated_string(self.src, token_start, quote));
       };
       if at > self.pos {
@@ -113,19 +183,19 @@ impl<'a> Lexer<'a> {
           return Ok(());
         }
       } else {
-        let ch = self.decode_unicode_escape(token_start)?;
+        let ch = self.decode_unicode_escape(token_start, escape)?;
         out.push(ch);
       }
     }
   }
 
-  /// Decodes one `U&` backslash escape starting at `self.pos` (`b'\\'`).
-  fn decode_unicode_escape(&mut self, token_start: usize) -> Result<char> {
+  /// Decodes one Unicode escape starting at the current position.
+  fn decode_unicode_escape(&mut self, token_start: usize, escape: u8) -> Result<char> {
     self.pos += 1;
     let value = match self.byte(0) {
-      Some(b'\\') => {
+      Some(b) if b == escape => {
         self.pos += 1;
-        return Ok('\\');
+        return Ok(escape as char);
       }
       Some(b'+') => {
         self.pos += 1;
@@ -135,7 +205,7 @@ impl<'a> Lexer<'a> {
       _ => return Err(invalid_unicode(self.src, token_start)),
     };
     let codepoint = if (0xd800..=0xdbff).contains(&value) {
-      if self.byte(0) != Some(b'\\') {
+      if self.byte(0) != Some(escape) {
         return Err(invalid_surrogate(self.src, token_start));
       }
       self.pos += 1;

@@ -1,6 +1,6 @@
 # mcut_bench
 
-स्वतन्त्र बेन्चमार्क मूल्याङ्कन उपकरण; समान भाषासङ्ग्रह र कम्पाइल अनुकूलन मानकमा [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) र मुख्य Rust शब्दविभाजन पुस्तकालयहरू ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) को थ्रुपुट, कूल-स्टार्ट हेप मेमोरी र प्रक्रिया RSS प्रयोगको क्षैतिज तुलना गर्दछ।
+स्वतन्त्र बेन्चमार्क मूल्याङ्कन उपकरणले समान कोर्पस र कम्पाइलेसन अनुकूलन मापदण्डअन्तर्गत [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) र मुख्यधाराका Rust शब्द-विभाजन लाइब्रेरीहरू ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) को थ्रुपुट, कोल्ड-स्टार्ट हिप मेमोरी तथा प्रोसेस RSS उपयोगको तुलना गर्छ।
 
 यो उपकरण स्थानीय मूल्याङ्कन र डेटा सङ्कलनका लागि मात्र प्रयोग हुन्छ, बाहिर प्रकाशित हुँदैन।
 

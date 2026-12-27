@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Notkun og skiptingarmynstur
 
-Dæmið hér að neðan fylgir sömu gildi og [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Eftirfarandi dæmi samræmist rökréttu aðferðarfræði [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

@@ -1,6 +1,6 @@
 # mcut_bench
 
-Neatkarīgs atskaite rīks, kas, pie vienāda korpusa un kompilācijas optimizācijas režīma, horizontāli salīdzina [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) un izplatīto Rust vārdu sadalīšanas bibliotēku ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) caurlaidi, aukstās palaišanas kaudes atmi un procesa RSS apjomu.
+Neatkarīgs veiktspējas testēšanas rīks, kas, izmantojot vienu un to pašu tekstu kopu un kompilācijas optimizācijas parametrus, horizontāli salīdzina [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ar populārākajām Rust valodas teksta sadalīšanas bibliotēkām ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)), analizējot to caurlaides spēju, aukstās palaišanas kaudzes atmiņas patēriņu un procesa RSS aizņemtību.
 
 Šis rīks ir paredzēts tikai lokālai novērtēšanai un datu savākšanai; to neizdod ārpusē.
 

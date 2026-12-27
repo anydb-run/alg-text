@@ -104,6 +104,18 @@ fn norm_edge_and_fold() {
 }
 
 #[test]
+fn lookup_across_generated_ranges() {
+  // Adjacent keys on either side of every Traditional Chinese range boundary.
+  assert_eq!(
+    auto("擾攄糾紀諾謀闥陘"),
+    vec!["擾攄糾紀諾謀闥陘", "扰摅纠纪诺谋闼陉"]
+  );
+  // The Portuguese cue must outweigh the Spanish accent heuristic.
+  assert_eq!(detect_lang("já"), LangHint::Pt);
+  assert_eq!(detect_lang("kann"), LangHint::De);
+}
+
+#[test]
 fn multilingual_cjk_ru_ar_el_euro() {
   assert_eq!(auto("數據庫"), vec!["數據庫", "数据库"]);
   assert_eq!(auto("数据库"), vec!["数据库"]);

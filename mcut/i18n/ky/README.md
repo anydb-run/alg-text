@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Колдонуу жана сөз бөлүү режимдери
 
-Төмөнкү мисал [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) логикасы менен бирдей:
+Төмөндөгү мисалдын логикасы [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) файлындагы логикага дал келет:
 
 ```rust
 use mcut::{

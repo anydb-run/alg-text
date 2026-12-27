@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Uporaba in načini razcepanja
 
-Spodnji primeri so skladni s logiko v [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Spodnji primer je logično skladno z [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

@@ -8,7 +8,7 @@ Indizierung und Abfrage nutzen dieselben Expansionsregeln, sodass beide Seiten a
 
 Alle Regeln basieren auf Algorithmen und eingebetteten Code-Tafeln; es werden keine Wörterbücher oder Modelle geladen, es gibt keine externen Abhängigkeiten und kein `unsafe`.
 
-Entworfen zur Verwendung mit den Tokenisierungsergebnissen von [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) im Modus `CutMode::Search`; die Ausgabe kann direkt in einen PostgreSQL-kompatiblen Volltextindex geschrieben werden.
+Das Design ist so konzipiert, dass es mit den Segmentierungsergebnissen von [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) im Modus `CutMode::Search` verwendet werden kann; die Ausgabe lässt sich direkt in einen PostgreSQL-kompatiblen Volltextindex schreiben.
 
 ## Verwendung
 

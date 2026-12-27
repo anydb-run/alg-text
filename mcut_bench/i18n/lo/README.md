@@ -1,6 +1,6 @@
 # mcut_bench
 
-ເຄື່ອງມືວັດແທກເບຊໄລແຍກຕາມເອກະລາດ, ຕຽບເຫດລວງຫຼັງ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ກັບ ຂຸ້ມຕັກເສັດແບ່ງຄຳ Rust ທີ່ໃຊ້ກະຈາຍ（[jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)）ໃນດ້ານປະລິມານການປະມາດ, ຊື່ນເຈ້ຍຂະບວນການເລີ່ມຕົ້ນ ແລະ ການໃຊ້ຂື້ນຂອງຂະບວນການ ພາຍໃນເງື່ອນໄຂວັດກາລະດັບ ແລະ ຄວາມສະບາຍການແປເຄື່ອງທີ່ດຽວກັນ.
+ເຄື່ອງມືປະເມີນປະສິດທິພາບອ້າງອີງແບບເປັນເອກະລາດ, ໂດຍທຽບທຽບກັນໃນເງື່ອນໄຂຂໍ້ມູນອ້າງອີງ ແລະ ການປັບປະສິດທິພາບຕອນກອບສ້າງທີ່ຄືກັນ ລະຫວ່າງ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ກັບຫໍ່ແບ່ງຄຳພາສາ Rust ທີ່ນິຍົມໃຊ້ກັນ (ເຊັ່ນ [jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) ໃນດ້ານຜົນຜະລິດ, ປະລິມານໜ່ວຍຄວາມຈຳ heap ຕອນເລີ່ມຕົ້ນ ແລະ ການໃຊ້ງານ RSS ຂອງໂປຣເຊສ.
 
 ເຄື່ອງມືນີ້ໃຊ້ສຳລັບການວັດແທກ ແລະ ຕັກເສັກຂໍ້ມູນໃນພາກທ້ອງຖິ່ນເທົ່ານັ້ນ, ບໍ່ໄດ້ແຈງຂ່າວຂ່າມພາກພາຍນອກ.
 

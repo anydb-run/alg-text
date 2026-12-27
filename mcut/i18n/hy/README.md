@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Կիրառում և բաժանման ռեժիմներ
 
-Ներքևի օրինակները տրամաբանորեն համապատասխանում են [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) ֆայլի գործիկանոնին՝
+Ստորև բերված օրինակը տրամաբանորեն համապատասխանում է [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) ֆայլին՝
 
 ```rust
 use mcut::{

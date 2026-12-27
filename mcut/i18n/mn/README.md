@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Хэрэглээ болон үг салгах горим
 
-Дараах жишээ нь [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs)-тэй нэгдсэн логикоор зүйрлэнэ:
+Доорх жишээ нь [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) файлын логиктай нийцнэ:
 
 ```rust
 use mcut::{

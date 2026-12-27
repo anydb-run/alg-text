@@ -1,6 +1,6 @@
 ![በ mcut እና በዋና የ Rust ቃላት ክፍፍል ቤተ-መጽሐፍት መካከል የማህደረ ትውስታ አጠቃቀም እና የብዙ ቋንቋ የማቀነባበር አቅም ንፅፅር](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-የመፈተሺ ምዕራፍ፡ **Apple M2 Max** (`darwin · arm64 · የአካባቢዬ መፈተሻ · bench profile (LTO=fat)`)፣ እያንዳንዱ ኢንጂን በገለጭ ንዑስ ሂደት ውስጥ በገለጭ ገልፎ የተሰበሰበ፣ ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench))፡
+የተፈተነው መድረክ፦ **Apple M2 Max**（`darwin · arm64 · በመሣሪያው ላይ የተገኘ ምርመራ · bench profile (LTO=fat)`），እያንዳንዱ ኢንጂን በተናጠል ንዑስ ፕሮሰስ ውስጥ ተነጥሎ ይሰበሰባል（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）፦
 
 | ኢንጂን | ማቀዘቀዝ ጅማረ (ms) | ቋሚ Live ዋሽ (KB) | ከፍተኛ RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | የቋሚ ሁኔታ ለእያንዳንዱ ጥገና |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@
 
 - **ዜሮ ዋሽ ቋሚነት እና እጅግ በጣም ዝቅተኛ RSS**፡ `mcut-stream` / `mcut-sm` በ`&'static [u8]` የመጻጠፍ ብቻ ጥያቄ-ገጽ ማጣመር ያገናዛል፣ `Init Heap = 0.0 KB`፣ ከ`jieba-rs` (32.5 MB ዋሽ) እና `charabia` (44.7 MB ዋሽ) ጋር በአንድ ደረጃ የፊዚካሊ ዋስጥና ይቆጥባል።
 - **በሙቀት መንገድ ዜሮ ዋሽ አከፋፋይ**፡ የ`cut_each` ፍሰት መገቢያ በእያንዳንዱ የፋይል ክፍፍል ውስጥ `0` ዋሽ አከፋፋይ ያከናወንበቃል፤ `jieba-rs` እና `charabia` በእያንዳንዱ ጥገና ሁለቱም በቀጥታ `1` እና ከሺህዎች ዋሽ አከፋፋይ ይፈጥራሉ።
-- **የቀላል/ዋና እና የብዙ ቋንቋ ሙሉ ግባዝነት**፡ `mcut-stream` እና `mcut-sm` በተፈጥሯቸው የቀላል ትሪናቢ ቋንቋ፣ የዋና ትሪናቢ ቋንቋ፣ የጃፓን ቋንቋ፣ የታይ ቋንቋ እና የሰባ ቋንቋ መደባለቅ ጽሑፍ ይደግፋሉ፤ `charabia` በቅድመ ግምት አፍፋጭ ባህሪ ውስጥ የጃፓን ቋንቋ የለውም፣ ዝርዝር [ሙሉ የመገመጫ ዝርዝር](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md) ይመልከቱ።
+- **የቀላልና የባህላዊ ቻይንኛ እንዲሁም ብዙ ቋንቋዎች ሙሉ ድጋፍ**፦ `mcut-stream` እና `mcut-sm` ቀላል ቻይንኛን፣ ባህላዊ ቻይንኛን፣ ጃፓንኛን፣ ታይላንድኛን እና የሰባት ቋንቋዎች የተደባለቁ ጽሑፎችን በቀጥታ ይደግፋሉ፤ `charabia` በመደበኛው ኦፍላይን ባህሪ ላይ ጃፓንኛን አያካትትም፤ ለዝርዝር [ሙሉ የግምገማ ዝርዝር](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md)ን ይመልከቱ።

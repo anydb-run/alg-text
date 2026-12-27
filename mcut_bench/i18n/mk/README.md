@@ -1,6 +1,6 @@
 # mcut_bench
 
-Независна алатка за бемаркирање, која со иста корпуста и иста компилационска оптимизација споределно ги споредува пропускот, пучинската меморија при хладен старт и RSS заземањето на процесот кај [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) и водечки Rust библиотеки за сегментација зборови ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
+Алатка за независно реперно тестирање, која под исти услови на корпус и оптимизација при компајлирање споредбено ги анализира пропусноста, меморијата на купот при студено стартување и зафатеноста на RSS на процесот кај [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) и водечките Rust-библиотеки за сегментација на зборови ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
 
 Алатката е наменета само за локално бемаркирање и собирање податоци; не се објавува јавно.
 

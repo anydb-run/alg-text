@@ -8,7 +8,7 @@ Mae creu index a chwilio yn defnyddio'r un set o reolau i ymestyn, felly mae'r d
 
 Mae pob rheol yn seiliedig ar algorithmau a thabl cod mewnol; nid yw'n llwytho geiriadur na model, heb ddibyniaeth allanol, ac nid yw'n cynnwys `unsafe`.
 
-I'w ddefnyddio gyda canlyniadau trinodoli `CutMode::Search` [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) wrth ddysegu; mae allbwd yn gallu cael ei ysgrifennu'n uniongyrchol i ddarpar index chwilio cyflawn sy'n gydnaws â PostgreSQL.
+Yn y dyluniad, defnyddir hwn gyda chanlyniadau torri geiriau `CutMode::Search` o [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), a gellir ysgrifennu'r allbwn yn uniongyrchol i ffeindio testun llawn sy'n gydnaws â PostgreSQL.
 
 ## Defnyddio
 

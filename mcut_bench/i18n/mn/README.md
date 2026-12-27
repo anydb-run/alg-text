@@ -1,6 +1,6 @@
 # mcut_bench
 
-Бие даасан стандарт хэмжилтийн хэрэгсэл бөгөөд ижил корпустаар, компилчлалын оптимизацийн стандартын дагуу [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) болон голчлон Rust үг хуваагчийн сан ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation))-ийг өгөгдлийн урсгал, хөргөн эхлүүлэлтийн хийвэр дээрх дундаж болон процессын RSS хэрэглээгээр харьцуулдаг.
+Хувь бэнчмарк хэмжилтийн хэрэгсэл: ижил корпус болон компиляцийн оновлолтын нөхцөлд [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ба түгшмэл Rust токенчлалтын сангуудыг ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) дамжуулалтын хурд, хөргөн эхлэлийн heap, процессын RSS хэрэглээг босоо харьцуулдаг.
 
 Энэ хэрэгсэл зөвхөн дотоод Үзлэг болон өгөгдөл цуглуулахад зориулагдсан бөгөөд гадуур нийтэлдэггүй.
 

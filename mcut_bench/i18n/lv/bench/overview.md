@@ -1,6 +1,6 @@
 ![mcut un galveno Rust vārdsegmentētāju atmiņas lietojuma un daudzvalodu caurlaidas salīdzinājums](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Mērījumu platforma: **Apple M2 Max** (`darwin · arm64 · lokāli mērīti · bench profils (LTO=fat)`), katrs dzinats izolētā apakšprocesā ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Testēšanas platforma: **Apple M2 Max**（`darwin · arm64 · vietējais mērījums · bench profile (LTO=fat)`），katrs dzinējs tiek izmērīts atsevišķā apakšprocesā（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）:
 
 | Dzinats | Aukstā palaišana (ms) | Pastāvīgā Live kārta (KB) | Maks. RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Stabila stāvokļa alokācijas |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Mērījumu platforma: **Apple M2 Max** (`darwin · arm64 · lokāli mērīti · 
 
 - **Nulle kārta pastāvīgā režīmā un ļoti zems RSS**: `mcut-stream` / `mcut-sm` izmanto tikai `&'static [u8]` lasīšanas-neskaitīšanas lapu kļūdas kartēšanu, `Init Heap = 0.0 KB`, ietaupot aptuveni par vienu lieluma kārtu fiziskās atmiņas salīdzinājumā ar `jieba-rs` (32,5 MB kārta) un `charabia` (44,7 MB kārta).
 - **Karajā ceļā nulle kārta alokācijas**: `cut_each` straumes interfeiss katras dokumenta sadalīšanas darbā veic `0` kārta alokācijas; `jieba-rs` un `charabia` katru reizi veic attiecīgi `1` un tūkstošiem kārta alokаций.
-- **Vienkāršā, tradicionālā Ķīnas valoda un pilns daudzvalodu klājums**: `mcut-stream` un `mcut-sm` nativi atbalsta vienkāršo Ķīnas valodu, tradicionālo Ķīnas valodu, japāņu valodu, tailāņu valodu un septiņu valodu sajauktu tekstu; `charabia` noklusējuma offline iezīmēs neietver japāņu valodu, sīkāk — [pilna izvērtējuma detalizācija](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Pilnīgs vienkāršā un tradicionālā ķīniešu, kā arī daudzvalodu pārklājums**: `mcut-stream` un `mcut-sm` natīvi atbalsta vienkāršoto ķīniešu, tradicionālo ķīniešu, japāņu, taizemiešu un jauktu septiņu valodu tekstu; `charabia` bezsaistes noklusējuma funkcijās neietver japāņu valodu, sīkāku informāciju skatiet [pilnīgajā testēšanas pārskatā](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

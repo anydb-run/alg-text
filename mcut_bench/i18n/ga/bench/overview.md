@@ -1,6 +1,6 @@
 ![Comparáid idir mcut agus príomhleabharlanna deighilte focal Rust ó thaobh úsáid chuimhne agus tréchur ilteangach](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Ardáras tástála fíor: **Apple M2 Max**（`darwin · arm64 · tástáil áitiúil · bench profile (LTO=fat)`）， bailíodh gach inneán i bhfaoisín neamhspleách go scartha（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）:
+Ardán tástála iarbhír: **Apple M2 Max** (`darwin · arm64 · tástáil áitiúil · próifíl bench (LTO=fat)`), bailítear gach innill go scartha i fho-phróisis neamhspleácha ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Inneán | Túsáil fuar (ms) | Tógán Live tairseach (KB) | RSS is airde (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Dáileachán gach uair i staid chobhsaí |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Ardáras tástála fíor: **Apple M2 Max**（`darwin · arm64 · tástáil áiti
 
 - **Nialas tógán tairseach agus RSS an-íseach**: ní dhéanann `mcut-stream` / `mcut-sm` ach leagan léamh-díreach leathán trí `&'static [u8]`, `Init Heap = 0.0 KB`, ag sábháil ord mhaighre cuimhne fisiciúil i gcomparáid le `jieba-rs`（tógán 32.5 MB）agus `charabia`（tógán 44.7 MB）。
 - **Nialas dáileachán tógán ar bhealach te**: dhéanann `cut_each` comhéagarspar sruthúil `0` dáileachán tógán in aghaidh gach roinnteachán doiciméid; glacann `jieba-rs` agus `charabia` `1` uair agus míle uair nó níos mó uair dáileachán tógán in aghaidh gach roinnteacháin, de réir a chéile。
-- **Slánuascrt Símplithe/Traidisiúnta agus iolbhearta**: tacaíonn `mcut-stream` agus `mcut-sm` go bunaidh le Cínisis shimplithe, Cínisis thraidisiúnta, Cainteapach, Taiseach, agus téacs seacht theanga measctha; níl Cainteapach san áireamh ag `charabia` faoi shaintréithe réamhshocraithe as líne, féach ar [sonraí tástála iomlána](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md)。
+- **Clúdach iomlán ar Shínis Shimplithe agus Theibideach, chomh maith le teangacha iolracha**: tá tacaíocht dhúchasach ag `mcut-stream` agus `mcut-sm` do Shínis Shimplithe, Shínis Theibideach, Seapáinis, Téaváinis agus teacsa measctha seacht dteanga; faoi na gnéithe réamhshocraithe as líne, níl Seapáinis san áireamh in `charabia` — féach [mionsonraí iomlána na dtástálacha](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

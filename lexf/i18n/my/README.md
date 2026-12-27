@@ -8,7 +8,7 @@ Index တည်ဆောက်ခြင်းနှင့် query သည် rul
 
 Rules များသည် algorithms နှင့် built-in code tables အပေါ်အခြာရည်ရွယ်ထားပြီး，dictionary သို့မဟုတ် model မတင်ထားခြင်းမရှိ၊ external dependencies မရှိ၊ `unsafe` မပါဝင်ပါ။
 
-Design မှာ [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) ၏ `CutMode::Search` tokenization ရလဒ်အတိုင်းအတာဖြင့် အသုံးပြုထားပြီး，output သည် PostgreSQL နှင့် ညီညွတ်သော full-text index သို့ တိုက်ရိုက် input လုပ်နိုင်သည်။
+ဒီဇိုင်းပိုင်းအရ [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) ၏ `CutMode::Search` ဖြင့် ခွဲခြမ်းထားသော စာလုံးရလဒ်များနှင့် အတူတကွ အသုံးပြုရန်ဖြစ်ပြီး၊ ထုတ်လုပ်ချက်ကို PostgreSQL နှင့် ကိုက်ညီသော စာသားရှာဖွေမှု အညွှန်းတွင် တိုက်ရိုက် ရေးသွင်းနိုင်သည်။
 
 ## အသုံးပြုနည်း
 

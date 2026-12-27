@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## ഉപയോഗവും സെഗ്മെന്റേഷൻ മോഡുകളും
 
-താഴെയുള്ള ഉദാഹരണം [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) ലോജിക്‌ലേക്ക് സമാനമാണ്:
+താഴെയുള്ള ഉദാഹരണം [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs)-ലെ ലോജിക്കുമായി പൊരുത്തപ്പെടുന്നതാണ്:
 
 ```rust
 use mcut::{

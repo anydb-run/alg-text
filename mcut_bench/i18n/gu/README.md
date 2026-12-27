@@ -1,6 +1,6 @@
 # mcut_bench
 
-સ્વતંત્ર બેન્ચમાર્ક મૂલ્યાંકન ટૂલ, જે સમાન કોરપસ અને કમ્પાઈલ ઑપ્ટિમાઇઝેશન માંદરિયે [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ને મુખ્યત્વે Rust શબ્દ વિભાજન લાઇબ્રેરીઓ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) સાથે આડી સરખામણી કરે છે: થ્રુપુટ, કોલ્ડ સ્ટાર્ટ હિપ મેમરી અને પ્રક્રિયા RSS વપરાશ.
+સ્વતંત્ર બેન્ચમાર્કિંગ ટૂલ, સમાન કોર્પસ અને કમ્પાઇલેશન ઑપ્ટિમાઇઝેશન માપદંડ હેઠળ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) તથા પ્રમુખ Rust શબ્દ-વિભાજન લાઇબ્રેરીઓ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation))ના થ્રુપુટ, કોલ્ડ-સ્ટાર્ટ હીપ મેમરી અને પ્રોસેસ RSS વપરાશની સમાંતર તુલના કરે છે.
 
 આ ટૂલ ફક્ત લોકલ મૂલ્યાંકન અને ડેટા એકત્રણ માટે છે; તે સાર્વજનિક રીતે પ્રકાશિત નથી.
 

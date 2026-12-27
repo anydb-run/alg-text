@@ -8,7 +8,7 @@ Indeksbygging og spørring bruker samme regler for utvidelse, slik at begge ende
 
 Alle regler er basert på algoritmer og innebygde kodetabeller; det lastes ingen ordbok eller modell, ingen eksterne avhengigheter, og inneholder ikke `unsafe`.
 
-Utformet for å brukes sammen med tokeniseringsresultatene fra `CutMode::Search` i [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); utdata kan skrives direkte til en PostgreSQL-kompatibel fulltekstindeks.
+I designen brukes den sammen med ordresultatene fra [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) sin `CutMode::Search`, og utdataene kan skrives direkte til et fulltekstindeks som er kompatibelt med PostgreSQL.
 
 ## Bruk
 

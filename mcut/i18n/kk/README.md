@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Пайдалану мен сөзжыяу режимдері
 
-Төмендегі мысал [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) логикасымен сәйкес:
+Төмендегі мысалдың логикасы [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) файлымен сәйкес келеді:
 
 ```rust
 use mcut::{

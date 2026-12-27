@@ -1,6 +1,6 @@
 # mcut_bench
 
-သီးသန့် မိတ်ချိန် အကဲဖြတ်အလှန်တစ်ခု။ တူညီသော မိတ်မတ်နှင့် ပြည့်စုံမှု အင်အား တွဲဝက်များအောက် [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) နှင့် သုံးပါအရင်း Rust မူရင်း သုံးပါအရင်းများ ([jieba-rs](https://docs.rs/jieba-rs)၊ [charabia](https://docs.rs/charabia)၊ [unicode-segmentation](https://docs.rs/unicode-segmentation)) တို့၏ မြှောက်ဖျိုးနှုန်း၊ အစပိုင်း မှတ်ဉာဏ် နှင့် လုပ်ငန်း RSS အသုံးပြုမှုတို့ကို တိုက်ရိုက် မျှဝေသည်။
+တူညီသော စာသားအစုနှင့် ကိုဒ်ဖော်ထုတ်မှု အကောင်းဆုံးပြုလုပ်မှု စံနှုန်းများအောက်တွင် [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) နှင့် လူကြိုက်များသော Rust စာလုံးခွဲ လိုင်ဘရာရီများ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) တို့၏ ဒေတာကိုင်တွယ်နိုင်မှုနှုန်း၊ စတင်လုပ်ဆောင်ချိန် heap မှတ်ဉာဏ်သုံးစွဲမှုနှင့် ပရိုဆက်စ် RSS သုံးစွဲမှုကို ဘက်စုံနှိုင်းယှဉ်သည့် သီးခြားစံတိုင်းတာရေး ကိရိယာ။
 
 ဤအလှန်သည် ဒေသခံ အကဲဖြတ်ခြင်းနှင့် ဒေတာ မြှောက်ဖျိုးခြင်းအတွက်သာ အသုံးပြုပြီး အပြင်သို့ မလွှတ်ရ။
 

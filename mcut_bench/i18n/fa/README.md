@@ -1,6 +1,6 @@
 # mcut_bench
 
-ابزار مستقل بنچ‌مارک که با معیارهای یکسان داده‌ی آزمایشی و بهینه‌سازی کامپایل، مقایسه‌ی عرضی [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) با کتابخانه‌های برتر Rust برای قطعه‌بندی کلمه ([jieba-rs](https://docs.rs/jieba-rs)، [charabia](https://docs.rs/charabia)، [unicode-segmentation](https://docs.rs/unicode-segmentation)) را از نظر نرخ عبور، حافظه‌ی هیز در راه‌اندازی سرد و اشغال RSS فرآیند انجام می‌دهد.
+ابزار مستقل ارزیابی معیار، که در شرایط یکسانِ مجموعه‌داده و بهینه‌سازی کامپایل، عملکرد [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) را به‌صورت مقایسه‌ای با کتابخانه‌های رایج تقسیم‌بندی متن Rust (از جمله [jieba-rs](https://docs.rs/jieba-rs)، [charabia](https://docs.rs/charabia) و [unicode-segmentation](https://docs.rs/unicode-segmentation)) از نظر میزان پردازش، مصرف حافظه پشته در زمان راه‌اندازی سرد و میزان اشغال RSS فرآیند مقایسه می‌کند.
 
 این ابزار صرفاً برای ارزیابی محلی و جمع‌آوری داده به کار می‌رود و به‌صورت عمومی منتشر نمی‌شود.
 

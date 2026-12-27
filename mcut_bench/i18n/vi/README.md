@@ -1,6 +1,6 @@
 # mcut_bench
 
-Công cụ đánh giá hiệu năng chuẩn độc lập, so sánh ngang [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) với các thư viện phân từ Rust phổ biến ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) về thông lượng, bộ nhớ heap khi khởi động lạnh và mức chiếm dụng RSS của tiến trình, trong cùng điều kiện bộ dữ liệu và tiêu chuẩn tối ưu biên dịch.
+Công cụ đánh giá độc lập, so sánh ngang hiệu năng thông lượng, bộ nhớ heap khởi động lạnh và mức sử dụng RSS của tiến trình giữa [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) và các thư viện phân từ Rust phổ biến ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) trên cùng một kho ngữ liệu và tiêu chí tối ưu hóa biên dịch.
 
 Công cụ này chỉ dùng để đánh giá và thu thập dữ liệu cục bộ, không phát hành ra bên ngoài.
 

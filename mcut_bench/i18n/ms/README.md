@@ -1,6 +1,6 @@
 # mcut_bench
 
-Alat pengujian asas yang berdiri sendiri, membandingkan secara melintang [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) dengan perpustakaan segmentasi Rust utama（[jieba-rs](https://docs.rs/jieba-rs)、[charabia](https://docs.rs/charabia)、[unicode-segmentation](https://docs.rs/unicode-segmentation)）daripada segi throughput, memori heap permulaan sejuk dan penggunaan RSS proses.
+Alat penilaian penanda aras bebas, membandingkan secara mendatar [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) dengan pustaka pemecahan perkataan Rust arus perdana ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) dari segi daya pemprosesan, penggunaan memori timbunan semasa permulaan sejuk, dan penggunaan RSS proses di bawah korpus dan tetapan pengoptimuman kompilasi yang sama.
 
 Alat ini hanya digunakan untuk pengujian dan pengumpulan data secara tempatan, tidak diterbitkan secara umum.
 

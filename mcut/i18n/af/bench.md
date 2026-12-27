@@ -1,6 +1,6 @@
 ![Vergeliking van mcut met hoofstroom Rust-tokeniseringsbibliotekes: geheugebruik en veeltaaldeurlaatvermoë](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Toetsplatform: **Apple M2 Max** (`darwin · arm64 · plaaslik getoets · bench-profiel (LTO=fat)`), elke enjin in 'n onafhanklike subproses geïsoleer versamel ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Werklike toetsplatform: **Apple M2 Max** (`darwin · arm64 · plaaslike toets · bench profile (LTO=fat)`), elke enjin word in 'n afsonderlike subproses geïsoleer gemeet ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Enjin | Koue aanstart (ms) | Gevestigde Live-stapel (KB) | Maks RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Stabiele toestand: toewysing per keer |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Toetsplatform: **Apple M2 Max** (`darwin · arm64 · plaaslik getoets · bench-p
 
 - **Nul-stapelgevestig en ekstremie lae RSS**: `mcut-stream` / `mcut-sm` word slegs deur 'n slegs-lees, vraggebaseerde `&'static [u8]`-bladsykaart toegewys; `Init Heap = 0.0 KB`, ongeveer een grootteorde fisiese geheue bespaar teenoor `jieba-rs` (32.5 MB stapel) en `charabia` (44.7 MB stapel).
 - **Warm-pad nul-stapeltoewysing**: die `cut_each`-stroomkoppelvlak voer `0` staptatoewysings uit per dokumentsegmentasie; `jieba-rs` en `charabia` lewer `1` resp. duisende staptatoewysings per keer.
-- **Vereenvoudigde, tradisionele en meertalige volledige deking**: `mcut-stream` en `mcut-sm` ondersteun inheems vereenvoudigde Chinees, tradisionele Chinees, Japanees, Thaise en sewe-taal-gemengde teks; `charabia` sluit in die aflyn-standaardkenmerke Japanees uit, sien [volledige toetsdetail](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Volledige dekking van vereenvoudigde en tradisionele Chinese sowel as meerlinguate**: `mcut-stream` en `mcut-sm` ondersteun ingebou vereenvoudigde Chinese, tradisionele Chinese, Japannese, Thaise en gemengde teks met sewe tale; `charabia` bevat nie Japannese nie onder sy aflyn-verstek-eienskappe. Sien die [volledige toetsbesonderhede](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

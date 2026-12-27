@@ -1,6 +1,6 @@
 # mcut_bench
 
-Isang independent na benchmark evaluation tool na nagkukumpara nang pahalang ng [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) at mga pangunahing Rust tokenization library ([jieba-rs](https://docs.rs/jieba-rs)、[charabia](https://docs.rs/charabia)、[unicode-segmentation](https://docs.rs/unicode-segmentation)) sa throughput, cold-start na heap memory, at paggamit ng process RSS, gamit ang parehong korpus at antas ng compilation optimization。
+Isang standalone na benchmark evaluation tool na, gamit ang iisang korpus at pamantayan ng optimization sa pag-compile, naghahambing nang pahalang ng throughput, cold-start heap memory, at proseso RSS usage ng [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) sa mga pangunahing Rust tokenization library ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
 
 Ang tool na ito ay pang-lokal na evaluation at data collection lamang; hindi ito ipinapubliko palabas。
 

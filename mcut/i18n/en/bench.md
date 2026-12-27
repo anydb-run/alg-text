@@ -1,6 +1,6 @@
 ![Memory footprint and multilingual throughput comparison: mcut vs mainstream Rust tokenization libraries](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Test platform: **Apple M2 Max** (`darwin · arm64 · local benchmark · bench profile (LTO=fat)`); each engine benchmarked in an isolated child process ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Test platform: **Apple M2 Max** (`darwin · arm64 · native benchmark · bench profile (LTO=fat)`), each engine profiled in isolation within a separate subprocess ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Engine | Cold Start (ms) | Resident Live Heap (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Steady-state Allocs/Call |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Test platform: **Apple M2 Max** (`darwin · arm64 · local benchmark · bench pr
 
 - **Zero heap residency & extremely low RSS**: `mcut-stream` / `mcut-sm` rely solely on read-only page-fault mappings via `&'static [u8]`, with `Init Heap = 0.0 KB` — roughly an order of magnitude less physical memory than `jieba-rs` (32.5 MB heap) and `charabia` (44.7 MB heap).
 - **Zero heap allocation on the hot path**: the `cut_each` streaming interface performs `0` heap allocations per document segmentation; `jieba-rs` and `charabia` trigger `1` and thousands of heap allocations per call, respectively.
-- **Simplified/Traditional Chinese & full multilingual coverage**: `mcut-stream` and `mcut-sm` natively support Simplified Chinese, Traditional Chinese, Japanese, Thai, and mixed seven-language text; `charabia` omits Japanese under its default offline feature set — see [full benchmark details](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Full Simplified/Traditional and multilingual coverage**: `mcut-stream` and `mcut-sm` natively support Simplified Chinese, Traditional Chinese, Japanese, Thai, and mixed-text spanning seven languages; `charabia` does not include Japanese under its default offline feature set. See [full evaluation details](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

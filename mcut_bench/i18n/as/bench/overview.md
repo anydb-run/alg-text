@@ -1,6 +1,6 @@
 ![mcut আৰু প্ৰধান Rust টোকেনাইজাৰ লাইব্ৰেৰীসমূহৰ মেমৰি ব্যৱহাৰ আৰু বহুভাষিক থ্ৰুপুটৰ তুলনা](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-পৰীক্ষিত প্লেটফৰ্ম: **Apple M2 Max**（`darwin · arm64 · স্থানীয় পৰীক্ষা · bench profile (LTO=fat)`），প্ৰতিটো ইঞ্জিন স্বাধীন সাব-প্ৰ'চেছত পৃথকভাৱে সংগৃহীত（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）:
+পৰীক্ষিত প্ল্যাটফৰ্ম:**Apple M2 Max**（`darwin · arm64 · স্থানীয় পৰীক্ষণ · bench profile (LTO=fat)`），প্ৰতিটো ইঞ্জিন স্বতন্ত্ৰ উপ-প্ৰক্ৰিয়াত পৃথকভাৱে সংগ্ৰহ কৰা হয়（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）：
 
 | ইঞ্জিন | কল্ড স্টাৰ্ট (ms) | নিয়মিত Live হিচ (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | স্থিৰ অৱস্থাত প্ৰতি বতৰ allocation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@
 
 - **শূন্য হিচ নিয়মিত আৰু অতি নিম্ন RSS**：`mcut-stream` / `mcut-sm` কেৱল `&'static [u8]` read-only page-fault mapping ৰ জৰিয়তে কাম কৰে, `Init Heap = 0.0 KB`, `jieba-rs`（32.5 MB হিচ）আৰু `charabia`（44.7 MB হিচ）তকৈ প্ৰায় এটা অৰ্ডাৰ অফ মেজাৰ পদাৰ্থিক মেমৰী সাংক্ৰিক।
 - **গৰম পথত শূন্য হিচ allocation**：`cut_each` streaming ইন্টাৰফেছে প্ৰতিটো ড'কুমেণ্ট বিভাজনত `0` বতৰ হিচ allocation কৰে; `jieba-rs` আৰু `charabia` প্ৰতি বতৰে ক্ৰমে `1` বতৰ আৰু হজাৰৰো বেছি হিচ allocation উৎপন্ন কৰে।
-- **সৰল, জটিল আৰু বহুভাষিক সম্পূৰ্ণ পৰিসৰ**：`mcut-stream` আৰু `mcut-sm` মূলতঃ সৰল চাইনিজ, জটিল চাইনিজ, জাপানী, থাই আৰু সাত-ভাষা সমীকৃত টেক্সট সমৰ্থন কৰে; `charabia` অফলাইন স্বাভাৱিক বৈশিষ্ট্যত জাপানী নাই, বিস্তাৰিত তথ্য [সম্পূৰ্ণ পৰীক্ষা বিৱৰণ](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md)।
+- **সৰলীকৃত-পৰম্পৰাগত লিপি আৰু বহুভাষিক পূৰ্ণ আৱৰণ**：`mcut-stream` আৰু `mcut-sm`-এ জন্মজাতীয়ভাৱে সৰলীকৃত চীনা, পৰম্পৰাগত চীনা, জাপানী, থাই আৰু সাত ভাষাৰ মিশ্ৰিত পাঠ সমৰ্থন কৰে；`charabia`-ৰ অফলাইন ডিফল্ট বৈশিষ্ট্যত জাপানী ভাষা অন্তৰ্ভুক্ত নাই，বিস্তাৰিত তথ্যৰ বাবে[সম্পূৰ্ণ মূল্যায়ন খুঁটিনাটি](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md) চাওক।

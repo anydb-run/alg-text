@@ -1,6 +1,6 @@
 ![Paghahambing ng mcut at mga pangunahing Rust tokenizer library sa paggamit ng memory at throughput sa maraming wika](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Platform ng pagsukat: **Apple M2 Max** (`darwin · arm64 · lokal na pagsukat · bench profile (LTO=fat)`), bawat engine ay hiwalay na kinolekta sa sariling child process ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Aktwal na plataporma ng pagsusuri: **Apple M2 Max** (`darwin · arm64 · lokal na pagsusuri · bench profile (LTO=fat)`), hiwalay na kinokolekta ang bawat engine sa sarili nitong sub-process ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Engine | Cold start (ms) | Resident Live Heap (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Allocation kada beses (steady-state) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Platform ng pagsukat: **Apple M2 Max** (`darwin · arm64 · lokal na pagsukat ·
 
 - **Zero resident heap at napakababang RSS**: Ang `mcut-stream` / `mcut-sm` ay nagpapakita lamang ng read-only page fault mapping gamit ang `&'static [u8]`, `Init Heap = 0.0 KB`, na tumutubos ng humigit-kumulang isang order of magnitude na pisikal na memorya kumpara sa `jieba-rs` (32.5 MB heap) at `charabia` (44.7 MB heap).
 - **Zero heap allocation sa hot path**: Ang streaming interface ng `cut_each` ay nagpapatupad ng `0` heap allocation kada pagkakagawa ng document segmentation; ang `jieba-rs` at `charabia` ay nagpapakita ng `1` at libo-libong heap allocation, pagkataya.
-- **Buong saklaw sa Simplified, Traditional, at multilingual**: Ang `mcut-stream` at `mcut-sm` ay may native suporta sa Simplified Chinese, Traditional Chinese, Japanese, Thai, at teksto na haluan ng pitong wika; ang `charabia` ay walang Japanese sa default na offline feature, tingnan ang [buong detalye ng pagsusuri](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Kumpletong saklaw ng Simplified at Traditional Chinese, pati na rin ng maraming wika**: May katutubong suporta ang `mcut-stream` at `mcut-sm` para sa Simplified Chinese, Traditional Chinese, Japanese, Thai, at pinaghalong teksto sa pitong wika; hindi kasama ang Japanese sa `charabia` sa ilalim ng default na offline na feature nito. Tingnan ang [kumpletong detalye ng pagsusuri](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md) para sa karagdagang impormasyon.

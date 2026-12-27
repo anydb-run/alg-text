@@ -1,6 +1,6 @@
 ![mcut vs. Mainstream Rust Tokenization Libraries: Memory Footprint and Multilingual Throughput Comparison](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Test platform: **Apple M2 Max** (`darwin · arm64 · local benchmark · bench profile (LTO=fat)`); each engine was profiled in an isolated subprocess ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Test platform: **Apple M2 Max** (`darwin · arm64 · native test · bench profile (LTO=fat)`), with each engine profiled in isolation within a separate subprocess ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Engine | Cold Start (ms) | Resident Live Heap (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Steady-state Allocs/Call |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Test platform: **Apple M2 Max** (`darwin · arm64 · local benchmark · bench pr
 
 - **Zero Heap Residency & Ultra-Low RSS**: `mcut-stream` / `mcut-sm` rely solely on `&'static [u8]` read-only demand-paging mappings, yielding `Init Heap = 0.0 KB` — roughly an order of magnitude less physical memory than `jieba-rs` (32.5 MB heap) or `charabia` (44.7 MB heap).
 - **Zero-Heap Hot Path**: The `cut_each` streaming interface performs `0` heap allocations per segmentation call; `jieba-rs` and `charabia` trigger `1` and 1000+ heap allocations per call, respectively.
-- **Full Simplified/Traditional & Multilingual Coverage**: `mcut-stream` and `mcut-sm` natively support Simplified Chinese, Traditional Chinese, Japanese, Thai, and 7-language mixed text; `charabia` excludes Japanese under its default offline features — see the [full benchmark details](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Full coverage of Simplified/Traditional Chinese and multilingual text**: `mcut-stream` and `mcut-sm` natively support Simplified Chinese, Traditional Chinese, Japanese, Thai, and mixed text across seven languages; `charabia` does not include Japanese under its default offline feature set. See [full evaluation details](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

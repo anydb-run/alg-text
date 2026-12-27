@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## გამოყენება და ტოკენიზაციის რეჟიმები
 
-ქვემოთ მოცემული მაგალიტები ემთხვევა [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) ლოგიკას:
+ქვემოთ მოცემული მაგალითი [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs)-ის ლოგიკას შეესაბამება:
 
 ```rust
 use mcut::{

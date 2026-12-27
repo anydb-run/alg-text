@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## שימוש ומצבי פירוק מילים
 
-הדוגמה להלן תואמת את הלוגיקה ב-[cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+הדוגמה הבאה תואמת את ההיגיון שב-[cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

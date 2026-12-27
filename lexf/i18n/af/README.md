@@ -8,7 +8,7 @@ Indeksering en soektogte word met dieselfde reëlstel uitgebrei, sodat albei kan
 
 Die reëls is alles op algoritmes en ingeboude kodetabelle gebaseer; geen woordeboek of model word gelaai nie, daar is geen eksterne afhanklikhede nie, en dit bevat nie `unsafe` nie.
 
-Die ontwerp is bedoel vir gebruik saam met die tokeniseringsresultate van [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) se `CutMode::Search`; die uitvoer kan direk in 'n PostgreSQL-versoenbare volteksindeks geskryf word.
+Ontwerpsgewys bedoel om saam met die `CutMode::Search`-woordsegmenteringsresultate van [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) gebruik te word; die uitvoer kan direk in ’n PostgreSQL-kompatibele volteksindeks geskryf word.
 
 ## Gebruik
 

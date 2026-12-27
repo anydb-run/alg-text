@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## بەکارهێنان و ڕەوتی کرتەسازی
 
-نموونەی خوارەوە هەمان لۆژیکی [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) یە:
+نموونەی خوارەوە لە ڕووی لۆجیکەوە لەگەڵ [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) یەکسانە:
 
 ```rust
 use mcut::{

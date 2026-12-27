@@ -1,6 +1,6 @@
 # mcut_bench
 
-独立したベンチマークツール。同一コルパスと同一コンパイル最適化条件のもと、[mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) と主要な Rust 分かち書きライブラリ（[jieba-rs](https://docs.rs/jieba-rs)、[charabia](https://docs.rs/charabia)、[unicode-segmentation](https://docs.rs/unicode-segmentation)）のスループット、コールドスタート時のヒープメモリ、プロセス RSS 占用を横断的に比較する。
+独立ベンチマークツールを用い、同一のコーパスとコンパイル最適化の条件で、[mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) と主要な Rust 単語分割ライブラリ（[jieba-rs](https://docs.rs/jieba-rs)、[charabia](https://docs.rs/charabia)、[unicode-segmentation](https://docs.rs/unicode-segmentation)）のスループット、コールドスタート時のヒープメモリ使用量、およびプロセスの RSS 使用量を横断的に比較する。
 
 このツールはローカルでの評価とデータ収集にのみ使用され、外部公開は行われない。
 

@@ -8,7 +8,7 @@ Indeksavimui ir paieškai naudojamos tos pačios skleidimo taisyklės, todėl ab
 
 Visos taisyklės remiasi algoritmų ir vidinių kodų lentelių, žodynų ar modelių neįkelia, išorinių priklausomybių neturi, neturi `unsafe`.
 
-Projektuota taip, kad veiktų su [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) `CutMode::Search` suardymo rezultatais, o išvestį galima tiesiogiai įrašyti į PostgreSQL suderinamą pilno teksto indeksą.
+Dizaino požiūriu tai derinama su [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) `CutMode::Search` žodžių skaidymo rezultatais, o išvestį galima tiesiogiai įrašyti į PostgreSQL suderinamą visatekstį indeksą.
 
 ## Naudojimas
 

@@ -1,6 +1,6 @@
 # mcut_bench
 
-தனி சுயாதீன அடிப்படை மதிப்பீட்டு கருவி; ஒரே சொல்முதிரமும் கணக்கீடு மேம்பாட்டு நிலைப்படியும் கொண்டு [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) மற்றும் முக்கிய Rust சொல் பிரிப்பு நூலகங்களை ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) நோக்கீட்டு, குளிர் தொடக்க ஸ்டீக் நினைவகம், செயல்முறை RSS பயன்பாடு ஆகியவற்றில் பக்கவாட்டில் ஒப்பிடுகிறது.
+சம மொழிப்பொருள் மற்றும் கம்பைலர் மேம்பாட்டு அளவுகோல்களின் கீழ் [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) மற்றும் முக்கிய Rust பிரிப்புத் தளங்களான ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) செயல்திறன், குளிர்-தொடக்க ஹீப் நினைவகம் மற்றும் செயலி RSS பயன்பாட்டை ஒப்பிடும் சுயாதீன அளவீட்டுக் கருவி.
 
 இந்த கருவி உள்ளூர் மதிப்பீடும் தரவு சேகரிப்பும் மட்டுமே; வெளியே வெளியிடப்படாது.
 

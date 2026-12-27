@@ -1,6 +1,6 @@
 ![mcutin ja suosituimpien Rust-tokenisointikirjastojen muistinkäytön ja monikielisen läpimenon vertailu](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Testausalusta: **Apple M2 Max** (`darwin · arm64 · paikallinen testaus · bench-profiili (LTO=fat)`), jokainen moottori kerättiin erillisessä työprosessissa eristettynä ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Testialusta: **Apple M2 Max** (`darwin · arm64 · paikallinen testaus · bench profile (LTO=fat)`), kunkin moottorin tulokset kerätään eristetyissä aliprosesseissa ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Moottori | Kylmä käynnistys (ms) | Pysyvä Live-pinno (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Vakiintuneen tilan allokaatiot/kutsu |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Testausalusta: **Apple M2 Max** (`darwin · arm64 · paikallinen testaus · benc
 
 - **Pysyvä pinno nollana ja erittäin matala RSS**: `mcut-stream` / `mcut-sm` käyttävät ainoastaan `&'static [u8]` -lukukartoitusta sivutustekniikalla, `Init Heap = 0.0 KB`, mikä säästää noin yhden kertaluokan fyysistä muistia verrattuna `jieba-rs` (32,5 MB pinno) ja `charabia` (44,7 MB pinno).
 - **Kuumapolulla nolla pino-allokaatiota**: `cut_each` -virtoittavan rajapinnan avulla jokaisessa dokumentin pilkkomisessa suoritetaan `0` pino-allokaatiota; `jieba-rs` ja `charabia` tuottavat jokaisella kerralla vastaavasti `1` ja tuhansia pino-allokaatioita.
-- **Yksinkertaisen ja perinteisen kiinalaisen sekä monikielisen kattava tuki**: `mcut-stream` ja `mcut-sm` tukevat natiivisesti yksinkertaista kiinaa, perinteistä kiinaa, japania, thaita ja seitsemän kielen sekaantumistekstiä; `charabia` ei sisällä japania poissaolotilan oletusominaisuuksissa, ks. [tarkat testitulokset](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Täysi kattavuus yksinkertaiselle ja perinteiselle kiinalle sekä monikieliselle tekstille**: `mcut-stream` ja `mcut-sm` tukevat natiivisesti yksinkertaistettua kiinaa, perinteistä kiinaa, japania, thaita ja seitsemän kielen sekoitettuja tekstejä; `charabia` ei sisällä japania oletusominaisuuksillaan offline-tilassa, ks. [täydelliset arviointiyksityiskohdat](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

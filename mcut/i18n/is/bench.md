@@ -1,6 +1,6 @@
 ![Samanburður á mcut og helstu Rust skiptingarbiblíum – minnismagn og gagnflæði á mörgum tungumálum](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Mælingavettvangur: **Apple M2 Max**（`darwin · arm64 · mælt á eigin véli · bench profile (LTO=fat)`），hvert umfjöllunartól safnað í einangruðu undirferli（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）：
+Prófunarvettvangur: **Apple M2 Max** (`darwin · arm64 · prófað á staðnum · bench profile (LTO=fat)`), gögnin söfnuð fyrir hvern möttul í sérstökum undirferlum aðskilinnar ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Umfjöllunartól | Kalt ræs (ms) | Fastur Live-hópur (KB) | Hámark RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Stöðug hópskipting / sinn |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Mælingavettvangur: **Apple M2 Max**（`darwin · arm64 · mælt á eigin véli 
 
 - **Núll-hópsfesting og mjög lágt RSS**: `mcut-stream` / `mcut-sm` notar eingöngu `&'static [u8]` aðeins lesanleg blaðsl eftir þörf, `Init Heap = 0.0 KB`, og sparar um eina stigarstærð af líkamlegri minni miðað við `jieba-rs`（32,5 MB hópur）og `charabia`（44,7 MB hópur）.
 - **Hitaleið með núll-hópskipting**: Streymiflertösk `cut_each` framkvæmir `0` hópskiptingar á hverri skjalaflokkun; `jieba-rs` og `charabia` búa til `1` og yfir þúsund hópskiptingar í hverju sinni, í sömu röð.
-- **Fullur stuðningur fyrir einfaldaða og klassíska kínversku og fleirmál**: `mcut-stream` og `mcut-sm` styðja upphaflega einfaldaða kínversku, klassíska kínversku, japönsku, tænsku og blandaðan texta frá sjö málum; `charabia` inniheldur ekki japönsku við sjálfgefnar eiginleika án netþjónustu, skoðaðu [fullt matningsaðal](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Fullt úrval einfaldrar og hefðbundinnar kínversku auk fleiri tungumála**: `mcut-stream` og `mcut-sm` styðja innbyggð einfaldaða kínversku, hefðbundna kínversku, japönsku, taílensku og texta sem blanda saman sjö tungumálum; `charabia` inniheldur ekki japönsku með sjálfgefnum afnettnum eiginleikum, sjá [ítarlegar niðurstöður prófunar](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

@@ -1,6 +1,6 @@
 # mcut_bench
 
-ස්වාධීන බENCHMARK එක්වරමින මෙහෙවලයකි; එකම corpus සහ compilation optimization ඔක්කොලිමට පාවදුරව [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) සහ ප්‍රධාන Rust tokenization library ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) හි throughput, cold-start heap memory, සහ process RSS usage මිනනවා.
+සමාන භාෂා සංග්‍රහයක් සහ එකම කම්පයිල් ඔප්ටිමයිසේෂන් ප්‍රමිතීන් යටතේ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) සහ ප්‍රධාන Rust වචන විභජන ලයිබ්‍රරි ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) අතර කාර්යසාධනය, ශීත ආරම්භයේදී භාවිත කරන ස්ටැක් මතකය සහ ප්‍රොසෙස් RSS පරිභෝජනය තිරස්ව සංසන්දනය කරන ස්වාධීන මූලාශ්‍ර පරීක්ෂණ මෙවලමක්.
 
 මෙම මෙහෙවලය local එක්වරමින සහ දත්ත අඩවීම් සඳහා පාවදුරා පමණි; බාහිරයට release නොකරනවා.
 

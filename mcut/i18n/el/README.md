@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Χρήση και λειτουργίες διάσπασης
 
-Τα παρακάτω παραδείγματα είναι λογικά συνεπή με το [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Το παρακάτω παράδειγμα ακολουθεί την ίδια λογική με το [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

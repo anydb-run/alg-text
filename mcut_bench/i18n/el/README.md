@@ -1,6 +1,6 @@
 # mcut_bench
 
-Ανεξάρτητο εργαλείο επιμετρήσεως που οριζόντια συγκρίνει το [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) με τις κύριες βιβλιοθήκες διατομής λέξεων Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)), μετρώντας ροή, μνήμη σωλήνα σε ψυχρή έναρξη και αποτύπωμα RSS της διαδικασίας, υπό κοινή συλλογή υλικού και κριτήριο βελτίωσης μεταγλώττισης.
+Ανεξάρτητο εργαλείο αξιολόγησης αναφοράς, που σε οριζόντια σύγκριση, υπό τις ίδιες προϋποθέσεις σώματος κειμένου και βελτιστοποίησης μεταγλώττισης, εξετάζει την απόδοση, τη μνήμη RAM κατά την ψυχρή εκκίνηση και την κατανομή RSS της διεργασίας των [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) και των κυριότερων βιβλιοθηκών μορφοτεμαχισμού για Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
 
 Το εργαλείο αυτό προορίζεται αποκλειστικά για τοπική επιμέτρηση και συγκοπή δεδομένων, χωρίς δημόσια διάθεση.
 

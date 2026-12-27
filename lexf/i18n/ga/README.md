@@ -8,7 +8,7 @@ Leagann `lexf` gach focal tar éis tógála focail as ina chuid fhoirmneanna lor
 
 Tá na rialacha uile bunaithe ar algartaim agus ar tháblaí cód istigh, ní lódálfar foclóir ná samhlacha, gan spleáchais sheachtracha, gan `unsafe`.
 
-Tá an dearadh suiteáilte le toradh tógála focail `CutMode::Search` ó [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), agus is féidir an t-aschur a scríobh go díreach go hinneacs dréachte iomláin atá comhoibrithe le PostgreSQL.
+Ar an dearadh, tá sé comhoiriúnaithe le torthaí gearraidh focail `CutMode::Search` ó [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), agus is féidir an t-aschur a scríobh go díreach isteach in innéacs teacsa iomláin atá athchompordach le PostgreSQL.
 
 ## Úsáid
 

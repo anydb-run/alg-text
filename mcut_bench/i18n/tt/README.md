@@ -1,6 +1,6 @@
 # mcut_bench
 
-Аерым базис бәяләү коралы: шул ук корпустар һәм компиляция оптимизациясе шартларында [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) белән төп Rust сүз бүлү китапханәләрен ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) чагыштырып, җитештерүчәнлекне, суык иярешү кучы хәтерен һәм процесс RSS басымын бәяләү.
+Бер үк текст җыелмасы һәм компиляция оптимизациясе шартларында [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) белән Rust телендәге төп сүз бүлү китапханәләрен ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) җитештерүчәнлеге, салкын старттагы стек хәтере һәм процессның RSS куллануы ягыннан янәшә чагыштыручы мөстәкыйль эталон тест коралы.
 
 Бу корал бары тик җирле бәяләү һәм мәгълүмат җыю өчен генә кулланыла, тышкы таратылу юк.
 

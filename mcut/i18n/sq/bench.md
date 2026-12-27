@@ -1,6 +1,6 @@
 ![mcut dhe bibliotekat kryesore Rust të segmentimit fjalor: krahasim i përdorimit të memorisë dhe i prodhueshmërisë multigjuhësore](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Platforma e matjeve reale: **Apple M2 Max** (`darwin · arm64 · matje direkte në makinë · bench profile (LTO=fat)`), seci motor u mat në nën-proces të pavarur për izolim ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Platforma e provuar: **Apple M2 Max** (`darwin · arm64 · provim lokal · profil benchmark (LTO=fat)`), çdo motor u mbledh i izoluar në një nën-proces të pavarur ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Motori | Nisja e ftohtë (ms) | Kujtesa Live e qëndruese (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Shpërndarje për cikël në regjim të qëndrueshëm |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Platforma e matjeve reale: **Apple M2 Max** (`darwin · arm64 · matje direkte n
 
 - **Zero kujtesë e qëndruese dhe RSS jashtëzakonisht i ulët**: `mcut-stream` / `mcut-sm` përdorin vetëm mapim vetëm-për-lexim me faqe munguese (`&'static [u8]`), `Init Heap = 0.0 KB`, duke ruajtur rreth një urdhër më shumë kujtesë fizike krahasuar me `jieba-rs` (32.5 MB kujtesë) dhe `charabia` (44.7 MB kujtesë).
 - **Zero shpërndarje kujtese në shtegun e nxehtë**: interfasi i rrjedhës `cut_each` ekzekton `0` shpërndarje kujtese për çdo ndarje dokumenti; `jieba-rs` dhe `charabia` gjenerojnë përkatësisht `1` dhe mijëra shpërndarje kujtese për çdo herë.
-- **Mbulesë e plotë për kinezishte thjesht, tradicionale dhe multigjuhësor**: `mcut-stream` dhe `mcut-sm` mbështesin nativisht kinezishten thjesht, kinezishten tradicionale, japonezishten, taialishten dhe tekstet me përzierje 7 gjuhesh; `charabia` me veçoritë parazgjedhore offline nuk përfshin japonezishten, shih [detajet e plota të vlerësimit](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Mbulim i plotë i kinezishtes së thjeshtuar, tradicionale dhe multigjuhësh**: `mcut-stream` dhe `mcut-sm` mbështesin në mënyrë origjinale tekstin në kinezishten e thjeshtuar, kinezishten tradicionale, japonisht, tajlandisht dhe shtatë gjuhë të përziera; `charabia` në veçoritë standarde offline nuk përfshin japonishten, shih [detajet e plota të vlerësimit](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

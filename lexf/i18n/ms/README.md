@@ -8,7 +8,7 @@ Pembinaan indeks dan carian menggunakan set aturan yang sama untuk pengembangan,
 
 Semua aturan berasaskan algoritma dan jadual kod terbina dalam, tiada kamus atau model dimuatkan, tiada kebergantungan luaran, tiada `unsafe`.
 
-Dalam reka bentuk, digunakan bersama hasil pembahagian kata `CutMode::Search` daripada [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), output boleh terus ditulis ke indeks teks penuh yang serasi dengan PostgreSQL.
+Direka untuk digunakan bersama hasil pemecahan perkataan daripada `CutMode::Search` [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), dan outputnya boleh ditulis terus ke dalam indeks teks penuh yang serasi dengan PostgreSQL.
 
 ## Penggunaan
 

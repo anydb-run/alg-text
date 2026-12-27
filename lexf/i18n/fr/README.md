@@ -8,7 +8,7 @@ L’indexation et l’interrogation utilisent le même ensemble de règles d’e
 
 Toutes les règles reposent sur des algorithmes et des tables de correspondance intégrées ; aucun dictionnaire ni modèle n’est chargé, sans dépendance externe et sans `unsafe`.
 
-Conçu pour être utilisé avec les résultats de segmentation `CutMode::Search` de [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) ; la sortie peut être écrite directement dans un index plein texte compatible PostgreSQL.
+Conçu pour être utilisé avec les résultats de segmentation de [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) en `CutMode::Search`, le résultat peut être directement écrit dans un index de recherche plein texte compatible avec PostgreSQL.
 
 ## Utilisation
 

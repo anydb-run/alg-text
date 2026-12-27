@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Úsáid agus Módanna Eitleánaithe
 
-Is ionann an sampla thíos agus loighic [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Tá an sampla seo thíos ag teacht go loighciúil le [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

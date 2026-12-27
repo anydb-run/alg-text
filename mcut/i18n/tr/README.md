@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Kullanım ve Kelime Bölme Modları
 
-Aşağıdaki örnekler [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) mantığıyla tutarlıdır:
+Aşağıdaki örnek, [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) dosyasındakiyle aynı mantığa sahiptir:
 
 ```rust
 use mcut::{

@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Uzado kaj vortigreĝimoj
 
-La jena ekzemplo kongruas kun la logiko de [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Jen ekzemplo kun logiko kongrua al [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

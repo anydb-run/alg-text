@@ -1,6 +1,6 @@
 # mcut_bench
 
-Strumento di benchmarking autonomo: confronta in modo trasversale [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) con le principali librerie di tokenizzazione Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) per throughput, memoria heap al cold start e occupazione RSS del processo, a parità di corpus e criteri di ottimizzazione della compilazione.
+Strumento di benchmark indipendente per un confronto orizzontale, a parità di corpus e ottimizzazioni di compilazione, tra [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) e le principali librerie di segmentazione in Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) in termini di throughput, utilizzo di memoria heap a freddo e occupazione RSS del processo.
 
 Lo strumento è destinato esclusivamente alla valutazione locale e alla raccolta dati; non viene rilasciato pubblicamente.
 

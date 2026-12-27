@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## 使用與分詞模式
 
-下面範例與 [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) 邏輯一致：
+以下範例與 [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) 的邏輯一致：
 
 ```rust
 use mcut::{

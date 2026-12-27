@@ -8,7 +8,7 @@
 
 ሁሉም ህግዎች በአልጎሪዝም እና በውስጣዊ ኮድ ሰንጠረዝ ላይ ያተመሰላሉ ናቸው፣ መጻሕፍ ወይም ሞዴል አይጫኑም፣ ኅሮ ውሳኔ የለም፣ `unsafe` አልተካተተም።
 
-በመሠራጫ ምርጫ ጋር [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) የ `CutMode::Search` የቃል ክፍፍት ውጤት ጋር ይሠራል፣ ውጤቱ በቀጥታ ወደ PostgreSQL ጋር ሚዛኑ ባለው ሙሉ ጽሁፍ መጠሣሠግ ይጻፋል።
+በዲዛይን ረገድ ከ [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) የ `CutMode::Search` የቃላት ማካፈያ ውጤት ጋር ለመጠቀም የተዘጋጀ ሲሆን፣ ውጤቱ በቀጥታ ከ PostgreSQL ጋር የሚስማማ ሙሉ-ጽሑፍ ኢንዴክስ ውስጥ ሊጻፍ ይችላል።
 
 ## መጠቀም
 

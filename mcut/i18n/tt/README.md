@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Куллану һәм сүчү режимнары
 
-Түбәндәге мисаллар [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) логикасы белән бәйле:
+Түбәндәге мисал [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) файлындагы логикага туры килә:
 
 ```rust
 use mcut::{

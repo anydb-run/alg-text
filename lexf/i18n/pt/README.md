@@ -8,7 +8,7 @@ A construção do índice e a consulta usam o mesmo conjunto de regras de expans
 
 Todos os recursos são baseados em algoritmos e tabelas de código embutidas, sem carregar dicionários ou modelos, sem dependências externas, sem `unsafe`.
 
-Projetado para ser usado em conjunto com os resultados de tokenização do `CutMode::Search` do [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); a saída pode ser gravada diretamente em um índice full-text compatível com PostgreSQL.
+Projetado para ser usado em conjunto com os resultados de segmentação de texto do [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) no modo `CutMode::Search`, a saída pode ser gravada diretamente em um índice de texto completo compatível com PostgreSQL.
 
 ## Uso
 

@@ -8,7 +8,7 @@
 
 กฎทั้งหมดอาศัยอัลกอริทึมและตารางรหัสในตัว ไม่โหลดพจนานุกรมหรือโมเดล ไม่มี dependency ภายนอก และไม่รวม `unsafe`
 
-ออกแบบมาเพื่อใช้ร่วมกับผลลัพธ์การตัดคำ `CutMode::Search` ของ [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) ซึ่งผลลัพธ์ที่ได้สามารถเขียนลงดัชนีเต็มข้อความที่รองรับ PostgreSQL ได้โดยตรง
+ออกแบบมาให้ใช้งานร่วมกับผลลัพธ์การแบ่งคำของ [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) ในโหมด `CutMode::Search` โดยผลลัพธ์ที่ได้สามารถเขียนลงใน full-text index ที่เข้ากันได้กับ PostgreSQL ได้โดยตรง
 
 ## การใช้งาน
 

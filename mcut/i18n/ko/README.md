@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## 사용 및 토큰화 모드
 
-아래 예제는 [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) 로직과 일치합니다:
+아래 예시는 [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs)와 동일한 로직을 가집니다:
 
 ```rust
 use mcut::{

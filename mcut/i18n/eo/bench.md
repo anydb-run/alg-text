@@ -1,6 +1,6 @@
 ![Komparo inter mcut kaj la ĉefaj Rusta vortdivaj bibliotekoj: memuzo kaj multlingva traktokapacito](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Mezurita platformo: **Apple M2 Max**（`darwin · arm64 · surloka mezurado · bench profile (LTO=fat)`），ĉiu inĝeno izolate kolektita en aparta subproceso（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）：
+Testa platformo:**Apple M2 Max**（`darwin · arm64 · loka testo · bench profile (LTO=fat)`），ĉiu motoro estas izolite kolektita en aparta subprocezo（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）：
 
 | Inĝeno | Kolda starto (ms) | Konstanta Live-ĝo (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Ĉiu aloko en stabila stato |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Mezurita platformo: **Apple M2 Max**（`darwin · arm64 · surloka mezurado · b
 
 - **Nula konstanta ĝo kaj tre malalta RSS**：`mcut-stream` / `mcut-sm` uzas nur nurlegajn pag-manko-mapegojn tra `&'static [u8]`, `Init Heap = 0.0 KB`, ŝparante ĉirkaŭ unu magnitudo de fizika memoro kompare al `jieba-rs`（32.5 MB ĝo）kaj `charabia`（44.7 MB ĝo）.
 - **Nula ĝo-alojo sur la varmpado**: la flua interfaĝo de `cut_each` efektivigas `0` ĝo-alojojn por ĉiu dokumenta vortosendo; `jieba-rs` kaj `charabia` produktas respektive `1` kaj milojn da ĝo-alojoj por ĉiu fojo.
-- **Kompleta kovro de simpla, tradicia kaj plurlingva**: `mcut-stream` kaj `mcut-sm` nature subtenas simplan ĉinan, tradicion ĉinan, japanan, tajlandan kaj sep-lingvan miksitan tekston; `charabia` kun la defaŭtaj fora-reta trajtoj ne enhavas japanan, vidu [detalan pruvejon](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Plena kovro de simpligita kaj tradicia ĉina skribo kaj de pluraj lingvoj**：`mcut-stream` kaj `mcut-sm` nature subtenas simpligitan ĉinan, tradician ĉinan, japanan, tajlandan kaj tekstojn miksitajn el sep lingvoj；`charabia` sub la defaŭltaj eksterretaj trajtoj ne enhavas japanan, vidu la [detalan tutan taksadon](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md)。

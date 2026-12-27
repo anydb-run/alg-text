@@ -1,6 +1,6 @@
 ![Perbandingan mcut dengan pustaka pembahagian kata Rust arus utama dari segi penggunaan memori dan throughput pelbagai bahasa](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Platform ujian: **Apple M2 Max** (`darwin · arm64 · ujian setempat · profil bench (LTO=fat)`), setiap enjin dikumpulkan secara berasingan dalam proses sub bebas ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Platform ujian sebenar: **Apple M2 Max** (`darwin · arm64 · Ujian sebenar tempatan · bench profile (LTO=fat)`), setiap enjin dikumpul secara terpencil dalam subproses berasingan ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Enjin | Permulaan sejuk (ms) | Heap Live kekal (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Alokasi setiap kali keadaan tetap |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Platform ujian: **Apple M2 Max** (`darwin · arm64 · ujian setempat · profil b
 
 - **Sifar heap kekal dan RSS sangat rendah**: `mcut-stream` / `mcut-sm` hanya melalui pemetaan halaman peminjam `&'static [u8]` sahaja, `Init Heap = 0.0 KB`, menjimatkan kira-kira satu magnitud memori fizikal berbanding `jieba-rs` (heap 32.5 MB) dan `charabia` (heap 44.7 MB).
 - **Sifar alokasi heap pada laluan panas**: Antara muka strim `cut_each` melaksanakan `0` kali alokasi heap dalam setiap pemotongan dokumen; `jieba-rs` dan `charabia` masing-masing menghasilkan `1` kali dan beribu kali alokasi heap setiap kali.
-- **Liputan penuh Sederhana & Tradisional dan multibahasa**: `mcut-stream` dan `mcut-sm` secara asal menyokong Cina Sederhana, Cina Tradisional, Jepun, Thai dan teks bercampur tujuh bahasa; `charabia` tidak termasuk bahasa Jepun dalam ciri lalai luar talian, lihat [perincian pengujian lengkap](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Merangkumi sepenuhnya ringkas, tradisional dan pelbagai bahasa**: `mcut-stream` dan `mcut-sm` menyokong secara asli teks Cina Ringkas, Cina Tradisional, Jepun, Thai, serta campuran tujuh bahasa; `charabia` tidak merangkumi bahasa Jepun di bawah ciri lalai luar talian, sila rujuk [butiran penilaian penuh](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

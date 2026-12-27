@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Bikaranîn û modên xanîbûnê
 
-Nerînên jêrîn û [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) li gorî mantîkê ve girêdayî ne:
+Mînakên li jêr bi [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) re di warê mantiqê de yek in:
 
 ```rust
 use mcut::{

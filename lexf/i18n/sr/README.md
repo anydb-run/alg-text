@@ -8,7 +8,7 @@
 
 Sva pravila zasnivana su isključivo na algoritmu i ugrađenim tablama znakova; ne učitava se nijedan rečnik niti model, nema spoljnih zavisnosti, nema `unsafe`.
 
-Dizajnirano da se koristi uz rezultate segmentacije `CutMode::Search` iz [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); izlaz se može direktno upisati u indeks potpune pretrage kompatibilan sa PostgreSQL-om.
+Дизајн је усклађен са употребом резултата сегментације из `CutMode::Search` [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); излаз се може директно уписати у пунотекстни индекс компатибилан са PostgreSQL-ом.
 
 ## Korišćenje
 

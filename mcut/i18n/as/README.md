@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## ব্যৱহাৰ আৰু টকেনাইজেশ্যন মোড
 
-তলৰ উদাহৰণ [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) লজিকৰ সৈতে মিল:
+নিম্নলিখিত উদাহৰণটোৰ যুক্তি [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs)-ৰ সৈতে একে:
 
 ```rust
 use mcut::{

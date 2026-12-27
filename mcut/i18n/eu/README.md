@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Erabilerak eta segmentazio-moduak
 
-Beheko adibideak [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) logikarekin bat datoz:
+Beheko adibidearen logika [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) fitxategiarenaren bera da:
 
 ```rust
 use mcut::{

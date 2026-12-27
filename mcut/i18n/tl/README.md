@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Paggamit at mga Mode ng Tokenization
 
-Ang mga halimbawa sa ibaba ay may magkapatulad na lohika sa [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
+Ang sumusunod na halimbawa ay may parehong lohika sa [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs):
 
 ```rust
 use mcut::{

@@ -1,6 +1,6 @@
 # mcut_bench
 
-Inneal deuchainn bun-àirde neo-eisimeileach: a' coimeas [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ri leabharlannan roinneadh-facail Rust prìomh-shruth ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) a thaobh tomhas srutha, cuimhne stac air tòiseachadh fuar, is caitheamh RSS pròiseise, fo naonad aon corporais is ìrean optimeachd a' chotharrachaidh.
+Inneal-deuchainn bhun-loidhne neo-eisimeileach, fo na h-aon chumhachan airson corpora agus optamachadh co-dhèanta, airson coimeas còmhnard a dhèanamh eadar [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) agus prìomh leabharlannan sgoltadh-facal Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) a thaobh toradh-obrach, cuimhne-ruisgeachaidh nuair a thèid a chur air bhog às an fhuar, agus cleachdadh RSS a’ phròiseis.
 
 Chan eil an inneal seo ach airson deuchainn is cruinneachadh dàta gu h-ionadail; chan eil e air a lìbhrigeadh do dh'àrach.
 

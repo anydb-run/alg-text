@@ -1,6 +1,6 @@
 # mcut_bench
 
-స్వతంత్ర బెంచ్‌మార్క్ మూల్యాంకన టూల్, సమాన కార్పస్ మరియు కంపైలింగ్ ఆప్టిమైజేషన్ నిబ్ధలలో [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ని ప్రధాన Rust టోకెనైజేషన్ లైబ్రరీలతో ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) అడ్డంగా పోల్చి, త్రూపుట్, కోల్డ్-స్టార్ట్ హీప్ మెమరీ మరియు ప్రాసెస్ RSS వినియోగాన్ని పోటిస్తుంది.
+సమాన కార్పస్ మరియు కంపైలర్ ఆప్టిమైజేషన్ ప్రమాణాల కింద [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ను ప్రధాన Rust పద విభజన లైబ్రరీలతో ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) పక్షపాతం లేకుండా పోల్చే స్వతంత్ర బెంచ్‌మార్కింగ్ టూల్ — వాటి థ్రూపుట్, కోల్డ్-స్టార్ట్ హీప్ మెమరీ మరియు ప్రాసెస్ RSS వినియోగాన్ని పరిశీలిస్తుంది.
 
 ఈ టూల్ స్థానిక మూల్యాంకనం మరియు డేటా సేకరణకే పరిమితం, బాహ్యంగా విడుదల చేయబడదు.
 

@@ -1,6 +1,6 @@
 ![Coimeas eadar mcut agus prìomh leabharlannan earrannaidh Rust a thaobh cleachdadh cuimhne agus trìd-sgeul ioma-chànanach](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Platform deimhneachaidh: **Apple M2 Max**（`darwin · arm64 · deimhneachadh ionadail · bench profile (LTO=fat)`），chaidh gach eanainn a chruinneachadh air fa leth ann an fo-phròiseasan neo-eisimeileach（[mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)）：
+Àrd-ùrlar deuchainn fìor: **Apple M2 Max** (`darwin · arm64 · deuchainn ionadail · bench profile (LTO=fat)`), tha gach einnsean air a shgaradh ann am pròiseasan fo-sgriosail airson cruinneachadh sgarraichte ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Eanainn | Tòiseachadh fuar (ms) | Stac Live buan (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Gealltainn staid sheasmhaich gach uair |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Platform deimhneachaidh: **Apple M2 Max**（`darwin · arm64 · deimhneachadh io
 
 - **Stac niallach buan is RSS gu math ìosal**: tro `&'static [u8]` mapadh leugh-a-mhàin le pàigeadh air iarratas a-mhàin, tha `Init Heap = 0.0 KB` aig `mcut-stream` / `mcut-sm`, a' sàbhaladh mu ord aon mheud de chùis fhisiceach dhaibh `jieba-rs`（stac 32.5 MB）is `charabia`（stac 44.7 MB）.
 - **Slig theath gun ghealltainn staca**: a' dèanamh `0` ghealltainn staca gach roinn sgrìobhainn leis an eadar-aghaidh sruthach `cut_each`; a' gintinn `1` is nas mìlte ghealltainn staca fa leth le `jieba-rs` is `charabia`.
-- **Còmhdach iomlan Sìmplidh/Traidiseanta is iomairteach**: a' cur taic ris gu tùsail Sìonais shìmplidh, Sìonais thraidiseanta, Dàibhagais, Taidh is teacsa measaichte de seachd cànan le `mcut-stream` is `mcut-sm`; chan eil Dàibhagais ann aig `charabia` fon fheart dìreach an loidhne, faic [mion-fhiosrachadh iomlan deimhneachaidh](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Còmhdach iomlan airson Shìmple, Thraidiseanta agus iomadh chànan**: tha `mcut-stream` agus `mcut-sm` a' toirt taic tùsail do Shìonais Shimplichte, Sìonais Thraidiseanta, Seapanais, Thai agus teacsa measgaichte ann an seachd chànan; chan eil Seapanais a-staigh aig `charabia` fo na feartan àbhaisteach far-loidhne, faic [mion-sgrùdadh iomlan a' mheasaidh](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

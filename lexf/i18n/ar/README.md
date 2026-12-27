@@ -8,7 +8,7 @@
 
 تعتمد جميع القواعد على الخوارزميات وجداول الرموز المدمجة، ولا تُحمَّل قواميس أو نماذج، ولا توجد اعتماديات خارجية، ولا تتضمن `unsafe`.
 
-صُمِّمت للاستخدام مع نتائج تجزئة `CutMode::Search` في [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md)، ويمكن كتابة المخرجات مباشرةً في فهرس نصي كامل متوافق مع PostgreSQL.
+صُمِّم ليعمل مع نتائج تجزئة الكلمات الناتجة عن `CutMode::Search` في [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md)، ويمكن كتابة مخرجاته مباشرةً في فهرس نص كامل متوافق مع PostgreSQL.
 
 ## الاستخدام
 

@@ -1,6 +1,6 @@
 ![Porównanie mcut z popularnymi bibliotekami tokenizacji Rust pod względem zużycia pamięci i przepustowości wielojęzycznej](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Platforma testów: **Apple M2 Max** (`darwin · arm64 · pomiar na miejscu · profil bench (LTO=fat)`), dane zbierane dla każdego silnika w izolowanym procesie potomnym ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Platforma testowa: **Apple M2 Max** (`darwin · arm64 · test lokalny · bench profile (LTO=fat)`), każdy silnik zbiera dane w odizolowanym podprocesie ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Silnik | Rozruch zimny (ms) | Stały stos Live (KB) | Maks. RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Alokacje w stanie ustalonym |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Platforma testów: **Apple M2 Max** (`darwin · arm64 · pomiar na miejscu · pr
 
 - **Zero stałego stosu i ekstremalnie niski RSS**: `mcut-stream` / `mcut-sm` korzysta wyłącznie z mapowania read-only z wadą strony (`&'static [u8]`), `Init Heap = 0,0 KB`, co w porównaniu z `jieba-rs` (stos 32,5 MB) i `charabia` (stos 44,7 MB) oznacza oszczędność rzędu jednego porządu wielkości pamięci fizycznej.
 - **Zerowe alokacje na stercie dla gorącej ścieżki**: interfejs strumieniowy `cut_each` wykonuje `0` alokacji na stercie przy każdym podziale dokumentu; `jieba-rs` i `charabia` generują odpowiednio `1` oraz ponad tysiąc alokacji na stercie za każdym razem.
-- **Pełne pokrycie pisma uproszczonego, tradycyjnego i wielu języków**: `mcut-stream` i `mcut-sm` natywnie obsługują uproszczony chiński, tradycyjny chiński, japoński, tajski oraz teksty mieszane siedmiu języków; `charabia` w domyślnych cechach trybu offline nie obejmuje języka japońskiego – szczegóły w [pełnych wynikach testów](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Pełne wsparcie dla chińskiego uproszczonego i tradycyjnego oraz wielu języków**: `mcut-stream` i `mcut-sm` natywnie obsługują teksty w chińskim uproszczonym, chińskim tradycyjnym, japońskim, tajskim oraz mieszane teksty w siedmiu językach; `charabia` w domyślnych funkcjach offline nie zawiera obsługi języka japońskiego — szczegóły w [pełnym raporcie z testów](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

@@ -1,6 +1,6 @@
 ![Vergelijking van geheugengebruik en meertalige doorvoer tussen mcut en populaire Rust-tokenizerbibliotheken](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Meetplatform: **Apple M2 Max** (`darwin · arm64 · lokaal gemeten · bench-profiel (LTO=fat)`), alle engines geïsoleerd gemeten in aparte subprocessen ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Testplatform: **Apple M2 Max** (`darwin · arm64 · lokale meting · bench profile (LTO=fat)`), waarbij elke engine geïsoleerd wordt geanalyseerd in een apart subproces ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Engine | Koude start (ms) | Vast Live-heap (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Stabiele allocaties per doorgang |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Meetplatform: **Apple M2 Max** (`darwin · arm64 · lokaal gemeten · bench-prof
 
 - **Nul-heap-residentie en zeer lage RSS**: `mcut-stream` / `mcut-sm` gebruiken uitsluitend read-only page-fault-mappings via `&'static [u8]`, `Init Heap = 0.0 KB`, wat ongeveer een order van grootte minder fysiek geheugen bespaart ten opzichte van `jieba-rs` (32.5 MB heap) en `charabia` (44.7 MB heap).
 - **Nul-heap-allocaties op de hot path**: het stromende `cut_each`-interface voert per documentsegmentatie `0` heap-allocaties uit; `jieba-rs` en `charabia` genereren respectievelijk `1` en duizenden allocaties per doorgang.
-- **Volledige dekking van vereenvoudigd en traditioneel Chinees plus meertalig**: `mcut-stream` en `mcut-sm` ondersteunen oorspronkelijk vereenvoudigd Chinees, traditioneel Chinees, Japans, Thais en teksten met zeven talen door elkaar gemengd; `charabia` bevat bij de offline default-features geen Japans, zie [volledige evaluatiedetails](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Volledige dekking van vereenvoudigd en traditioneel Chinees en meertalige teksten**: `mcut-stream` en `mcut-sm` bieden native ondersteuning voor vereenvoudigd Chinees, traditioneel Chinees, Japans, Thais en gemengde teksten in zeven talen; `charabia` bevat onder de standaard offline-instellingen geen Japans. Zie [volledige evaluatiedetails](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

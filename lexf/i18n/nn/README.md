@@ -8,7 +8,7 @@ Indeksoppbygging og spøying brukar same regelsett for utviding, slik at begge e
 
 Alle reglar er baserte på algoritmar og innebygde kode-tabellar, ingen ordbøker eller modellar lastast, ingen eksterne avhendingar, inneheld ikkje `unsafe`.
 
-Designen er laga for å brukast saman med tokeniseringsresultata frå `CutMode::Search` i [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), og utdata kan skrivast direkte inn i ein PostgreSQL-kompatibel fulltekstindeks.
+Utformingsmessig er det meint å brukast saman med orddelingsresultata frå `CutMode::Search` i [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), og utdataa kan skrivast direkte inn i ein fulltekstindeks som er kompatibel med PostgreSQL.
 
 ## Bruk
 

@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## نحوه‌ی استفاده و حالت‌های تکه‌تکه‌سازی
 
-نمونه‌های زیر منطبق بر منطق [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) هستند:
+مثال زیر با منطق [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) سازگار است:
 
 ```rust
 use mcut::{

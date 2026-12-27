@@ -1,6 +1,6 @@
 # mcut_bench
 
-Bağımsız bir referans değerlendirme aracıdır; aynı korpus ve derleme optimizasyonu koşullarında [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ile ana akım Rust sözcük bölme kütüphanelerini ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) performans, soğuk başlangıç yığın belleği ve proses RSS kullanımı açısından karşılaştırmalı olarak kıyaslar.
+Bağımsız bir referans değerlendirme aracı, aynı metin derlemine ve derleme optimizasyon ayarlarına göre [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ile ana akım Rust bölme kütüphanelerini ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) iş hacmi, soğuk başlangıç yığın belleği ve süreç RSS kullanımı açısından karşılaştırır.
 
 Bu araç yalnızca yerel değerlendirme ve veri toplama amacıyla kullanılır; dışa yayımlanmaz.
 

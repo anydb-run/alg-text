@@ -8,7 +8,7 @@ Indeksin luonti ja haku käyttävät samoja laajennussääntöjä, joten molemma
 
 Säännöt perustuvat kokonaan algoritmeihin ja sisäänrakennettuihin kooditaulukoihin; ei ladata sanastoa eikä malleja, ei ulkoisia riippuvuuksia, ei `unsafe`-koodia.
 
-Suunnittelussa otetaan käyttöön [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md):n `CutMode::Search`-sanoitustulos; tulos voidaan kirjoittaa suoraan PostgreSQL-yhteensopivaan täyshakuindeksiin.
+Suunnittelultaan tarkoitettu käytettäväksi yhdessä [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md):n `CutMode::Search`-tokenisaation tulosten kanssa, ja tulosta voidaan kirjoittaa suoraan PostgreSQL-yhteensopivaan kokotekstindeksiin.
 
 ## Käyttö
 

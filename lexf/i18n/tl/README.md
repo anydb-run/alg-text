@@ -8,7 +8,7 @@ Ang pagbuo ng index at ang query ay gamit ang iisang set ng expansion rules, kay
 
 Lahat ng rules ay base sa algorithm at built-in code table, walang naka-load na dictionary o model, walang external dependency, at walang `unsafe`.
 
-Sa design, ginagamit ang `CutMode::Search` tokenization results mula sa [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), at ang output ay maaaring direktang isulat sa PostgreSQL-compatible na full-text index.
+Sa disenyo, ginagamit ito kasama ng mga resulta ng paghahati ng salita mula sa `CutMode::Search` ng [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), at ang output ay maaaring direktang isulat sa isang full-text index na tugma sa PostgreSQL.
 
 ## Paggamitan
 

@@ -1,6 +1,6 @@
 # mcut_bench
 
-'n Onafhanklike benchmark-evaluasietool wat [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) met hoofstroom Rust-tokeniseringsbiblioteke ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) horisontaal vergelyk as tot deurgang, koue-opleiding stapherug en proses-RSS-gebruik, onder dieselfde korpus en kompiloptymeringskriteria.
+'n Onafhanklike benchmark-evalueringsinstrument wat onder identiese korpus- en kompiloptymiseringsoptimiseringskriteria 'n horisontale vergelyking tussen [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) en die gewilde Rust-woordsegmentasiebiblioteke ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) met betrekking tot deputs, koue-start-stapelgeheue en prosessie-RSS-geheuebeslag voer.
 
 Hierdie tool is uitsluitlik vir plaaslike evaluasie en dataverwerking bedoel; dit word nie buite-aan gepubliseer nie.
 

@@ -8,7 +8,7 @@ La creació d'índex i la consulta utilitzen el mateix conjunt de regles d'expan
 
 Totes les regles es basen en algoritmes i taules de codis integrades; no es carrega cap diccionari ni model, no hi ha dependències externes i no conté `unsafe`.
 
-Dissenyada per utilitzar-se amb els resultats de segmentació `CutMode::Search` de [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); la sortida s'escriu directament en un índex de text complet compatible amb PostgreSQL.
+En el disseny, s'utilitza en combinació amb els resultats de segmentació de paraules de `CutMode::Search` de [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), i la sortida es pot escriure directament en un índex de text complet compatible amb PostgreSQL.
 
 ## Ús
 

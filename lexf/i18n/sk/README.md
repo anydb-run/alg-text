@@ -8,7 +8,7 @@ Indexovanie aj dotazovanie používajú rovnaké pravidlá rozbaľovania, takže
 
 Všetky pravidlá sú založené výhradne na algoritmoch a zabudovaných kóдовых tabuľkách, neposkytujú sa žiadne slovníky ani modely, nie sú žiadne externé závislosti a neobsahuje `unsafe`.
 
-Z hľadiska dizajnu slúži s výsledkami tokenizácie `CutMode::Search` z [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), výstup sa dá priamo zapísať do PostgreSQL-kompatibilného plnotextového indexu.
+V rámci návrhu sa používa spolu s výsledkami segmentácie z [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) v režime `CutMode::Search` a výstup možno priamo zapísať do plnotextového indexu kompatibilného s PostgreSQL.
 
 ## Použitie
 

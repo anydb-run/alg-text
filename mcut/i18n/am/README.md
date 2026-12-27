@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## መጠቀም እና የቃል ክፍጋሳ ዘዴ
 
-ታግሣቶቹ ከ [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) ውስጣ ያለው ሎጂክ ጋር በጣም ይጣጣማሉ፡
+ከዚህ በታች ያለው ምሳሌ ከ [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) ጋር ተመሳሳይ አሠራር አለው፦
 
 ```rust
 use mcut::{

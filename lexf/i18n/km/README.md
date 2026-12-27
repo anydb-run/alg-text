@@ -8,7 +8,7 @@
 
 ច្បាប់ទាំងអស់ផ្អែកលើ algorithm និង code table ដែលរក្សាខាងក្នុង មិនទាញយក dictionary ឬ model ទេ គ្មាន dependency ខាងក្រៅ ហើយមិនមាន `unsafe` ទេ។
 
-តាមរចនា ប្រើគ្រប់ជាមួយលទ្ធផលបំបែកពាក្យ `CutMode::Search` នៃ [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) លទ្ធផលអាចសរសេរផ្ទាល់ចូល index ពេញអត្ថបទដែលស្រប PostgreSQL។
+តាមការរចនា វាត្រូវបានប្រើរួមជាមួយលទ្ធផលបំបែកពាក្យរបស់ `CutMode::Search` ក្នុង [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) ហើយលទ្ធផលដែលបានផ្តល់អាចសរសេរដោយផ្ទាល់ទៅក្នុងសន្ទស្សន៍អត្ថបទពេញលេញដែលស៊ីសង្វាក់នឹង PostgreSQL។
 
 ## ការប្រើប្រាស់
 

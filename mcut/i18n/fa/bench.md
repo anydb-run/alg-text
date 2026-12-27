@@ -1,6 +1,6 @@
 ![مقایسه mcut با کتابخانه‌های رایج Tokenizer در Rust از نظر مصرف حافظه و ظرفیت عبور چندزبانه](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-پلتفرم آزمون: **Apple M2 Max** (`darwin · arm64 · آزمون روی دستگاه · bench profile (LTO=fat)`)، هر موتور در فرآیند فرعی مستقل از بقیه جمع‌آوری شد ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+پلتفرم آزمایشی: **Apple M2 Max** (`darwin · arm64 · آزمایش محلی · bench profile (LTO=fat)`)، هر موتور در فرآیند فرعی مستقل و به‌صورت ایزوله مورد سنجش قرار گرفته است ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | موتور | راه‌اندازی سرد (ms) | حافظهٔ ز
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@
 
 - **حافظهٔ صفر در حالت ماندگار و RSS بسیار پایین**：`mcut-stream` / `mcut-sm` فقط از طریق نگاشت read-only با on-demand paging (`&'static [u8]`) کار می‌کنند، `Init Heap = 0.0 KB`، تقریباً یک مرتبهٔ حافظهٔ فیزیکی کمتر نسبت به `jieba-rs` (32.5 MB heap) و `charabia` (44.7 MB heap).
 - **عدم تخصیص heap در مسیر داغ**：رابط streaming `cut_each` در هر بار تقسیم‌بندی متن `0` تخصیص heap انجام می‌دهد؛ `jieba-rs` و `charabia` به‌ترتیب در هر بار `1` و هزاران تخصیص heap ایجاد می‌کنند.
-- **پوشش کامل ساده/سنتی و چندزبانه**：`mcut-stream` و `mcut-sm` به‌صورت بومی از چینی ساده، چینی سنتی، ژاپنی، تایلندی و متن ترکیبی هفت‌زبانه پشتیبانی می‌کنند؛ `charabia` در حالت features پیش‌فرض offline فاقد ژاپنی است، جزئیات در [جزئیات کامل بنچمارک](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **پوشش کامل چینی ساده‌شده، چینی سنتی و چندزبانه**: `mcut-stream` و `mcut-sm` به‌طور بومی از متن‌های چینی ساده‌شده، چینی سنتی، ژاپنی، تایلندی و ترکیبی از هفت زبان پشتیبانی می‌کنند؛ `charabia` در حالت پیش‌فرض آفلاین، زبان ژاپنی را شامل نمی‌شود، جزئیات در [مشروح کامل ارزیابی](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

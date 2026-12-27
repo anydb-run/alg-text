@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## استعمال اور ٹوکنائزیشن موڈز
 
-ذیل کی مثال [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) کی منطق سے مطابقت رکھتی ہے:
+درج ذیل مثال کا منطق [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) کے مطابق ہے:
 
 ```rust
 use mcut::{

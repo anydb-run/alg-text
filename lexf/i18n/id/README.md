@@ -8,7 +8,7 @@ Pembuatan indeks dan kueri menggunakan aturan yang sama untuk memperluas, kedua 
 
 Semua aturan berdasarkan algoritma dan tabel kode bawaan, tidak memuat kamus atau model, tanpa dependensi eksternal, tidak mengandung `unsafe`.
 
-Secara desain, digunakan bersama hasil pemisahan kata `CutMode::Search` dari [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), output dapat langsung ditulis ke indeks teks penuh yang kompatibel dengan PostgreSQL.
+Secara desain, hasil segmentasi kata dari `CutMode::Search` [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) dapat digunakan, dan output-nya dapat langsung ditulis ke dalam indeks teks lengkap yang kompatibel dengan PostgreSQL.
 
 ## Penggunaan
 

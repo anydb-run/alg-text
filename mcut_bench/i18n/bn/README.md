@@ -1,6 +1,6 @@
 # mcut_bench
 
-স্বাধীন বেঞ্চমার্ক মূল্যায়ন টুল, অভিন্ন কর্পাস ও কম্পাইল অপটিমাইজেশন মানকে সমান রেখে [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) এবং মূলস্রোতের Rust টোকেনাইজার লাইব্রেরি ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation))-এর থ্রুপুট, কল্ড-স্টার্ট হেপ মেমোরি ও প্রসেস RSS ব্যবহারের পারস্পরিক তুলনা করে।
+সমান কর্পাস ও কম্পাইলেশন অপ্টিমাইজেশনের মানদণ্ডে [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut)-কে প্রচলিত Rust শব্দ-বিভাজন লাইব্রেরিগুলোর ( [jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation) ) সঙ্গে থ্রুপুট, কোল্ড-স্টার্ট হিপ মেমোরি ও প্রসেস RSS ব্যবহারের দিক থেকে পার্শ্বতুলনা করার জন্য একটি স্বাধীন বেঞ্চমার্কিং টুল।
 
 এই টুলটি শুধুমাত্র লোকাল মূল্যায়ন ও ডেটা সংগ্রহের উদ্দেশ্যে ব্যবহৃত, বাইরে প্রকাশিত হয় না।
 

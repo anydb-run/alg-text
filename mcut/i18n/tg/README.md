@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Истифода ва ҳолатҳои калидкунӣ
 
-Намунаҳои зерин бо [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) аз рӯи мантиқ мувофиқанд:
+Намунаи зер бо [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) аз ҷиҳати мантиқ мувофиқ аст:
 
 ```rust
 use mcut::{

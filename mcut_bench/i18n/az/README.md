@@ -1,6 +1,6 @@
 # mcut_bench
 
-Müstəqil benchmark aləti, eyni korpus və kompilyasiya optimallaşdırma parametrləri əsasında [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ilə əsas Rust söz parçalama kitabxanalarının ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) ötürmə qabiliyyəti, soyuq başladışda yığın yaddaş və proses RSS tutumunun müqayisəsi.
+Müstəqil etalon qiymətləndirmə aləti eyni korpus və kompilyasiya optimallaşdırma meyarları çərçivəsində [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ilə aparıcı Rust sözlərə ayırma kitabxanalarının ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) məhsuldarlığını, soyuq başlanğıc zamanı yaddaş istifadəsini və prosesin RSS tutumunu qarşılaşdırır.
 
 Bu alət yalnız yerli qiymətləndirmə və məlumat toplama üçün nəzərdə tutulub, xarici yayımlanmır.
 

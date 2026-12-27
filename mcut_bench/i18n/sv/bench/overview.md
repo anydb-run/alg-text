@@ -1,6 +1,6 @@
 ![mcut jämfört med ledande Rust-tokeniseringsbibliotek avseende minnesanvändning och flerspråkig genomströmning](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Testplattform: **Apple M2 Max** (`darwin · arm64 · lokal mätning · bench profile (LTO=fat)`), mätningarna för varje engine utförs isolerat i separata subprocessar ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Testplattform: **Apple M2 Max** (`darwin · arm64 · lokal testning · bench profile (LTO=fat)`), där varje motor samlar in data isolerat i en separat underprocess ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Engine | Kallstart (ms) | Resident live-heap (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Stadigstillning per tilldelning |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Testplattform: **Apple M2 Max** (`darwin · arm64 · lokal mätning · bench pro
 
 - **Noll resident heap och extremt låg RSS**: `mcut-stream` / `mcut-sm` använder enbart skrivskyddad sidmappning av `&'static [u8]`, `Init Heap = 0,0 KB`, vilket sparar ungefär en storleksordning fysiskt minne jämfört med `jieba-rs` (32,5 MB heap) och `charabia` (44,7 MB heap).
 - **Noll heap-tilldelningar på het spår**: ström-gränssnittet `cut_each` utför `0` heap-tilldelningar per dokumentdelning; `jieba-rs` och `charabia` skapar å respektive `1` och tusentals heap-tilldelningar per anrop.
-- **Förenklad och traditionell kinesiska samt fullt flerspråkigt stöd**: `mcut-stream` och `mcut-sm` har inbyggt stöd för förenklad kinesiska, traditionell kinesiska, japanska, thailändska och blandad text på sju språk; `charabia` saknar japanska med standardfunktionerna i offline-läge, se [komplett utvärderingsdetalj](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Fullt stöd för förenklad och traditionell kinesiska samt flerspråkig text**: `mcut-stream` och `mcut-sm` har inbyggt stöd för förenklad kinesiska, traditionell kinesiska, japanska, thailändska samt text blandad på sju språk; `charabia` inkluderar inte japanska i standardinställningen för offline-läge. Se [detaljerad utvärdering](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

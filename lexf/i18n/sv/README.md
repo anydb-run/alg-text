@@ -8,7 +8,7 @@ Indexering och sökning använder samma
 
 Alla regler baseras på algoritm och inbyggda kodtabeller – inga ordförråd eller modeller laddas, inga externa beroenden, inget `unsafe`.
 
-Designat för att användas tillsammans med [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md)s `CutMode::Search`-orddelning; utdata kan skrivas direkt till ett PostgreSQL-kompatibelt fulltextindex.
+Designad för att samarbeta med [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md)-s `CutMode::Search`-tokeniseringsresultat, med utdata som kan skrivas direkt till ett PostgreSQL-kompatibelt fulltextindex.
 
 ## Användning
 

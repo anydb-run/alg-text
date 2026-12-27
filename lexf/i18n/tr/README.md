@@ -8,7 +8,7 @@ Endeks oluşturma ve sorgu, açma işleminde aynı kurallar setini kullanır; ik
 
 Kuralların tamamı algoritmalar ve yerleşik kod tablolarına dayanır; sözlük veya model yüklenmez, dış bağımlılık yoktur, `unsafe` içermez.
 
-Tasarım, [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md)'un `CutMode::Search` tokenizasyon sonuçlarıyla birlikte kullanılmak üzere oluşturulmuştur; çıktı doğrudan PostgreSQL uyumlu tam metin endekse yazılabilir.
+Tasarım olarak [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) aracının `CutMode::Search` modülünün kelime ayırma sonuçlarıyla birlikte kullanılır; çıktı, doğrudan PostgreSQL uyumlu tam metin dizinlerine yazılabilir.
 
 ## Kullanım
 

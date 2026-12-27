@@ -8,7 +8,7 @@ Avakirina indexê û pirsê heman rêzeya qaîdanan bikar tîne ji bo berfirehki
 
 Hemû qaîde ser algorîtmî û tabloyên kodên bînavî ne; ne peyvname an model tê barkirin, bînaberxeyên derve tune, `unsafe` tê de tune.
 
-Di çêkirinê de bi encamên parçekerina peyvan a `CutMode::Search` a [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) ve tê bikaranîn; encam rasterast dikare di indexa tevahî-navdar a li gorî PostgreSQL de were nivîsîn.
+Di sêwiranê de, encamên parçekirina peyvan ên bi [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) ya `CutMode::Search` re tê bikaranîn, û derxistin dikare rasterast were nivîsandin di nîşandana tevahiya textê ya lihevhatî bi PostgreSQL de.
 
 ## Bikaranîn
 

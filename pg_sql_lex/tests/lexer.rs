@@ -308,9 +308,13 @@ fn numeric_junk_and_invalid_underscores_are_rejected() {
     ("0x", "invalid hexadecimal integer"),
     ("$1a", "trailing junk after parameter"),
     ("1._2", "trailing junk after numeric literal"),
-    ("0x_1", "invalid hexadecimal integer"),
-    ("0o_1", "invalid octal integer"),
-    ("0b_1", "invalid binary integer"),
+    ("0x_", "invalid hexadecimal integer"),
+    ("0x__1", "invalid hexadecimal integer"),
+    ("0o_8", "invalid octal integer"),
+    ("0o__1", "invalid octal integer"),
+    ("0b_2", "invalid binary integer"),
+    ("0b__1", "invalid binary integer"),
+    ("0b_1_", "trailing junk after numeric literal"),
     ("1_", "trailing junk after numeric literal"),
     ("1__2", "trailing junk after numeric literal"),
     ("0x1__2", "trailing junk after numeric literal"),
@@ -417,4 +421,50 @@ fn rewind_state_checked_constructors_and_sqlstate_codes() {
     SQLSTATE_STATEMENT_TOO_COMPLEX
   );
   assert_eq!(lookup(word::SELECT), keyword_lookup("select"));
+}
+
+#[test]
+fn radix_prefix_accepts_one_separator_before_a_digit() {
+  for (raw, kind) in [
+    ("0x_1", NumKind::Hex),
+    ("0o_1", NumKind::Oct),
+    ("0b_1", NumKind::Bin),
+    ("0b_10_0101", NumKind::Bin),
+    ("0X_FF_00", NumKind::Hex),
+  ] {
+    let token_li = lex(raw);
+    assert_eq!(token_li.len(), 2);
+    assert!(matches!(
+      token_li[0].kind,
+      TokenKind::Number { text, kind: actual } if text == raw && actual == kind
+    ));
+  }
+}
+
+#[test]
+fn unicode_escape_clause_applies_before_decoding() {
+  let tokens = lex(r#"U&' \' UESCAPE '!' U&"\" UESCAPE '!'"#);
+  assert!(matches!(&tokens[0].kind, TokenKind::String { value, .. } if value.as_str() == " \\"));
+  assert!(
+    matches!(&tokens[1].kind, TokenKind::Ident { name, quoted: true } if name.as_str() == "\\")
+  );
+  let tokens = lex(
+    r#"U&'!0041!!'''
+    '!D83D!DE00' /* suffix */ uescape '!' U&"x*+000061" UESCAPE '*'"#,
+  );
+  assert!(
+    matches!(&tokens[0].kind, TokenKind::String { value, .. } if value.as_str() == "A!'\u{1f600}")
+  );
+  assert!(
+    matches!(&tokens[1].kind, TokenKind::Ident { name, quoted: true } if name.as_str() == "xa")
+  );
+  for bad in [
+    "+", "'+'", "'a'", "'0'", "' '", "''", "'!!'", "'世'", "''''", "'\"'", "U&'!'",
+  ] {
+    assert_eq!(
+      lex_err(&format!("U&'wrong' UESCAPE {bad}")).kind,
+      ErrorKind::Syntax
+    );
+  }
+  assert_eq!(lex_err("U&'!xyz' UESCAPE '!'").kind, ErrorKind::BadEscape);
 }

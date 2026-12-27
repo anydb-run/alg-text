@@ -56,6 +56,10 @@ impl<'a> Lexer<'a> {
     message: &'static str,
   ) -> Result<TokenKind<'a>> {
     self.pos = start + 2;
+    // The first radix digit may carry the same single separator as later digits.
+    if self.byte(0) == Some(b'_') {
+      self.pos += 1;
+    }
     let valid = |b: u8| match base {
       16 => b.is_ascii_hexdigit(),
       8 => (b'0'..=b'7').contains(&b),

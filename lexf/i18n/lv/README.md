@@ -8,7 +8,7 @@ Indeksēšanai un vaicājumam izmanto vienus un tos paša izvēles noteikumus, a
 
 Visi noteikumi balstīti uz algoritmiem un iebūvētajām kodu tabulām, netiek ielādēti vārdnīci vai modeļi, nav ārējo atkarību, nesatur `unsafe`.
 
-Konstrukcijā paredzēts lietot kopā ar [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) `CutMode::Search` vārdīga sadalīšanas rezultātiem, izvads tieši rakstāms PostgreSQL saderīgā pilnteksta indeksi.
+Dizmā kopā ar [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) `CutMode::Search` vārdu sadalījuma rezultātiem; izvadi var tieši ierakstīt PostgreSQL saderīgā pilnteksta indeksā.
 
 ## Lietošana
 

@@ -8,7 +8,7 @@ Indekseerimine ja pärimine kasutavad sama reeglistikku laiendamiseks, mõlemad 
 
 Kõik reeglid põhinevad algoritmidel ja sisseehitatud kooditabelitel, sõnastikke ega mudeleid ei laeta, väliseid sõltuvusi puudub ja `unsafe`-i ei kasutata.
 
-Disainilt on mõeldud kasutamaks koos [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) `CutMode::Search` sõnaeraldamistulemustega; väljundit saab otse kirjutada PostgreSQLi ühilduvasse täistekstindeksi.
+Disaini seisukohalt on see mõeldud kasutamiseks koos [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) tööriista `CutMode::Search` sõnajaotuse tulemustega ning väljundi saab otse kirjutada PostgreSQL-iga ühilduvasse täistekstiindeksisse.
 
 ## Kasutus
 

@@ -1,6 +1,6 @@
 # mcut_bench
 
-เครื่องมือวัดผลเบนช์มาร์คแบบแยกอิสระ เปรียบเทียบ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) กับไลบรารีแยกคำ Rust หลักกระแส ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) ในแง่ throughput, cold-start heap memory และ process RSS ภายใต้เงื่อนไข corpus เดียวกันและระดับการ optimize compilation ที่สอดคล้องกัน
+เครื่องมือประเมินเปรียบเทียบอิสระ ภายใต้ชุดข้อมูลและพารามิเตอร์การคอมไพล์ที่เหมือนกัน เพื่อเปรียบเทียบเชิงเปรียบเทียบ [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) กับไลบรารีแบ่งคำภาษา Rust ยอดนิยม ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) ทั้งในด้านปริมาณงาน (throughput) การใช้หน่วยความจำ heap ขณะสตาร์ทเครื่อง (cold start) และการใช้หน่วยความจำ RSS ของกระบวนการ
 
 เครื่องมือนี้ออกแบบมาสำหรับการวัดผลและเก็บข้อมูลภายในเท่านั้น ไม่เปิดเผยต่อสาธารณะ
 

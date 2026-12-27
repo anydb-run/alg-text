@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## प्रयोग र शब्द विभाजन मोड
 
-तलका उदाहरणहरू [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) को तर्कसँग मेल खान्छन्:
+निम्न उदाहरणको लजिक [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) सँग मेल खान्छ:
 
 ```rust
 use mcut::{

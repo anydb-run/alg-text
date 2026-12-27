@@ -1,6 +1,6 @@
 # mcut_bench
 
-Uirlis bhianmharc neamhspleách a dhéanann comparáid thrasach idir [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) agus léibhrlanna ghearrtha foci Rust is coitianta ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) i gcoirpe agus i n-airíonna optamaithe compailéadaithe chomhionanna: torthúlacht, cuimhne stoic ar thosú fuar, agus líonraí RSS próisis.
+Uirlis neamhspleách tástála tagarmhairc chun, faoin gcomhad téacs céanna agus faoin gcaighdeán céanna optamaithe compaill, cur síos comhthreomhar a dhéanamh ar tháirgiúlacht, méid na cuimhne staca le linn fionraíochta fhuair agus úsáid RSS próisis [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) i gcomparáid le príomhchlibeanna scoilte focail Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
 
 Níl an uirlis seo le haghaidh bíanmharcáil agus bailiú sonraí áitiúla ach amháin; ní chuirtear ar fáil í go poiblí.
 

@@ -8,7 +8,7 @@ L'indicizzazione e la query usano la stessa serie di regole di espansione, così
 
 Tutte le regole si basano su algoritmi e tabelle codici integrate; non vengono caricati dizionari né modelli, nessuna dipendenza esterna, niente `unsafe`.
 
-Progettato per essere usato insieme ai risultati di tokenization `CutMode::Search` di [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md); l'output può essere scritto direttamente in un indice full-text compatibile con PostgreSQL.
+Progettato per essere utilizzato in abbinamento ai risultati di tokenizzazione di `CutMode::Search` di [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md), l'output può essere scritto direttamente in un indice full-text compatibile con PostgreSQL.
 
 ## Uso
 

@@ -8,7 +8,7 @@ Indeksning og forespørgsler bruger samme sæt regler til udvidelse, så begge e
 
 Alle regler er baseret på algoritmer og indbyggede kodetabeller; der indlæses ingen ordbøger eller modeller, ingen eksterne afhængigheder, ingen `unsafe`.
 
-Designet er tilrettet til at bruges sammen med [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md)'s `CutMode::Search`-tokenisering, og output kan direkte skrives til en PostgreSQL-kompatibel fulltext-indeks.
+Designmæssigt er det beregnet til at bruges sammen med tokeniseringsresultaterne fra [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md)'s `CutMode::Search`, og outputtet kan skrives direkte til et fuldtekstindeks, der er kompatibelt med PostgreSQL.
 
 ## Brug
 

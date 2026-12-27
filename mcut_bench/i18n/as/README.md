@@ -1,6 +1,6 @@
 # mcut_bench
 
-স্বাধীন বেঞ্চমাৰ্ক মূল্যংকৰণ উপকৰণ, একে প্ৰকৃতি তথ্য আৰু কম্পাইল উন্নয়ন মানদণ্ডৰ তলত [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) আৰু প্ৰধান Rust ৰূপবিভাজন লাইব্ৰেৰীসমূহৰ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) ট্ৰুথপুট, ঠান্ডা-স্টাৰ্ট হিউপ মেম'ৰি আৰু প্ৰক্ৰিয়া RSS ব্যৱহাৰৰ পৰস্পৰ তুলনা কৰা হয়।
+সমান কৰ্পাছ আৰু কম্পাইলেচন অপ্টিমাইজেচনৰ মানদণ্ডত [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) আৰু প্ৰচলিত Rust শব্দ-বিভাজন লাইব্ৰেৰীসমূহৰ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) থ্ৰুপুট, কোল্ড-ষ্টাৰ্ট হিপ মেমৰি আৰু প্ৰচেছৰ RSS ব্যৱহাৰ অনুভূমিকভাৱে তুলনা কৰা স্বতন্ত্ৰ বেঞ্চমাৰ্ক টুল।
 
 এই উপকৰণ কেৱল স্থানীয় মূল্যংকৰণ আৰু তথ্য সংগ্ৰহৰ বাবে ব্যৱহাৰ কৰা হয়, বাহিৰলৈ প্ৰকাশ নহয়।
 

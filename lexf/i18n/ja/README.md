@@ -8,7 +8,7 @@
 
 規則はすべてアルゴリズムと組み込みコードテーブルに基づき、辞書やモデルを読み込まず、外部依存がなく、`unsafe` を含まない。
 
-設計上は [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) の `CutMode::Search` 分かち書き結果と合わせて使用し、出力は PostgreSQL 互換の全文インデックスに直接書き込める。
+設計上、[mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) の `CutMode::Search` による分割結果と組み合わせて使用し、出力は PostgreSQL 互換の全文インデックスに直接書き込むことができます。
 
 ## 使用
 

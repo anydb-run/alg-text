@@ -8,7 +8,7 @@ Gradnja indeksa in poizvedba uporabljata isti nabor pravil za razširitve, s či
 
 Vsa pravila temeljijo na algoritmih in vgrajenih tabelah kod, brez nalaganja slovarjev ali modelov, brez zunanjih odvisnosti in brez `unsafe`.
 
-Oblikovano za delovanje s rezultati ločevanja besed [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) v načinu `CutMode::Search`; izhod se lahko neposredno zapiše v s PostgreSQL združljiv poln tekstovni indeks.
+V zasnovo je treba vključiti rezultate razdelitve na besede iz [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md) z načinom `CutMode::Search`, izhod pa je mogoče neposredno zapisati v polnbesedno indeksno strukturo, združljivo s PostgreSQLom.
 
 ## Uporaba
 

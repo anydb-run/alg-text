@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## ಬಳಕೆ ಮತ್ತು ಟೋಕನೈಸೇಶನ್ ಮೋಡ್‌ಗಳು
 
-ಕೆಳಗಿನ ಉದಾಹರಣೆಗಳು [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) ಲಾಜಿಕ್‌ಗೆ ಒಗ್ಗಟ್ಟಿನಲ್ಲಿವೆ:
+ಕೆಳಗಿನ ಉದಾಹರಣೆಯು [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) ನ ತರ್ಕಕ್ಕೆ ಅನುಗುಣವಾಗಿದೆ:
 
 ```rust
 use mcut::{

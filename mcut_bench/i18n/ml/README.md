@@ -1,6 +1,6 @@
 # mcut_bench
 
-സ്വതന്ത്ര ബെൻച്മാർക്കിംഗ് ടൂൾ; ഒരേ കോർപസും കംപൈൽ-ഓപ്റ്റിമൈസേഷൻ മാനദണ്ഡങ്ങളും ഉപയോഗിച്ച് [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) ഉടേയും പ്രധാന Rust ടോക്കൺ റീകണറേഷൻ ലൈബ്രികളായ [jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation) എന്നിവയുടേയും തുലനാത്മകമായി ടുൽപ്പുട്ട്, കോൾഡ്-സ്റ്റാർട്ട് ഹീപ് മെമ്മറി, പ്രോസസ് RSS ഉപയോഗം എന്നിവ താരതമ്യം ചെയ്യുന്നു.
+സമാനമായ കോർപ്പസും കമ്പൈൽ ഓപ്റ്റിമൈസേഷൻ മാനദണ്ഡങ്ങളും ഉപയോഗിച്ച് [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut), ജനപ്രിയമായ Rust വേർഡ് സെഗ്മെന്റേഷൻ ലൈബ്രറികൾ ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) എന്നിവയുടെ ത്രൂപ്പുട്ട്, കോൾഡ്-സ്റ്റാർട്ട് ഹീപ്പ് മെമ്മറി, പ്രോസസ് RSS ഉപയോഗം എന്നിവ തമ്മിൽ താരതമ്യം ചെയ്യുന്ന സ്വതന്ത്ര ബെഞ്ച്മാർക്ക് ടൂൾ.
 
 ഈ ടൂൾ മൂലം ഏകദേശം മിനിമെഷനും ഡാറ്റ സംഗ്രഹണത്തിനും മാത്രം ഉപയോഗിക്കുന്നു; പുറത്തേക്ക് റിലീസ് ചെയ്യില്ല.
 

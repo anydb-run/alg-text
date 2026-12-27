@@ -30,6 +30,8 @@ impl CaseKind {
     Self::MixedDoc,
   ];
 
+  const ZH: &'static [Self] = &[Self::ZhShort, Self::ZhDoc, Self::ZhtDoc, Self::ZhSearch];
+
   pub const fn id(self) -> &'static str {
     match self {
       Self::ZhShort => "zh_short",
@@ -55,10 +57,12 @@ impl CaseKind {
 }
 
 /// Unified benchmark interface implemented by every tokenizer engine.
-pub trait BenchEngine {
+pub trait BenchEngine: Sized {
   const NAME: &'static str;
+  const CASE_LI: &'static [CaseKind] = CaseKind::ALL;
+  const SPEC: (&'static str, &'static [CaseKind]) = (Self::NAME, Self::CASE_LI);
 
-  fn init() -> Self;
+  fn init() -> mcut::Result<Self>;
 
   fn run_case(&self, case: CaseKind) -> Option<usize>;
 }
@@ -68,14 +72,15 @@ pub struct McutZh;
 
 impl BenchEngine for McutZh {
   const NAME: &'static str = "mcut-zh";
+  const CASE_LI: &'static [CaseKind] = CaseKind::ZH;
 
-  fn init() -> Self {
+  fn init() -> mcut::Result<Self> {
     let mut cnt = 0usize;
     MCUT.cut_each(black_box(ZH_SHORT), CutMode::Precise, |tok| {
       cnt += tok.text.len();
     });
     black_box(cnt);
-    Self
+    Ok(Self)
   }
 
   #[inline]
@@ -97,11 +102,11 @@ pub struct McutSm {
 impl BenchEngine for McutSm {
   const NAME: &'static str = "mcut-sm";
 
-  fn init() -> Self {
+  fn init() -> mcut::Result<Self> {
     let cutter = Cutter::builder()
-      .with_model(Model::from_slice(mcut_zh_sm::MODEL).expect("valid zh-sm model"))
-      .with_model(Model::from_slice(mcut_ja_sm::MODEL).expect("valid ja-sm model"))
-      .with_model(Model::from_slice(mcut_th_sm::MODEL).expect("valid th-sm model"))
+      .with_model(Model::from_slice(mcut_zh_sm::MODEL)?)
+      .with_model(Model::from_slice(mcut_ja_sm::MODEL)?)
+      .with_model(Model::from_slice(mcut_th_sm::MODEL)?)
       .build();
     for case in [
       CaseKind::ZhDoc,
@@ -115,7 +120,7 @@ impl BenchEngine for McutSm {
       });
       black_box(cnt);
     }
-    Self { cutter }
+    Ok(Self { cutter })
   }
 
   #[inline]
@@ -140,7 +145,7 @@ pub struct McutStream;
 impl BenchEngine for McutStream {
   const NAME: &'static str = "mcut-stream";
 
-  fn init() -> Self {
+  fn init() -> mcut::Result<Self> {
     // Trigger lazy init for zh, ja, and th models during init phase so init heap & RSS are measured.
     for case in [
       CaseKind::ZhDoc,
@@ -154,7 +159,7 @@ impl BenchEngine for McutStream {
       });
       black_box(cnt);
     }
-    Self
+    Ok(Self)
   }
 
   #[inline]
@@ -179,9 +184,9 @@ pub struct McutVec;
 impl BenchEngine for McutVec {
   const NAME: &'static str = "mcut-vec";
 
-  fn init() -> Self {
-    let _ = McutStream::init();
-    Self
+  fn init() -> mcut::Result<Self> {
+    let _ = McutStream::init()?;
+    Ok(Self)
   }
 
   #[inline]
@@ -205,12 +210,13 @@ pub struct JiebaEngine {
 
 impl BenchEngine for JiebaEngine {
   const NAME: &'static str = "jieba-rs";
+  const CASE_LI: &'static [CaseKind] = CaseKind::ZH;
 
-  fn init() -> Self {
+  fn init() -> mcut::Result<Self> {
     let inner = Jieba::new();
     let warm = inner.cut(black_box(ZH_SHORT), true);
     black_box(warm);
-    Self { inner }
+    Ok(Self { inner })
   }
 
   #[inline]
@@ -238,13 +244,20 @@ pub struct CharabiaEngine;
 
 impl BenchEngine for CharabiaEngine {
   const NAME: &'static str = "charabia";
+  const CASE_LI: &'static [CaseKind] = &[
+    CaseKind::ZhShort,
+    CaseKind::ZhDoc,
+    CaseKind::ZhtDoc,
+    CaseKind::ThDoc,
+    CaseKind::MixedDoc,
+  ];
 
-  fn init() -> Self {
+  fn init() -> mcut::Result<Self> {
     for text in [ZH_SHORT, ZHT_DOC, TH_DOC, MIXED_DOC] {
       let cnt = black_box(text).segment_str().count();
       black_box(cnt);
     }
-    Self
+    Ok(Self)
   }
 
   #[inline]
@@ -272,11 +285,19 @@ pub struct UnicodeSegEngine;
 
 impl BenchEngine for UnicodeSegEngine {
   const NAME: &'static str = "unicode-seg";
+  const CASE_LI: &'static [CaseKind] = &[
+    CaseKind::ZhShort,
+    CaseKind::ZhDoc,
+    CaseKind::ZhtDoc,
+    CaseKind::JaDoc,
+    CaseKind::ThDoc,
+    CaseKind::MixedDoc,
+  ];
 
-  fn init() -> Self {
+  fn init() -> mcut::Result<Self> {
     let cnt = black_box(MIXED_DOC).unicode_words().count();
     black_box(cnt);
-    Self
+    Ok(Self)
   }
 
   #[inline]

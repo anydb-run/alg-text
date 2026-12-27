@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## பயன்பாடு மற்றும் வார்த்தைப் பிரிதல் முறைகள்
 
-கீழ்க்காண்ப உதாரணம் [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) தர்க்கத்துடன் பொருந்தும்:
+கீழேயுள்ள எடுத்துக்காட்டு [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) இன் தர்க்கத்துடன் ஒத்துப்போகிறது:
 
 ```rust
 use mcut::{

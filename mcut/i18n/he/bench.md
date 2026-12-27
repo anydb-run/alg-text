@@ -1,6 +1,6 @@
 ![השוואת צריכת זיכרון ותפוקה רב-לשונית בין mcut לספריות טוקניזציה מובילות ב-Rust](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-פלטפורמת מבחן בפועל: **Apple M2 Max** (`darwin · arm64 · מדידה מקומית · bench profile (LTO=fat)`), כל המנועים נאספו בתהליכי תת-עצמאיים מבודדים ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+פלטפורמת המדידה בפועל: **Apple M2 Max** (`darwin · arm64 · מדידה מקומית · bench profile (LTO=fat)`), כל מנוע נאסף בנפרד בתהליך משנה ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | מנוע | התחלה קרה (ms) | גורש חי מתמשך (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | הקצאה במצב יציב |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@
 
 - **אפס גורש מתמשך ו-RSS נמוך מאוד**: `mcut-stream` / `mcut-sm` מבוססים על הקשרה קריאה-לבד בלבד דרך `&'static [u8]`, `Init Heap = 0.0 KB`, חיסכון של סדר גודל שלם בזיכרון פיזי בהשוואה ל-`jieba-rs` (32.5 MB גורש) ול-`charabia` (44.7 MB גורש).
 - **אפס הקצאות גורש במסלול חם**: ממשק הזרם `cut_each` מבצע `0` הקצאות גורש בכל חיתוך מסמך; `jieba-rs` ו-`charabia` מייצרים `1` הקצאה ומאות הקצאות לכל חיתוך בהתאמה.
-- **כיסוי מלא של סינית פשוטה/מוסמרת ורב-לשוניות**: `mcut-stream` ו-`mcut-sm` תומכים באופן מקורי בסינית פשוטה, סינית מוסמרת, יפנית, תאית וטקסט מעורב בשבע שפות; `charabia` אינו כולל יפנית בתכונות ברירת המחדל לא-מקוונות, ראו [פרטי המבחן המלא](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **תמיכה מלאה בסינית פשוטה, סינית מסורתית ובשפות רבות**: `mcut-stream` ו-`mcut-sm` תומכים מקורית בסינית פשוטה, סינית מסורתית, יפנית, תאית וטקסט מעורב בשבע שפות; `charabia` אינו כולל יפנית במאפיינים המוגדרים מראש במצב לא מקוון, ראו [פירוט מלא של הבדיקות](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

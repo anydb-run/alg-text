@@ -8,7 +8,7 @@
 
 규칙은 모두 알고리즘과 내장 코드 테이블에 기반하며, 사전이나 모델을 로드하지 않고 외부 의존성이 없으며 `unsafe`를 포함하지 않습니다.
 
-설계상 [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md)의 `CutMode::Search` 분사 결과와 함께 사용하도록 되어 있으며, 출력은 PostgreSQL 호환 전체 텍스트 인덱스에 직접 기록할 수 있습니다.
+설계상 [mcut](https://atomgit.com/anydb/alg-text/blob/main/mcut/README.md)의 `CutMode::Search` 분어 결과와 함께 사용하도록 하며, 출력은 PostgreSQL 호환 전체 텍스트 인덱스에 직접 기록할 수 있습니다.
 
 ## 사용
 

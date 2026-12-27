@@ -1,6 +1,6 @@
 ![So sánh mức sử dụng bộ nhớ và thông lượng đa ngôn ngữ giữa mcut và các thư viện tách từ Rust phổ biến](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Nền tảng đo thực: **Apple M2 Max** (`darwin · arm64 · đo thực trên máy · bench profile (LTO=fat)`), mỗi engine được thu thập cách ly trong tiến trình con độc lập ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Nền tảng đo thực tế: **Apple M2 Max** (`darwin · arm64 · đo thực tế tại máy · bench profile (LTO=fat)`), mỗi engine được thu thập dữ liệu cách ly trong tiến trình con độc lập ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Engine | Khởi động lạnh (ms) | Live Heap thường trú (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Phân bổ mỗi lần (ổn định) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Nền tảng đo thực: **Apple M2 Max** (`darwin · arm64 · đo thực trên 
 
 - **Live Heap bằng 0 và RSS cực thấp**: `mcut-stream` / `mcut-sm` chỉ dùng ánh xạ chỉ đọc theo trang thiếu (page fault) qua `&'static [u8]`, `Init Heap = 0.0 KB`, tiết kiệm khoảng một bậc độ lớn bộ nhớ vật lý so với `jieba-rs` (32,5 MB heap) và `charabia` (44,7 MB heap).
 - **Đường nóng phân bổ heap bằng 0**: Giao diện stream `cut_each` thực hiện `0` lần phân bổ heap trong mỗi lần phân đoạn tài liệu; `jieba-rs` và `charabia` lần lượt phát sinh `1` lần và hàng nghìn lần phân bổ heap mỗi lần.
-- **Phủ toàn bộ chữ giản thể, phồn thể và đa ngữ**: `mcut-stream` và `mcut-sm` hỗ trợ native giản thể Trung, phồn thể Trung, tiếng Nhật, tiếng Thái và văn bản hỗn hợp bảy ngôn ngữ; `charabia` ở chế độ offline mặc định không bao gồm tiếng Nhật, xem chi tiết tại [toàn bộ kết quả đánh giá](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Bao phủ đầy đủ giản thể, phồn thể và đa ngôn ngữ**: `mcut-stream` và `mcut-sm` hỗ trợ gốc văn bản tiếng Trung giản thể, tiếng Trung phồn thể, tiếng Nhật, tiếng Thái và văn bản hỗn hợp bảy ngôn ngữ; `charabia` không bao gồm tiếng Nhật trong các tính năng mặc định ngoại tuyến, xem chi tiết trong [bảng đánh giá đầy đủ](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).

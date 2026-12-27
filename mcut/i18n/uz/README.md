@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Ishlatish va tokenizatsiya rejimlari
 
-Quyidagi misollar [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) mantig'iga mos keladi:
+Quyidagi misol [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) logikasiga mos keladi:
 
 ```rust
 use mcut::{

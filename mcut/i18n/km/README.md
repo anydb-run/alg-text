@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## ការប្រើប្រាស់ និងរបៀបកាត់ពាក្យ
 
-ឧទាហរណ៍ខាងក្រោម មានស្ថានភាពដូច [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs)៖
+ឧទាហរណ៍ខាងក្រោមមានតក្កវិជ្ជាដូចគ្នានឹង [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs)៖
 
 ```rust
 use mcut::{

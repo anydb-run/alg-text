@@ -1,6 +1,6 @@
 # mcut_bench
 
-Neovisni alat za benchmark mjerenja koji, uz ujednačen korpus i uvjete optimizacije kompiliranja, uspoređuje [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) s vodećim Rust bibliotekama za segmentaciju teksta ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) po propusnoj sposobnosti, početnom zauzeću sjećala i RSS zauzeću procesa.
+Samostalan alat za referentno testiranje, koji pod istim uvjetima korpusa i optimizacije kompajliranja uspoređuje protok, memorijski otisak pri hladnom pokretanju i RSS zauzetost procesa za [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) te popularne Rust biblioteke za segmentaciju teksta ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
 
 Alat se koristi isključivo za lokalna mjerenja i prikupljanje podataka, a ne objavljuje se.
 

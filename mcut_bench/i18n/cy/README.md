@@ -1,6 +1,6 @@
 # mcut_bench
 
-Offer arholi safonol annibynnol; o dan gorffor a sail optimeiddio cympilo cyfatebol, cymharir yn lledwriaethol cynnyrdd, hafn oedd a defnydd RSS proses [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) a llyfrgelloedd segmentu Rust priflinellol ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
+Offlin mesurydd safonol sy'n cymharu'n llorweddol, o dan yr un deunydd testun a'r un gosodiadau optimeiddio cyfieithu, berfformiad [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) â phrif lyfrau gweithredu rhannu geiriau Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) o ran trwyddiant, defnydd cof stack wrth gychwyn o oer, a defnydd RSS y broses.
 
 Defnyddir yr offeryn hwn at bwrpas arholiad a chasglu data lleol yn unig; ni chaiff ei gyhoeddio allanol.
 

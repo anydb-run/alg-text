@@ -1,6 +1,6 @@
 # mcut_bench
 
-Benchmarke independentea, corpus bere eta konpilazio optimizazio maila berberetan [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) eta Rusteko tokenizazio liburutegi nagusiak ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) aldi berean konparatzen dituena: fluxu-tasak, abiarazte-berriko pilaren memoria eta prozesuaren RSS okupazioa.
+Baliozketa-tresna independentea: korpus eta konpilazio-optimizazio baldintza berdinetan, [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) eta Rusteko hizki-banaketa-liburutegi nagusien ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) fluxua, abiarazte hotzaren pile-memoria eta prozesuaren RSS erabilera zeharkalki alderatzen ditu.
 
 Tresna hau soilik balorazio lokalera eta datu-bilketarako da, ez da publikoki ezarri.
 

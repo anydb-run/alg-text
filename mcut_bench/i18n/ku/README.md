@@ -1,6 +1,6 @@
 # mcut_bench
 
-Amûrekî serbixwe yê pîvîna bingehîn, ku di bin şertên wekhev ên korpus û optîmîzekirina derxistinê de beraweriya [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) bi pirtûkxaneyên navdar ên Rust ji bo parçeyandina peyvî ([jieba-rs](https://docs.rs/jieba-rs)、[charabia](https://docs.rs/charabia)、[unicode-segmentation](https://docs.rs/unicode-segmentation)) di warê lêçûn, bîra heap a destpêka sar û dagirtina RSS ya pêvajoyê de dike。
+Amûreke serbixwe ya nirxandina benchmarkê ye ku di bin şertên heman korpusê û optimîzasyona derxistinê de, bi awayekî asoyî [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) bi pirtûkxaneyên sereke yên parçekirina peyvên Rustê ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) li aliyê kapasîteya dermankirinê, bîra heapê ya destpêka sar û xerckirina RSS a pêvajoyê berawird dike.
 
 Ev amûr tenê ji bo pîvîn û berhevkirina daneyan li cihê xwe ye, nayê belavkirin.
 

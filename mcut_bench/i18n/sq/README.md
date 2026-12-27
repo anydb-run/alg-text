@@ -1,6 +1,6 @@
 # mcut_bench
 
-Vegël pavarur e vlerësimit me benchmark; në korpusin dhe kriteret e njëjta të optimizimit të kompilimit, bën krahasim horizontal të rrjedhshmërisë, memorisë së varrezit në nisje të ftohtë dhe zëzimit të RSS të procesit mes [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) dhe librave kryesorë të tokenizimit në Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
+Mjet i pavarur benchmarkingu, i cili, nën kushte të njëjta korpusi dhe optimizimi të kompilimit, bën krahasim horizontal të prodhimtarisë, përdorimit të memorisë heap gjatë nisjes së ftohtë dhe zërit RSS të procesit për [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) dhe bibliotekat kryesore të ndarjes së fjalëve në Rust ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
 
 Kjo vegël përdoret vetëm për vlerësim lokal dhe grumbullim të të dhënave; nuk publikohet jashtë.
 

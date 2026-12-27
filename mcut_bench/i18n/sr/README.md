@@ -1,6 +1,6 @@
 # mcut_bench
 
-Samostalna alatka za benčmark testiranje koja, uz isti korpus i uslove optimizacije kompajliranja, upoređuje [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) sa vodećim Rust bibliotekama za tokenizaciju ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) po protoku, heap memoriji na hladnom startu i RSS zauzeću procesa.
+Nezavisan alat za benchmark procenu koji, uz isti korpus i iste postavke optimizacije kompajliranja, upoređuje protok, heap memoriju pri hladnom startu i RSS zauzeće procesa za [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) i vodeće Rust biblioteke za segmentaciju reči ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)).
 
 Alatka služi isključivo za lokalno testiranje i prikupljanje podataka; nije namenjena za javno objavljivanje.
 

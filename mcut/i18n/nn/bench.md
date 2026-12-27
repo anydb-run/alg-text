@@ -1,6 +1,6 @@
 ![mcut samanlikna med store Rust-tokeniseringsbibliotek: minnebruk og flerspråkleg gjennomsetting](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Testplattform: **Apple M2 Max** (`darwin · arm64 · lokale testar · bench-profil (LTO=fat)`), kvar motor vart isolert samla i eigne underprosessar ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Testplattform: **Apple M2 Max** (`darwin · arm64 · lokalt testa · bench profile (LTO=fat)`), kvar motor isolert i eigen underprosess ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Motor | Kalstart (ms) | Permanent live-haus (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Stabilt: allokeringar per kall |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,4 +11,4 @@ Testplattform: **Apple M2 Max** (`darwin · arm64 · lokale testar · bench-prof
 
 - **Ingen permanent hus og svært låg RSS**: `mcut-stream` / `mcut-sm` brukar berre skriververnande side-innmapping av `&'static [u8]`, `Init Heap = 0.0 KB`, og sparar omtrent ein storleiksordre fysisk minne samanlikna med `jieba-rs` (32.5 MB hus) og `charabia` (44.7 MB hus).
 - **Null husallokeringar i varmpasset**: `cut_each`-strømagreieret utfører `0` husallokeringar ved kvar dokumentsnitt; `jieba-rs` og `charabia` gjev høvesvis `1` og fleire tusen husallokeringar per kall.
-- **Full dekning av forenkla og tradisjonell kinesisk samt fleirspråkleg tekst**: `mcut-stream` og `mcut-sm` støttar opphavleg forenkla kinesisk, tradisjonell kinesisk, japansk, thailandsk og blanda tekst i sju språk; `charabia` inneheld ikkje japansk med standard offline-funksjonar, sjå [fullstendig testdetalj](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- **Full dekning av forenkla/tradisjonell kinesisk og fleirspråk**: `mcut-stream` og `mcut-sm` har innbygd støtte for forenkla kinesisk, tradisjonelt kinesisk, japansk, thailandsk og blanda tekst på sju språk; `charabia` omfattar ikkje japansk med standardinnstillingane i frakople modus. Sjå [den fullstendige testrapporten](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md) for detaljar.

@@ -1,6 +1,6 @@
 # mcut_bench
 
-Nepriklausomas referencinis vertinimo įrankis, tose pačiose korpuso ir kompiliavimo optimizavimo sąlygose palyginantis [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) su pagrindinėmis Rust žodžių skaidymo bibliotekomis ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) pagal pralaidumą, šalto paleidimo krūtinės atmintį ir proceso RSS užimtumą.
+Savarankiškas bazinis vertinimo įrankis, naudojantis tą pačią kalbos medžiagą ir kompiliavimo optimizavimo parametrus, horizontaliai lygina [mcut](https://atomgit.com/anydb/alg-text/tree/main/mcut) bei populiariausias Rust žodžių skaidymo bibliotekas ([jieba-rs](https://docs.rs/jieba-rs), [charabia](https://docs.rs/charabia), [unicode-segmentation](https://docs.rs/unicode-segmentation)) pagal našumą, pradinio paleidimo krūvos atminties kiekį ir proceso RSS užimtumą.
 
 Šis įrankis skirtas tik vietiniam vertinimui ir duomenų rinkimui, viešam skelbimui nepaskirtas.
 

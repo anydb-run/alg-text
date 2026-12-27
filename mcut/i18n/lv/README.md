@@ -12,7 +12,7 @@ ${ ./bench.md }
 
 ## Lietošana un vārdšķalšanas režīmi
 
-Zemākais piemērs atbilst [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) loģikai:
+Turpmākais piemērs atbilst [cut.rs](https://atomgit.com/anydb/alg-text/blob/main/mcut/examples/cut.rs) loģikai:
 
 ```rust
 use mcut::{
