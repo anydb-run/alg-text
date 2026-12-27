@@ -1,4 +1,4 @@
-use std::{hint::black_box, time::Instant};
+use std::{hint::black_box, mem, time::Instant};
 
 use myers_dist::{
   common_prefix_len, common_prefix_len_scalar, dp_bytes_scalar, edit_bytes, try_edit_chars,
@@ -50,7 +50,7 @@ fn dp_chars_scalar(left: &[char], right: &[char]) -> usize {
       let sub = usize::from(lc != rc);
       curr[col + 1] = (prev[col] + sub).min(prev[col + 1] + 1).min(curr[col] + 1);
     }
-    core::mem::swap(&mut prev, &mut curr);
+    mem::swap(&mut prev, &mut curr);
   }
   prev[cols]
 }

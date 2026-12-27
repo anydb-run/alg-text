@@ -1,6 +1,8 @@
 #[cfg(feature = "build")]
 mod build;
 
+use core::mem;
+
 #[cfg(feature = "build")]
 pub use build::{NgramKey, build_fused_trie};
 
@@ -303,36 +305,36 @@ impl<'a> FusedTrie<'a> {
     };
     let hot0_range = span(
       self.hot0_lut.as_ptr().cast(),
-      core::mem::size_of_val(self.hot0_lut),
+      mem::size_of_val(self.hot0_lut),
     );
     let hot1_range = span(
       self.hot1_lut.as_ptr().cast(),
-      core::mem::size_of_val(self.hot1_lut),
+      mem::size_of_val(self.hot1_lut),
     );
     let bmp_fb_meta = self.bmp_fb_index.meta();
     let bmp_fb_id_range = span(
       self.bmp_fb_id.as_ptr().cast(),
-      core::mem::size_of_val(self.bmp_fb_id),
+      mem::size_of_val(self.bmp_fb_id),
     );
     let non_bmp_key_range = span(
       self.non_bmp_key.as_ptr().cast(),
-      core::mem::size_of_val(self.non_bmp_key),
+      mem::size_of_val(self.non_bmp_key),
     );
     let non_bmp_id_range = span(
       self.non_bmp_id.as_ptr().cast(),
-      core::mem::size_of_val(self.non_bmp_id),
+      mem::size_of_val(self.non_bmp_id),
     );
     let root_range = span(
       self.root_table.as_ptr().cast(),
-      core::mem::size_of_val(self.root_table),
+      mem::size_of_val(self.root_table),
     );
     let ctrl_range = span(
       self.ctrl_table.as_ptr().cast(),
-      core::mem::size_of_val(self.ctrl_table),
+      mem::size_of_val(self.ctrl_table),
     );
     let slot_range = span(
       self.slot_group_table.as_ptr().cast(),
-      core::mem::size_of_val(self.slot_group_table),
+      mem::size_of_val(self.slot_group_table),
     );
     let bmp_fb_slice_range = if bmp_fb_meta.page_count == 0 {
       (0, 0)

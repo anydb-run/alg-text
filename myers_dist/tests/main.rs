@@ -1,3 +1,5 @@
+use core::iter;
+
 use myers_dist::{
   Cost, Error, common_prefix_len, common_prefix_len_scalar, common_suffix_len,
   common_suffix_len_scalar, dp_bytes_scalar, edit_bytes, try_distance_bytes,
@@ -86,7 +88,7 @@ fn simd_prefix_and_suffix_match_scalar() {
     };
     let mut b = a[..len_b].to_vec();
     if b.len() < len_a {
-      b.extend(core::iter::repeat_n(0xAAu8, (len_a % 5).min(3)));
+      b.extend(iter::repeat_n(0xAAu8, (len_a % 5).min(3)));
     }
     assert_eq!(common_prefix_len(&a, &b), common_prefix_len_scalar(&a, &b));
     assert_eq!(common_suffix_len(&a, &b), common_suffix_len_scalar(&a, &b));
@@ -193,10 +195,10 @@ fn edit_bytes_10000_random_pairs_match_dp() {
       let s_len = rng.range(24);
       let mut pa = vec![0xABu8; p_len];
       pa.extend_from_slice(&a);
-      pa.extend(core::iter::repeat_n(0xCDu8, s_len));
+      pa.extend(iter::repeat_n(0xCDu8, s_len));
       let mut pb = vec![0xABu8; p_len];
       pb.extend_from_slice(&b);
-      pb.extend(core::iter::repeat_n(0xCDu8, s_len));
+      pb.extend(iter::repeat_n(0xCDu8, s_len));
       a = pa;
       b = pb;
     }
