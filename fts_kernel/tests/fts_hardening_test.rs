@@ -254,31 +254,30 @@ fn quoted_lexeme_escape_form_is_equivalent() -> Result<(), TsError> {
 
 #[test]
 fn binary_codec_rejects_invalid_position() {
-  let v2 = [2_u8, 0, 0, 0, 1, 0, 0, 0, 1, b'c', b'D', 0, 1, 0, 0];
+  // One lexeme `c` with a single position whose delta is zero.
+  let raw = [1_u8, 0x01, b'c', 1, 0];
   assert_eq!(
-    TsVector::decode(&v2),
+    TsVector::decode(&raw),
     Err(TsError::Corrupt("tsvector position out of range"))
   );
 }
 
 #[test]
-fn binary_codec_normalizes_unordered_position() -> Result<(), TsError> {
-  // One lexeme `c` with positions 2 then 1, forcing the slow decode path.
-  let raw = [2_u8, 0, 0, 0, 1, 0, 0, 0, 1, b'c', b'D', 0, 2, 0, 2, 0, 1];
-  let vector = TsVector::decode(&raw)?;
-  assert_eq!(vector.position_li("c").collect::<Vec<_>>(), [1, 2]);
-  Ok(())
+fn binary_codec_rejects_non_ascending_position() {
+  // One lexeme `c` with a delta of 2 followed by a zero delta.
+  let raw = [1_u8, 0x01, b'c', 2, 2 << 2, 0];
+  assert!(matches!(TsVector::decode(&raw), Err(TsError::Corrupt(_))));
 }
 
 #[test]
 fn binary_codec_rejects_empty_lexeme_and_invalid_weight() {
-  let empty_lexeme = [2_u8, 0, 0, 0, 1, 0, 0, 0, 0, b'D', 0, 0];
+  let empty_lexeme = [1_u8, 0x00, 0, b'D'];
   assert_eq!(
     TsVector::decode(&empty_lexeme),
     Err(TsError::Corrupt("empty tsvector lexeme"))
   );
 
-  let bad_weight = [2_u8, 0, 0, 0, 1, 0, 0, 0, 1, b'c', b'Z', 0, 0];
+  let bad_weight = [1_u8, 0x01, b'c', 0, b'Z'];
   assert_eq!(
     TsVector::decode(&bad_weight),
     Err(TsError::Corrupt("invalid tsvector weight"))

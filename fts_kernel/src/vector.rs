@@ -64,6 +64,12 @@ const fn pack_pos(position: u16, weight: u8) -> u16 {
   (position & PACK_POS_MASK) | ((tag as u16) << PACK_WEIGHT_SHIFT)
 }
 
+/// Packs a 1-based position and a 2-bit weight tag into one word.
+#[inline]
+pub(crate) const fn pack_pos_tag(position: u16, tag: u8) -> u16 {
+  (position & PACK_POS_MASK) | (((tag as u16) & PACK_WEIGHT_MASK) << PACK_WEIGHT_SHIFT)
+}
+
 /// Extracts the 1-based position from a packed word.
 #[inline]
 pub(crate) const fn unpack_pos(word: u16) -> u16 {
@@ -74,6 +80,18 @@ pub(crate) const fn unpack_pos(word: u16) -> u16 {
 #[inline]
 pub(crate) const fn unpack_weight(word: u16) -> u8 {
   WEIGHT_D.saturating_sub(((word >> PACK_WEIGHT_SHIFT) & PACK_WEIGHT_MASK) as u8)
+}
+
+/// Extracts the 2-bit weight tag from a packed word.
+#[inline]
+pub(crate) const fn unpack_weight_tag(word: u16) -> u8 {
+  ((word >> PACK_WEIGHT_SHIFT) & PACK_WEIGHT_MASK) as u8
+}
+
+/// Maps a 2-bit weight tag back to its weight letter.
+#[inline]
+pub(crate) const fn unpack_weight_from_tag(tag: u8) -> u8 {
+  WEIGHT_D.saturating_sub(tag & (PACK_WEIGHT_MASK as u8))
 }
 
 /// One normalized lexeme entry inside a [`TsVector`].
@@ -90,31 +108,6 @@ pub struct TsLexeme {
 }
 
 impl TsLexeme {
-  /// Builds one lexeme, sorting and deduplicating its positions with uniform `weight`.
-  pub(crate) fn new(
-    text: impl Into<LocalHipStr<'static>>,
-    mut position_li: SmallVec<[u16; 4]>,
-    weight: u8,
-  ) -> Self {
-    position_li.retain(|position| *position != 0);
-    for position in &mut position_li {
-      *position = (*position).min(POSITION_MAX);
-    }
-    position_li.sort_unstable();
-    position_li.dedup();
-    let weight = normalize_weight(weight);
-    let pos_word_li = position_li
-      .iter()
-      .map(|&position| pack_pos(position, weight))
-      .collect();
-    Self {
-      text: text.into(),
-      pos_word_li,
-      weight,
-      weight_mask: WeightMask::from_weight(weight),
-    }
-  }
-
   /// Builds one lexeme from per-position `(position, weight)` pairs, keeping the
   /// highest priority weight per position.
   pub(crate) fn with_pos_weight_li(
@@ -334,14 +327,10 @@ impl TsVector {
     Self { lexeme_li }
   }
 
-  /// Constructs a vector from decoded lexemes, sorting and merging if needed.
+  /// Constructs a vector from decoded lexemes already in ascending text order.
   #[inline]
-  pub(crate) fn from_decoded(lexeme_li: Vec<TsLexeme>, sorted: bool) -> Self {
-    if sorted {
-      Self { lexeme_li }
-    } else {
-      Self::from_lexeme_li(lexeme_li)
-    }
+  pub(crate) fn from_decoded(lexeme_li: Vec<TsLexeme>) -> Self {
+    Self { lexeme_li }
   }
 
   /// Parses the PostgreSQL text form `'lex':1,2A 'other':3`.
