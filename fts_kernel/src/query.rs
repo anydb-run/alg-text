@@ -12,6 +12,7 @@ use smallvec::SmallVec;
 use crate::{
   TsConfig,
   budget::{MAX_DEPTH_ERR, MAX_NODE_ERR, MAX_QUERY_DEPTH, MAX_QUERY_NODE, query_shape},
+  codec::{decode_query, encode_query},
   config::normalize_lexeme,
   error::TsError,
   eval::eval_query,
@@ -24,7 +25,7 @@ use crate::{
 /// The bit layout matches the PostgreSQL `tsquery` weight mask: `A = 0b1000`
 /// through `D = 0b0001`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct WeightMask(u8);
+pub struct WeightMask(pub(crate) u8);
 
 impl WeightMask {
   /// Matches no weight.
@@ -287,6 +288,16 @@ impl TsQuery {
   /// expansion on parse).
   pub fn parse(input: &str) -> Result<Self, TsError> {
     to_tsquery(input, TsConfig::Simple)
+  }
+
+  /// Encodes the query AST into its compact pre-order binary form.
+  pub fn encode(&self) -> Vec<u8> {
+    encode_query(self)
+  }
+
+  /// Decodes the compact pre-order binary form, enforcing node and depth budgets.
+  pub fn decode(raw: &[u8]) -> Result<Self, TsError> {
+    decode_query(raw)
   }
 
   /// Builds an empty lexeme leaf used as an in-place placeholder.
