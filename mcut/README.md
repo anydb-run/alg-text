@@ -27,7 +27,7 @@ Exposes only a unified multilingual auto-detection interface: both the out-of-th
 
 ![Memory footprint and multilingual throughput comparison: mcut vs mainstream Rust tokenization libraries](https://x-0.kdns.fr/cUu4kQ2cjTJAuT9r5OfB2h68jS6In2aFvkVw6sAVyUs)
 
-Test platform: **Apple M2 Max** (`darwin · arm64 · local benchmark · bench profile (LTO=fat)`); each engine benchmarked in an isolated child process ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
+Test platform: Apple M2 Max (`darwin · arm64 · local benchmark · bench profile (LTO=fat)`); each engine benchmarked in an isolated child process ([mcut_bench](https://atomgit.com/anydb/alg-text/tree/main/mcut_bench)):
 
 | Engine | Cold Start (ms) | Resident Live Heap (KB) | Max RSS (KB) | zh_doc (MB/s) | zht_doc (MB/s) | mixed_doc (MB/s) | Steady-state Allocs/Call |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -36,9 +36,9 @@ Test platform: **Apple M2 Max** (`darwin · arm64 · local benchmark · bench pr
 | `jieba-rs` | 52.59 | 33273.4 | 39376 | 206.29 | 171.57 | - | 1 alloc / 142416 B |
 | `charabia` | 106.58 | 45791.6 | 50704 | 24.75 | 26.87 | 33.12 | 2525 allocs / 662424 B |
 
-- **Zero heap residency & extremely low RSS**: `mcut-stream` / `mcut-sm` rely solely on read-only page-fault mappings via `&'static [u8]`, with `Init Heap = 0.0 KB` — roughly an order of magnitude less physical memory than `jieba-rs` (32.5 MB heap) and `charabia` (44.7 MB heap).
-- **Zero heap allocation on the hot path**: the `cut_each` streaming interface performs `0` heap allocations per document segmentation; `jieba-rs` and `charabia` trigger `1` and thousands of heap allocations per call, respectively.
-- **Simplified/Traditional Chinese & full multilingual coverage**: `mcut-stream` and `mcut-sm` natively support Simplified Chinese, Traditional Chinese, Japanese, Thai, and mixed seven-language text; `charabia` omits Japanese under its default offline feature set — see [full benchmark details](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
+- Zero heap residency & extremely low RSS: `mcut-stream` / `mcut-sm` rely solely on read-only page-fault mappings via `&'static [u8]`, with `Init Heap = 0.0 KB` — roughly an order of magnitude less physical memory than `jieba-rs` (32.5 MB heap) and `charabia` (44.7 MB heap).
+- Zero heap allocation on the hot path: the `cut_each` streaming interface performs `0` heap allocations per document segmentation; `jieba-rs` and `charabia` trigger `1` and thousands of heap allocations per call, respectively.
+- Simplified/Traditional Chinese & full multilingual coverage: `mcut-stream` and `mcut-sm` natively support Simplified Chinese, Traditional Chinese, Japanese, Thai, and mixed seven-language text; `charabia` omits Japanese under its default offline feature set — see [full benchmark details](https://atomgit.com/anydb/alg-text/blob/main/mcut/i18n/zh/bench/detail.md).
 
 
 ## Usage and Tokenization Modes
@@ -219,7 +219,7 @@ cargo run --release --bin mcut_train -- inspect --model ~/i18n/rs/mcut_dict/zh/m
 
 ![Detailed cold-start, heap-allocation, and throughput metrics across all scenarios for mcut and mainstream Rust tokenization libraries](https://x-0.kdns.fr/lCV2ykMVSeIu7K5qxaXxgWFVs94SZvlpyPo8zrSFkVM)
 
-Test environment: **Apple M2 Max** (`darwin · arm64 · local benchmark · bench profile (LTO=fat)`); build profile `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`); each test runs 8 warm-up rounds and auto-calibrates to ≥ `350 ms`.
+Test environment: Apple M2 Max (`darwin · arm64 · local benchmark · bench profile (LTO=fat)`); build profile `profile.bench` (`opt-level = 3, lto = "fat", codegen-units = 1`); each test runs 8 warm-up rounds and auto-calibrates to ≥ `350 ms`.
 
 Test corpora: `zh_short` (1026 B), `zh_doc` (5934 B), `zht_doc` (2652 B), `zh_search` (5934 B), `ja_doc` (2304 B), `th_doc` (2830 B), `mixed_doc` (3126 B).
 
